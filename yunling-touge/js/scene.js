@@ -1,50 +1,68 @@
-/* ── 4. 3D 場景 ── */
+/* ── 4. 3D 場景：燈光、影子、天空、車輛 ── */
 if(!T){$('go').firstChild.textContent='載入失敗，請重新整理';throw Error('three')}
-let gl;try{gl=new T.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){$('go').firstChild.textContent='瀏覽器不支援 3D';throw e}
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.25,1200),MIST=0xf6c3a4;
-scene.fog=new T.Fog(MIST,70,430);
+let gl;try{gl=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch(e){$('go').firstChild.textContent='瀏覽器不支援 3D';throw e}
+gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.25,1600);
+scene.fog=new T.Fog(0xf6c3a4,70,560);
 const hemi=new T.HemisphereLight(0xffe6d2,0x3c6a5e,2.1),wGroup=new T.Group();scene.add(hemi,wGroup);
-const sun=new T.DirectionalLight(0xffc79a,2.7);sun.position.set(-.75,.5,.8);scene.add(sun);
-const sky=new T.Mesh(new T.SphereGeometry(900,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
+const sun=new T.DirectionalLight(0xffc79a,2.7);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);{const c=sun.shadow.camera;c.left=c.bottom=-46;c.right=c.top=46;c.near=10;c.far=330;sun.shadow.bias=-.0006;sun.shadow.normalBias=.06}
+const sunDir=new T.Vector3(-.75,.5,.8);
+function followSun(P,A){const x=P.x-Math.sin(A)*26,z=P.z+Math.cos(A)*26;sun.target.position.set(x,P.y,z);sun.position.set(x+sunDir.x*150,P.y+sunDir.y*150,z+sunDir.z*150)}
+const sky=new T.Mesh(new T.SphereGeometry(1200,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`void main(){gl_FragColor=vec4(1.);}`}));sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
+/* 車身倒影：把目前的天空烘成環境貼圖 */
+const pmrem=new T.PMREMGenerator(gl);let envRT=null;
+function bakeSky(){const s=new T.Scene(),m=new T.Mesh(sky.geometry,sky.material);m.position.set(0,0,0);const f=new T.Mesh(new T.CircleGeometry(400,24).rotateX(-Math.PI/2).translate(0,-9,0),new T.MeshBasicMaterial({color:0x3a3d40}));s.add(m,f);const r=pmrem.fromScene(s,0,.1,2000);envRT?.dispose();envRT=r;scene.environment=r.texture;f.geometry.dispose();f.material.dispose()}
 
 const col=new T.Color();
 const label=(t,bg)=>{const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,1024,128);x.fillStyle='#fff3e6';x.font='900 84px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.fillText(t,512,94);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;return m};
-/* 原創車型：側面輪廓擠出成形，車頭朝 +Z */
-function buildCar(paint,trim){ const g=new T.Group(),phong=c=>new T.MeshPhongMaterial({color:c,shininess:70,specular:0x886655,flatShading:false}),body=phong(paint),dark=phong(0x1b2324),tr=phong(trim);
-  const side=(pts,w,m,bev=.05)=>{const sh=new T.Shape();pts.forEach((p,i)=>p.length===3?sh.absarc(p[0],p[1],p[2],Math.PI,0,true):i?sh.lineTo(...p):sh.moveTo(...p));const e=new T.ExtrudeGeometry(sh,{depth:w-bev*2,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:10});e.rotateY(-Math.PI/2);e.translate(w/2-bev,0,0);const o=new T.Mesh(e,m);g.add(o);return o};
-  const box=(x,y,z,w,h,l,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,l),m);o.position.set(x,y,z);g.add(o);return o};
-  side([[-1.92,.3],[-1.6,.3],[-1.2,.34,.39],[.9,.3],[1.26,.34,.39],[1.95,.28],[2,.5],[1.9,.66],[.82,.84],[-.95,.9],[-1.9,.88],[-1.98,.6]],1.66,body);
-  side([[.86,.84],[.2,1.26],[-.85,1.28],[-1.62,.88]],1.4,phong(0x24464c),.06);
-  side([[.22,1.25],[.14,1.31],[-.8,1.33],[-.92,1.26]],1.36,body,.04);
-  for(const m of[-1,1]){const p=box(m*.7,1.05,-.38,.05,.46,.09,body);p.rotation.x=.12;box(m*.9,.93,.55,.16,.12,.1,body);box(m*.845,.42,.03,.03,.09,1.55,tr);
-    box(m*.56,.6,1.985,.4,.12,.06,new T.MeshBasicMaterial({color:0xfff6dc}));box(m*.52,.3,-1.99,.12,.09,.12,dark)}
-  box(0,.36,2.0,1.5,.16,.08,dark);box(0,.74,-1.96,1.5,.06,.07,dark);box(0,.5,-2.0,.42,.14,.05,new T.MeshBasicMaterial({color:0xf4efe6}));
-  for(const m of[-1,1])box(m*.6,.97,-1.72,.06,.24,.16,dark);box(0,1.1,-1.76,1.56,.05,.34,tr);
-  box(-.22,.872,.0,.01,.01,.01,tr);
-  const fg=new T.ConeGeometry(.11,1,8);fg.rotateX(-Math.PI/2);fg.translate(0,0,-.5);const fl=[-1,1].map(m=>{const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:0x8fe6ff}));o.position.set(m*.52,.3,-2);o.visible=false;g.add(o);return o});
-  const lamps=[-1,1].map(m=>box(m*.55,.66,-1.985,.46,.13,.06,new T.MeshBasicMaterial({color:0xa82015})));
-  const tg=new T.CylinderGeometry(.33,.33,.24,18);tg.rotateZ(Math.PI/2);const wheels=[];
-  for(const z of[1.26,-1.2])for(const m of[-1,1]){const piv=new T.Group(),spin=new T.Group();piv.position.set(m*.74,.33,z);spin.add(new T.Mesh(tg,new T.MeshLambertMaterial({color:0x15191a})));
-    for(let i=0;i<5;i++){const sp=new T.Mesh(new T.BoxGeometry(.26,.45,.07),tr);sp.rotation.x=i*Math.PI/5;spin.add(sp)}piv.add(spin);g.add(piv);wheels.push([piv,spin,z>0])}
-  const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000000c8');gr.addColorStop(.6,'#00000080');gr.addColorStop(1,'#00000000');x.fillStyle=gr;x.fillRect(0,0,64,64);
-  const sh=new T.Mesh(new T.PlaneGeometry(2.7,5.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;g.add(sh);scene.add(g);
+/* 原創車型：車身由多個橫斷面放樣成曲面，輪拱由斷面下緣讓出；車頭朝 +Z */
+const CARG=(()=>{const lerp=(K,z)=>{let i=0;while(i<K.length-2&&z>K[i+1][0])i++;const a=K[i],b=K[i+1],t=clamp((z-a[0])/(b[0]-a[0]),0,1),s=t*t*(3-2*t);return a.slice(1).map((v,k)=>mix(v,b[k+1],s))};
+  /* z, 上緣高, 腰線高, 半寬, 底高 */
+  const B=[[-2.12,.78,.66,.70,.44],[-2.04,.86,.72,.80,.30],[-1.75,.9,.76,.87,.24],[-1.2,.91,.77,.905,.2],[-.5,.89,.74,.88,.19],[.4,.87,.72,.88,.19],[1.0,.85,.71,.9,.2],[1.55,.77,.65,.89,.2],[1.95,.67,.56,.83,.2],[2.12,.58,.48,.72,.26],[2.18,.5,.44,.6,.34]];
+  const arch=[-1.22,1.3],R=.405;
+  const loft=(rows,cap)=>{const P=[],I=[],n=rows[0].length;for(const r of rows)for(const p of r)P.push(...p);for(let i=0;i<rows.length-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+1,c=a+n,d=c+1;I.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();/* 前後封口 */for(const r of cap?[0,rows.length-1]:[]){const o=P.length/3,q=rows[r];for(const p of q)P.push(...p);for(let j=0;j<n>>1;j++){const a=o+j,b=a+1,c=o+n-1-j,d=c-1;if(b<d)I.push(a,b,c,b,d,c)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+  const rows=[];for(let i=0;i<=92;i++){const z=-2.12+i*4.3/92,[t,b,w,o]=lerp(B,z);let low=o,cut=0;for(const a of arch){const d=Math.abs(z-a);if(d<R){low=Math.max(low,.33+Math.sqrt(R*R-d*d));cut=1}}const fl=1+.022*Math.exp(-(((z+1.22)/.5)**2))+.018*Math.exp(-(((z-1.3)/.5)**2));const half=[];const W=w*fl;
+    for(const[q,y]of[[0,t+.012],[.35,t+.008],[.62,t-.004],[.82,t-.03],[.93,t-.075],[.985,b],[1,mix(b,low,.35)],[.995,mix(b,low,.7)],[.975,low+.015],[.93,low]])half.push([W*q,Math.max(y,low),z]);rows.push([...half.slice(1).reverse().map(([x,y,z])=>[-x,y,z]),...half])}
+  const body=loft(rows,1);
+  /* 車艙：玻璃與車頂 */
+  const C=[[-1.62,.9,.62,.0],[-1.25,1.06,.64,.6],[-.85,1.245,.61,1],[-.3,1.3,.6,1],[.1,1.275,.6,1],[.55,1.07,.65,.5],[1.02,.855,.7,0]];const gr=[];for(let i=0;i<=40;i++){const z=-1.62+i*2.64/40,[t,w]=lerp(C,z),bw=.8,bt=.86,h=t-bt,half=[];for(const[q,k]of[[0,1],[.5,.995],[.82,.965],[.95,.9],[1,.8]])half.push([w*q*(1),bt+h*k,z]);half.push([mix(w,bw,.5),bt+h*.4,z],[bw,bt,z]);gr.push([...half.slice(1).reverse().map(([x,y,z])=>[-x,y,z]),...half])}
+  const glass=loft(gr);const rf=[];for(let i=0;i<=16;i++){const z=-.98+i*1.16/16,[t,w]=lerp(C,z),e=Math.sin(i/16*Math.PI),half=[];for(const q of[0,.4,.75,.94])half.push([w*q*1.0,t+.014*(q<.9?1:.2)-(q>.8?.02:0)+.002,z]);half.push([w*1.0,t-.075,z]);rf.push([...half.slice(1).reverse().map(([x,y,z])=>[-x,y,z]),...half])}
+  return{body,glass,roof:loft(rf),tyre:new T.TorusGeometry(.245,.088,10,26).rotateY(Math.PI/2).scale(1.35,1,1),rim:new T.CylinderGeometry(.205,.205,.2,22).rotateZ(Math.PI/2)}})();
+const tyreM=new T.MeshStandardMaterial({color:0x141516,roughness:.92,envMapIntensity:.4}),darkM=new T.MeshStandardMaterial({color:0x111315,roughness:.65,side:T.DoubleSide,envMapIntensity:.5}),glassM=new T.MeshStandardMaterial({color:0x0b1114,roughness:.06,metalness:.55,side:T.DoubleSide,envMapIntensity:1.5}),rimM=new T.MeshStandardMaterial({color:0xb9bdc2,roughness:.3,metalness:.95}),discM=new T.MeshStandardMaterial({color:0x54575b,roughness:.45,metalness:.9});
+function buildCar(paint,trim){ const g=new T.Group(),body=new T.MeshPhysicalMaterial({color:paint,roughness:.4,metalness:.1,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide,envMapIntensity:.95}),tr=new T.MeshStandardMaterial({color:trim,roughness:.4,metalness:.2});
+  const add=(geo,m,x=0,y=0,z=0,sh=1)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!!sh;g.add(o);return o},box=(x,y,z,w,h,l,m,sh=0)=>add(new T.BoxGeometry(w,h,l),m,x,y,z,sh);
+  add(CARG.body,body);add(CARG.glass,glassM);add(CARG.roof,body);add(new T.BoxGeometry(1.26,.3,3.7),darkM,0,.4,0,0);add(new T.BoxGeometry(1.46,.24,3.3),darkM,0,.56,0,0);
+  for(const m of[-1,1]){const p=box(m*.705,1.02,-.42,.035,.36,.07,body);p.rotation.z=m*.42;box(m*.9,.92,.62,.2,.11,.12,body);box(m*.9,.92,.555,.16,.08,.02,glassM);box(m*.885,.27,.04,.06,.09,1.62,darkM);box(m*.9,.6,-.12,.012,.018,.2,rimM);
+    /* 車門縫 */box(m*.893,.52,.55,.006,.42,.012,darkM);box(m*.893,.52,-.62,.006,.42,.012,darkM);
+    const hl=add(new T.SphereGeometry(.17,16,10).scale(1.15,.36,.55),new T.MeshStandardMaterial({color:0xe8eef4,emissive:0xfff0d0,emissiveIntensity:.9,roughness:.08,metalness:.2}),m*.58,.585,2.03,0);hl.rotation.y=m*.35;hl.rotation.x=-.3;
+    add(new T.CylinderGeometry(.048,.048,.16,12).rotateX(Math.PI/2),rimM,m*.5,.29,-2.1,0)}
+  box(0,.405,2.17,.94,.15,.07,darkM);for(const m of[-1,1])box(m*.62,.36,2.02,.26,.12,.2,darkM);box(0,.7,-2.1,1.3,.15,.06,darkM);for(let i=0;i<3;i++)box(0,.36+i*.045,2.215,.8,.007,.012,rimM);box(0,.22,2.06,1.5,.035,.26,darkM);box(0,.3,-2.06,1.3,.16,.1,darkM);box(0,.5,-2.125,.4,.13,.02,new T.MeshBasicMaterial({color:0xdcdad2}));box(0,.47,2.225,.36,.1,.02,new T.MeshBasicMaterial({color:0xdcdad2}));
+  for(const m of[-1,1]){box(m*.58,1.0,-1.82,.035,.2,.14,darkM);box(m*.8,1.13,-1.85,.025,.12,.3,tr)}const wing=box(0,1.12,-1.85,1.6,.03,.28,tr,1);wing.rotation.x=.1;
+  const fg=new T.ConeGeometry(.09,1,8);fg.rotateX(-Math.PI/2);fg.translate(0,0,-.5);const fl=[-1,1].map(m=>{const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.85}));o.position.set(m*.5,.29,-2.16);o.visible=false;g.add(o);return o});
+  const lampM=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410,emissiveIntensity:.6,roughness:.2});for(const m of[-1,1]){const l=box(m*.44,.7,-2.125,.38,.085,.04,lampM);l.rotation.y=-m*.04}box(0,.7,-2.135,.5,.015,.015,lampM);
+  const wheels=[];for(const z of[1.3,-1.22])for(const m of[-1,1]){const piv=new T.Group(),spin=new T.Group();piv.position.set(m*.79,.333,z);const ty=new T.Mesh(CARG.tyre,tyreM);ty.castShadow=true;spin.add(ty,new T.Mesh(CARG.rim,darkM));const dk=new T.Mesh(new T.CylinderGeometry(.15,.15,.03,18).rotateZ(Math.PI/2),discM);dk.position.x=m*.095;spin.add(dk);
+    for(let i=0;i<5;i++)for(const k of[-.13,.13]){const sp=new T.Mesh(new T.BoxGeometry(.022,.2,.032).translate(0,.1,0),rimM);sp.position.x=m*.118;sp.rotation.x=i*1.2566+k;spin.add(sp)}const ring=new T.Mesh(new T.TorusGeometry(.2,.014,6,24).rotateY(Math.PI/2),rimM);ring.position.x=m*.115;const hub=new T.Mesh(new T.CylinderGeometry(.036,.036,.03,10).rotateZ(Math.PI/2),rimM);hub.position.x=m*.12;spin.add(ring,hub);
+    piv.add(spin);g.add(piv);wheels.push([piv,spin,z>0]);}
+  const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000000d0');gr.addColorStop(.62,'#00000090');gr.addColorStop(1,'#00000000');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  const sh=new T.Mesh(new T.PlaneGeometry(2.3,4.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;g.add(sh);scene.add(g);
   return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.scale.set(1,1,c.on?1+Math.random()*.6:.45)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
     for(const[p,s,f]of wheels){if(f)p.rotation.y=-(c.st||0)*.4+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
-    for(const l of lamps)l.material.color.set(c.brk?0xff3a20:0xa82015);return g}}
-const drawMe=buildCar(0xe8402a,0xf4efe6),drawFoe=FOES.map(f=>buildCar(f[1],f[2])),drawGhost=buildCar(0xbff2ff,0xffffff);
-{const g=drawGhost(newCar(),0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.32;o.material.depthWrite=false}})}
+    lampM.emissiveIntensity=c.brk?4:.6;return g}}
+const drawMe=buildCar(0xa00c06,0x1b1d1f),drawFoe=FOES.map(f=>buildCar(f[1],f[2])),drawGhost=buildCar(0xbff2ff,0xffffff);drawMe.p=drawMe(newCar(),0).position;
+{const g=drawGhost(newCar(),0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 /* 輪胎煙與胎痕 */
-const puffC=document.createElement('canvas');puffC.width=puffC.height=64;{const x=puffC.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff8f0cc');g.addColorStop(1,'#fff8f000');x.fillStyle=g;x.fillRect(0,0,64,64)}
+const puffC=document.createElement('canvas');puffC.width=puffC.height=128;{const x=puffC.getContext('2d');for(let i=0;i<26;i++){const a=hsh(i,1)*6.283,r=hsh(i,2)*30,q=16+hsh(i,3)*18,X=64+Math.cos(a)*r,Y=64+Math.sin(a)*r,g=x.createRadialGradient(X,Y,0,X,Y,q);g.addColorStop(0,'#f4f2ee30');g.addColorStop(1,'#f4f2ee00');x.fillStyle=g;x.fillRect(0,0,128,128)}}
+const dotC=document.createElement('canvas');dotC.width=dotC.height=32;{const x=dotC.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#ffffffb0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,32,32)}const dotT=new T.CanvasTexture(dotC);
 const PN=90,puffT=new T.CanvasTexture(puffC),puffs=Array.from({length:PN},()=>{const m=new T.Sprite(new T.SpriteMaterial({map:puffT,transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,t:0,v:[0,.7,0],g:3.4}});let pi=0,pt=0;
-const MK=400,mkP=new Float32Array(MK*36),mkG=new T.BufferGeometry();mkG.setAttribute('position',new T.BufferAttribute(mkP,3));const mk=new T.Mesh(mkG,new T.MeshBasicMaterial({color:0x14201f,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));mk.frustumCulled=false;scene.add(mk);let mi=0,prev=null;
-function spark(side){const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%PN];p.t=.55+Math.random()*.3;p.g=0;p.m.material.color.set(i%2?0xffd27a:0xff8a3c);p.m.position.set(...pos(me.s+Math.random()*2-1,me.w+side*.95,.5));const a=Math.random()*6.3,q=me.v*.75;p.v=[-Math.sin(r.a)*q+Math.cos(a)*4,1+Math.random()*4,Math.cos(r.a)*q+Math.sin(a)*4]}}
+const MK=400,mkP=new Float32Array(MK*36),mkG=new T.BufferGeometry();mkG.setAttribute('position',new T.BufferAttribute(mkP,3));const mk=new T.Mesh(mkG,new T.MeshBasicMaterial({color:0x0e1011,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));mk.frustumCulled=false;scene.add(mk);let mi=0,prev=null;
+function spark(side){const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%PN];p.t=.55+Math.random()*.3;p.g=0;p.m.material.map=dotT;p.m.material.color.set(i%2?0xffd27a:0xff8a3c);p.m.position.set(...pos(me.s+Math.random()*2-1,me.w+side*.95,.5));const a=Math.random()*6.3,q=me.v*.75;p.v=[-Math.sin(r.a)*q+Math.cos(a)*4,1+Math.random()*4,Math.cos(r.a)*q+Math.sin(a)*4]}}
 /* 速度線：固定在鏡頭前方的短線，越快越明顯 */
 const SN=70,sP=new Float32Array(SN*6),sD=Array.from({length:SN},()=>[Math.random()*6.3,3.2+Math.random()*7,-Math.random()*70]),sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sP,3));
 const sL=new T.LineSegments(sG,new T.LineBasicMaterial({color:0xfff6ea,transparent:true,opacity:0,fog:false,depthWrite:false}));sL.frustumCulled=false;cam.add(sL);scene.add(cam);
 function streaks(dt){const k=clamp((me.v-38)/34,0,1)+(me.on?.5:0);sL.material.opacity=still||state!=='race'?0:k*.42;if(!k)return;sD.forEach((d,i)=>{d[2]+=me.v*1.5*dt;if(d[2]>-2){d[2]=-70;d[0]=Math.random()*6.3}const x=Math.cos(d[0])*d[1],y=Math.sin(d[0])*d[1]*.7+1,l=2+me.v*.07;sP.set([x,y,d[2],x,y,d[2]-l],i*6)});sG.attributes.position.needsUpdate=true}
-const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.color.set(0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
+const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.set(0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
 function effects(g,dt){ const on=Math.abs(me.slip)>.14&&me.v>8;
   if(on){const now=[];for(const m of[-1,1])for(const o of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*o,.045,-1.2)));
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}

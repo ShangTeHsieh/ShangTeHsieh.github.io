@@ -2,7 +2,7 @@
 const MODES=[['race','六車競速','從第六位起跑，搶下第一名'],['time','計時挑戰','和時間賽跑，刷新個人紀錄'],['net','線上對戰','和朋友同時起跑、同場競速'],['ghost','挑戰朋友','和朋友的影子車同場較量']];
 const PINFO={街道:'反應均衡，適合熟悉賽道',甩尾:'車尾容易滑出，氮氣累積快',抓地:'過彎穩、失誤少，適合刷時間'};
 const SETTINGS=[['聲音',[['range','mus','音樂'],['range','sfx','音效']]],
- ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['pick','gfx','畫質','不順時選省電',['省電','標準','精細']]]],
+ ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['pick','gfx','畫質','不順時會自動降低',['省電','標準','精細']]]],
  ...(touchOn?[['手機操作',[['switch','autoGas','自動油門','不用一直按住油門'],['pick','tsteer','轉向方式','',['拖曳','箭頭']]]]]:[]),
  ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機']]]];
 const KEYS=[['油門、煞車','↑ ↓','RT LT'],['轉向','← →','左搖桿'],['甩尾','方向＋空白鍵','A'],['氮氣','Shift','X'],['視角','C','Y'],['後照鏡','V',''],['暫停','P','Menu'],['重新開始','R',''],['觀賞：換風景','N',''],['觀賞：全螢幕','F','']];
@@ -31,7 +31,7 @@ function refresh(){
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute(b.className==='card'?'aria-checked':'aria-pressed',String(opt.w[b.dataset.w])===b.dataset.v));$('wGo').textContent=state==='watch'?'完成':'開始觀賞';
   KNOBS.forEach((_,i)=>{$('k'+i).value=opt.tune[i];$('o'+i).textContent=Math.round(opt.tune[i]*100)+'%'});
   document.querySelectorAll('[data-set]').forEach(e=>{const v=opt[e.dataset.set];if(e.type==='range')e.value=v;else if(e.className==='sw')e.setAttribute('aria-checked',!!v);else[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v))}) }
-const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx')size();if(k==='autoGas'||k==='tsteer')touchMode();if(k==='mir')layout();if(k==='sfx'||k==='mus')applyVol();refresh()};
+const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx'){slow=0;size()}if(k==='autoGas'||k==='tsteer')touchMode();if(k==='mir')layout();if(k==='sfx'||k==='mus')applyVol();refresh()};
 
 /* 產生頁面內容 */
 const wPick=(id,list,key,card)=>list.forEach(([v,n,d])=>{const b=el('button',card?'card':'');b.dataset.v=v;if(card){b.setAttribute('role','radio');b.append(el('b','',n));if(d)b.append(el('i'),el('span','',d))}else b.textContent=n;b.onclick=()=>setW(key,v);$(id).append(b);b.dataset.w=key});
@@ -48,13 +48,13 @@ for(const[h,rows]of SETTINGS){const s=el('section');s.append(el('h3','',h));for(
  const z=el('section'),b=el('button','btn','清除所有紀錄');let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent='再按一次確定清除，無法復原';return}sure=false;opt.best={};save();b.textContent='已清除';refresh()};$('settings').addEventListener('close',()=>{sure=false;b.textContent='清除所有紀錄'});z.append(el('h3','','資料'),el('p','','成績與設定存在這台裝置的瀏覽器裡。'),b);b.style.marginTop='10px';$('setBody').append(z)}
 
 /* 賽道頁：每張卡附路線縮圖，顏色取自該賽道的天空 */
-const ROADTAG={dawn:'高低落差大，急彎連續',sakura:'湖畔緩彎，適合新手',sea:'沿海長彎，節奏明快',maple:'彎多路窄，溪谷風光',snow:'雪地連續髮夾彎',night:'直線長、彎道寬，高速',tea:'茶園間的左右連彎',canyon:'穿越天然岩拱',lava:'岩漿湖旁的髮夾彎',dune:'最快的一條，長直線',bamboo:'短彎密集，技巧賽道',aurora:'極光下的大弧度長彎',flower:'花田間的流暢連彎',fair:'夜間樂園，急彎配煙火'};
+const ROADTAG={dawn:'高低落差大，急彎連續',sakura:'湖畔緩彎，遠望富士山',sea:'白屋藍頂的沿海長彎',maple:'雪山下的溪谷彎道',snow:'連續髮夾彎，遠望尖峰',night:'高架快速道路，高速',tea:'茶園間的左右連彎',canyon:'穿越紅色岩拱與孤峰',lava:'岩漿湖旁的髮夾彎',dune:'最快的一條，長直線',bamboo:'短彎密集，技巧賽道',aurora:'極光下的大弧度長彎',flower:'風車與花田的連彎',fair:'大笨鐘、塔橋與摩天輪',paris:'鐵塔、凱旋門，林蔭大道',wall:'沿長城起伏的山路'};
 function routeSvg(k){const p=[];let x=0,z=0,a=0;for(const[l,deg]of COURSES[SCENES[k].course].plan)for(let i=0;i<l;i+=15){a+=deg*Math.PI/180*15/l;x-=Math.sin(a)*15;z+=Math.cos(a)*15;p.push([z,x])}
   {const e=p.at(-1),t=-Math.atan2(e[1],e[0]),c=Math.cos(t),n=Math.sin(t);for(const q of p){const[u,v]=q;q[0]=u*c-v*n;q[1]=u*n+v*c}}
   const X=p.map(q=>q[0]),Z=p.map(q=>q[1]),x0=Math.min(...X),z0=Math.min(...Z),w=Math.max(...X)-x0,h=Math.max(...Z)-z0,q=Math.min(132/w,66/h),hx=c=>'#'+c.toString(16).padStart(6,'0'),S=SCENES[k],d=p.map(([x,z])=>[(80+(x-x0-w/2)*q).toFixed(1),(45+(z-z0-h/2)*q).toFixed(1)]);
   return`<svg viewBox="0 0 160 90" aria-hidden="true"><defs><linearGradient id="sk-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hx(S.z)}"/><stop offset=".6" stop-color="${hx(S.m)}"/><stop offset="1" stop-color="${hx(S.h)}"/></linearGradient></defs><rect width="160" height="90" fill="url(#sk-${k})"/><path d="M${d.join('L')}" fill="none" stroke="#0a2a2b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M${d.join('L')}" fill="none" stroke="#fff3e6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${d[0][0]}" cy="${d[0][1]}" r="4.5" fill="#e8402a" stroke="#fff3e6" stroke-width="1.5"/></svg>`}
 function chooseTrack(k){if(N.room){netCfg({t:k==='random'?Object.keys(SCENES)[Math.random()*Object.keys(SCENES).length|0]:k});refresh();return}setOpt('track',k);if(k!=='random')setScene(k)}
-for(const k of['random',...Object.keys(SCENES)]){const c=el('button','track');c.dataset.k=k;c.setAttribute('role','radio');if(k!=='random')c.innerHTML=routeSvg(k);c.append(el('b','',k==='random'?'隨機賽道':SCENES[k].n));c.append(el('span','',k==='random'?'每場自動抽一條':(lenOf(SCENES[k].course)/1000).toFixed(1)+' km・'+ROADTAG[k]));c.onclick=()=>chooseTrack(k);$('trackList').append(c)}
+for(const k of['random',...Object.keys(SCENES)]){const c=el('button','track');c.dataset.k=k;c.setAttribute('role','radio');if(k!=='random')c.innerHTML=routeSvg(k);c.append(el('b','',k==='random'?'隨機賽道':SCENES[k].n));c.append(el('span','',k==='random'?'每場自動抽一條':SCENES[k].p+'・'+(lenOf(SCENES[k].course)/1000).toFixed(1)+' km・'+ROADTAG[k]));c.onclick=()=>chooseTrack(k);$('trackList').append(c)}
 
 /* 出發：第一次玩先問要不要看教學；挑戰朋友先確認挑戰碼 */
 function depart(){if(opt.mode==='net')return openNet();const txt=$('codeIn').value.trim();

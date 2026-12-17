@@ -33,7 +33,11 @@ function frame(dt,t){ const g=drawMe(me,dt);
   else{const want=r.a+me.d*.75+me.slip*.22;ca=Math.abs(want-ca)>2?want:mix(ca,want,1-Math.exp(-9*dt));const[D,H,Y]=[[5.1,1.75,1.0],[8.2,3.1,1.1],[-.5,1.12,1.0]][opt.view]||[5.1,1.75,1.0];const Z=opt.view!==2&&innerWidth<innerHeight?1.4:1;g.visible=opt.view!==2;
     if(state==='end')swing=Math.min(2.5,swing+dt*1.1);const A=(opt.view===2&&state!=='end'?r.a+me.h:ca)+(still?0:state==='count'?Math.max(0,cnt-1.4)*.75:0)+swing;if(swing)g.visible=true;const sh=still?0:(me.hit>.08?Math.sin(t*.09)*.07:0)+Math.sin(t*.061)*Math.max(0,me.v-35)*.0007+(me.on?Math.sin(t*.11)*.02:0);cam.position.set(P.x+Math.sin(A)*D*Z,P.y+H*Z+r.g*D*Z+sh,P.z-Math.cos(A)*D*Z);{const q=swing||state==='count'?1:9;look.set(P.x-Math.sin(A)*q,P.y+Y*(q===1?.8:1)-r.g*q,P.z+Math.cos(A)*q)};cam.lookAt(look);fov=mix(fov,(innerWidth<innerHeight?76:60)+(still?0:me.v*.3+(me.on?9:0)),1-Math.exp(-4*dt))}
   if(state==='menu')g.visible=true;cam.fov=fov;/* 手機直式：畫面上移，車子不被按鈕擋住 */if(touchOn&&innerWidth<innerHeight&&state!=='menu'&&state!=='watch')cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.1,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();cam.updateProjectionMatrix();sky.position.copy(cam.position);weather(dt);if(beam.visible){const A=r.a+me.h;beam.position.set(P.x-Math.sin(A)*1.8,P.y+1.1,P.z+Math.cos(A)*1.8);beam.target.position.set(P.x-Math.sin(A)*24,P.y-r.g*24-.5,P.z+Math.cos(A)*24)}gl.render(scene,cam);mirror(g) }
-function size(){gl.setPixelRatio(Math.min(devicePixelRatio,[1,1.6,2.2][opt.gfx]??1.6));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
+/* 實際畫質：設定為上限，跑不動時自動往下降一級，換賽道時再試一次 */
+let slow=0,fA=0,fN=0,fW=0;
+function qual(){return Math.max(0,opt.gfx-slow)}
+function watchFps(dt,t){if(document.hidden||state==='pause'||dt<=0)return;if(fW<60){fW++;return}fA+=dt;if(++fN<100)return;const a=fA/fN;fA=fN=0;if(a>.03&&qual()>0&&!window.noAuto){slow++;fW=0;size()}}
+function size(){const Q=qual(),sh=Q>0;if(sun.castShadow!==sh)sun.castShadow=sh;gl.setPixelRatio(Math.min(devicePixelRatio,[1,1.5,2][Q]));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
 let last=performance.now(),acc=0;const H=1/120;
-function loop(t){ requestAnimationFrame(loop);const dt=clamp((t-last)/1000,0,.1);last=t;readInput();netFrame(t);
+function loop(t){ requestAnimationFrame(loop);const dt=clamp((t-last)/1000,0,.1);last=t;readInput();netFrame(t);watchFps(dt,t);
   acc+=dt;while(acc>=H){tick(H);acc-=H} frame(state==='pause'?0:dt,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }

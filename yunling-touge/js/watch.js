@@ -24,7 +24,7 @@ function wJump(scenery){curtain(()=>{if(scenery)setScene(opt.w.scene==='random'?
 function startWatch(){audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=true;$('watch').hidden=false;keys.clear();lesson=null;ghost=opt.mode==='ghost'?ghost:null;gs=null;mirR=null;time=0;state='watch';
   setScene(opt.w.scene==='random'?pickScene():opt.w.scene);W.sceneT=0;wPlace(60);caption();wake();try{navigator.wakeLock?.request('screen').then(l=>W.lock=l,()=>{})}catch{}}
 function stopWatch(){if(document.fullscreenElement)document.exitFullscreen?.();W.lock?.release?.().catch?.(()=>{});W.lock=null;$('watch').hidden=true;$('fade').classList.remove('on');setScene('dawn');wipe();if(opt.track==='random')setScene('dawn');home()}
-const caption=()=>{$('wName').textContent=SCENES[scn].n;$('wSub').textContent=W_PLAY.find(x=>x[0]===opt.w.play)[1]+'・'+W_CAM.find(x=>x[0]===opt.w.cam)[1]};
+const caption=()=>{$('wName').textContent=SCENES[scn].n;$('wSub').textContent=SCENES[scn].p+'・'+W_PLAY.find(x=>x[0]===opt.w.play)[1]+'・'+W_CAM.find(x=>x[0]===opt.w.cam)[1]};
 function wake(){W.idle=0;$('watch').classList.remove('quiet')}
 
 /* 自動甩尾：入彎點一下手煞車，彎中用方向維持路線，出彎放開 */
