@@ -52,7 +52,7 @@ function start(){ if(opt.mode==='learn'&&lesson)return lesson=null,startLesson()
   if(opt.mode==='ghost')runTrack=ghost.track;setScene(runTrack);setLaps(opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
   runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
   me=newCar();const R=opt.mode==='race'||opt.mode==='gp'&&!GP.q;me.w=R?2.2:0;
-  foes=R?FOES.map((f,i)=>({...newCar(),s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3],off:[.6,-1,1.2,-.5,.2][i],wait:.12+Math.random()*.25})):[];
+  foes=R?FOES.map((f,i)=>({...newCar(),s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3]+(Math.random()-.5)*.012,agg:f[4],form:Math.random()*1e4|0,off:[.6,-1,1.2,-.5,.2][i],wait:[.34,.28,.22,.17,.12][opt.level]+Math.random()*.2})):[];
   if(opt.mode==='gp')gpGrid();left=START;time=0;cp=0;cnt=4.2;splits=[];rank=foes.length+1;lastHit=0;gasAt=9;rec=[];last500=false;swing=0;mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;state='count';$('msg').textContent='';lights(0);sortCars();coach();layout() }
 let resumeTo='race';
 function pause(){if(opt.mode==='net'&&(state==='race'||state==='count')){keys.clear();return show({title:'比賽進行中',text:'線上比賽不能暫停，您的車還在跑。',buttons:[['回到比賽',closeAll],['退出比賽',()=>{leaveRoom();home()}]]})}
@@ -68,7 +68,7 @@ function end(ok,why){ state='end';let nr=false;if(opt.mode==='net'){netEnd(ok);c
   const rows=R?order.map((c,i)=>[(i+1)+'　'+(c===me?'您':c.name),c===me?fmt(time):c.fin?'-'+(time-c.fin).toFixed(2):'約 +'+((LEN-c.s)/Math.max(c.v,20)).toFixed(2),c===me])
     :opt.mode==='ghost'&&ok?[['您',fmt(time)],[ghost.name,fmt(ghost.t)],['差距',(G<0?'':'+')+G.toFixed(2)]]:[['總時間',fmt(time)],...splits.map((t,i)=>['第 '+(i+1)+(LOOP?' 圈':' 區段'),fmt(t-(splits[i-1]||0))])];
   rows.push(['最高時速',Math.round(me.max*3.6)+' km/h'],['甩尾距離',Math.round(me.dist)+' m']);
-  const S=state;setTimeout(()=>{if(state!==S)return;$('msg').textContent='';show({title:!ok?why:R?(rank===1?'冠軍':'第 '+rank+' 名'):opt.mode==='ghost'?(G<0?'您贏了':'差一點'):nr?'新紀錄':'完賽',text:SCENES[scn].n+(R?'・對手強度：'+LEVELS[opt.level][0]:''),rows,share:ok&&!R,buttons:[['再跑一次',start],['更換模式',()=>{home();openSheet('modes')}],['主選單',home]]})},2600) }
+  const S=state;setTimeout(()=>{if(state!==S)return;$('msg').textContent='';show({title:!ok?why:R?(rank===1?'冠軍':'第 '+rank+' 名'):opt.mode==='ghost'?(G<0?'您贏了':'差一點'):nr?'新紀錄':'完賽',text:SCENES[scn].n+(R?'・對手強度：'+LEVELS[opt.level][0]:''),rows,share:ok&&!R,buttons:[...(R&&ok&&rank===1&&opt.level<LEVELS.length-1?[['提高到「'+LEVELS[opt.level+1][0]+'」再比',()=>{setOpt('level',opt.level+1);start()}]]:[]),['再跑一次',start],['更換模式',()=>{home();openSheet('modes')}],['主選單',home]]})},2600) }
 function tick(dt){
   if(state==='watch')return watchTick(dt);
   if(state==='menu'){drive(me,autopilot(me,.8),dt,[1,1,1,1],true);if(me.s>LEN-60){me=newCar();me.s=90;me.v=30}return}
@@ -96,7 +96,7 @@ const ghostTime=s=>{const p=ghost.pts;let i=1;while(i<p.length-1&&p[i][0]<s)i++;
 
 /* 電腦代駕：觀看模擬比賽用，玩家一操作就交還 */
 let auto=false;
-function autoDrive(c){const i=inp;if(Math.abs(i.x)>.3||i.brk>.3||i.hb||!touchOn&&i.gas>.3){auto=false;say('換您開',1);return i}const j=driftInput(c,[.9,.94,.97][opt.level]);for(const q of foes){const d=dS(q.s-c.s);if(d>0&&d<22&&Math.abs(q.w-c.w)<2.4&&!c.dm)j.x=clamp(j.x+(q.w>0?-.4:.4),-1,1)}return j}
+function autoDrive(c){const i=inp;if(Math.abs(i.x)>.3||i.brk>.3||i.hb||!touchOn&&i.gas>.3){auto=false;say('換您開',1);return i}const j=driftInput(c,[.9,.94,.97,.99][opt.level]);for(const q of foes){const d=dS(q.s-c.s);if(d>0&&d<22&&Math.abs(q.w-c.w)<2.4&&!c.dm)j.x=clamp(j.x+(q.w>0?-.4:.4),-1,1)}return j}
 
 /* ── 世界大獎賽：六站，每站先跑一圈排位賽決定起跑位置，再跑正賽拿積分 ── */
 const GP={q:true,grid:null},GPTS=[10,8,6,4,2,1],ME='您';
@@ -107,9 +107,9 @@ function gpOpen(){if(!opt.gp||!opt.gp.pts||!(opt.gp.r<CIRCS.length))opt.gp=gpNew
 function gpBrief(){const k=gpTrack(),S=SCENES[k];show({title:'第 '+(opt.gp.r+1)+' 站　'+S.n,text:S.p+'・一圈 '+(lapOf(S.course)/1000).toFixed(1)+' km・正賽 '+opt.laps+' 圈・對手 '+LEVELS[opt.level][0],rows:opt.gp.r?gpTable().map(([n,p],i)=>[(i+1)+'　'+n,p+' 分',n===ME]):[],
   buttons:[['排位賽',()=>gpGo(true)],['跳過排位，從最後起跑',()=>{GP.grid=[...FOES.map(f=>f[0]),ME];gpGo(false)}],...(opt.gp.r?[['重新開始賽季',()=>{opt.gp=gpNew();gpOpen()}]]:[]),['主選單',home]]})}
 function gpGo(q){GP.q=q;runTrack=gpTrack();opt.mode='gp';start()}
-function gpGrid(){if(GP.q)return;for(const o of foes)o.skill+=(Math.random()-.5)*.05;if(!GP.grid)return;GP.grid.forEach((n,i)=>{const s=(5-i)*8,w=i%2?2.2:-2.2,c=n===ME?me:foes.find(o=>o.name===n);if(c){c.s=s;c.w=w}})}
+function gpGrid(){if(GP.q)return;for(const o of foes)o.skill+=(Math.random()-.5)*.02;if(!GP.grid)return;GP.grid.forEach((n,i)=>{const s=(5-i)*8,w=i%2?2.2:-2.2,c=n===ME?me:foes.find(o=>o.name===n);if(c){c.s=s;c.w=w}})}
 function gpEnd(ok){coach();caps(false);$('hud').classList.remove('m');beep(660,.5);const S=state;
-  if(GP.q){/* 對手的排位時間：以理想圈速換算，強度越高越快 */const f=LEVELS[opt.level][1],T=[[ME,time],...FOES.map(o=>[o[0],PAR/(f+.07+o[3])+3.4+(Math.random()-.5)*1.6])].sort((a,b)=>a[1]-b[1]);GP.grid=T.map(x=>x[0]);const p=GP.grid.indexOf(ME)+1;say(p===1?'桿位':'排位第 '+p,2);
+  if(GP.q){/* 對手的排位時間：讓每位對手實際單獨跑一圈 */const T=[[ME,time],...FOES.map(o=>[o[0],soloTime(o[3]+(Math.random()-.5)*.02,0,Math.random()*1e4|0,opt.level)])].sort((a,b)=>a[1]-b[1]);GP.grid=T.map(x=>x[0]);const p=GP.grid.indexOf(ME)+1;say(p===1?'桿位':'排位第 '+p,2);
     return setTimeout(()=>{if(state!==S)return;$('msg').textContent='';show({title:p===1?'桿位起跑':'排位第 '+p+' 名',text:'正賽 '+opt.laps+' 圈，依這個順序起跑。',rows:T.map(([n,t],i)=>[(i+1)+'　'+n,i?'+'+(t-T[0][1]).toFixed(2):fmt(t),n===ME]),buttons:[['開始正賽',()=>gpGo(false)],['觀看電腦代駕',()=>{gpGo(false);auto=true}],['再跑一次排位',()=>gpGo(true)],['主選單',home]]})},2200)}
   const R=order.slice(),A=auto;say(rank===1?'分站冠軍':'第 '+rank+' 名',2.2);R.forEach((c,i)=>{const n=c===me?ME:c.name;opt.gp.pts[n]=(opt.gp.pts[n]||0)+GPTS[i]});if(rank===1)opt.gp.wins++;opt.gp.r++;const last=opt.gp.r>=CIRCS.length,done=SCENES[scn].n;save();
   setTimeout(()=>{if(state!==S)return;$('msg').textContent='';show({title:rank===1?'分站冠軍':'第 '+rank+' 名',text:done+(A?'・電腦代駕':'')+'・拿到 '+GPTS[rank-1]+' 分',rows:R.map((c,i)=>[(i+1)+'　'+(c===me?ME:c.name),c===me?fmt(time):c.fin?'-'+(time-c.fin).toFixed(2):'約 +'+((LEN-c.s)/Math.max(c.v,20)).toFixed(2),c===me]),buttons:[['看積分榜',()=>gpStand(last)]]})},2400)}

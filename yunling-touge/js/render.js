@@ -3,7 +3,7 @@ const mx=$('map').getContext('2d');
 function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
   const R=opt.mode==='race'||opt.mode==='net'||opt.mode==='gp'&&!GP.q,Q=opt.mode==='gp'&&GP.q;$('lt').textContent=R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):Q?'排位賽':'剩餘秒數';
   gs=opt.mode==='ghost'&&ghost?ghostAt(ghost,state==='count'?0:time):null;
-  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Q?'1 圈':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent=(LOOP&&LAPS>1?'圈 '+clamp(cp+1,1,LAPS)+'/'+LAPS+'　':'時間 ')+fmt(time);
+  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Q?'1 圈':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent=(LOOP&&LAPS>1?'圈 '+clamp(cp+1,1,LAPS)+'/'+LAPS+'　':'時間 ')+fmt(time)+(R&&rank>1&&order[rank-2]&&state==='race'?'　前車 '+((order[rank-2].s-me.s)/Math.max(me.v,15)).toFixed(1)+' 秒':'');
   $('nos').firstChild.style.width=me.nos*100+'%';$('nos').className=me.on?'on':'';if(touchOn)$('tNos').style.setProperty('--n',Math.round(me.nos*100));
   $('kmh').textContent=Math.round(me.v*3.6);$('gear').textContent=me.gear+' 檔';$('rpm').firstChild.style.width=me.rpm*100+'%';$('rpm').className=me.rpm>.9?'hot':'';
   const a=Math.abs(me.slip)*57.3;$('drift').textContent=me.draft?'尾流加速':a>8&&me.v>8?'甩尾 '+Math.round(a)+'°':'';

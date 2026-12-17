@@ -47,17 +47,29 @@ function drive(c,inp,dt,tune,assist){
 /* 示範駕駛：主畫面展示，也用來驗證賽道跑得完 */
 function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at(c.s+L+8).k*70,-3.4,3.4);
   const want=(q.a-r.a)*.62+Math.atan2(line-c.w,L);return{x:clamp((want-c.d)*4.2,-1,1),gas:c.v<paceAt(c.s+2)*f?1:0,brk:c.v>paceAt(c.s+3)*f+1.2?1:0,hb:false}}
-/* 對手：沿理想線跑、找空位超車、擋住後車；落後時稍快、領先太多時稍慢 */
-const FOES=[['阿嶺',0xf2eee4,0x0f6b6b,.035],['白霧',0x2f7fb8,0xf4efe6,.015],['老鷹',0xf2b632,0x1b2324,0],['小檜',0x3c9a63,0xf4efe6,-.015],['山貓',0x7a4a9c,0xf2b632,-.03]];
-const LEVELS=[['新手',.79],['職業',.87],['狂熱',.94]];
-function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,f=(state==='watch'?.9:LEVELS[lv][1])+o.skill+(state==='watch'?clamp(gap/150,-.1,.12):clamp(gap/400,-.05,.1));
-  let goal=paceAt(o.s+4)*f*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)+o.off;
-  for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s);
-    if(d>0&&d<9+o.v*.35&&Math.abs(q.w-o.w)<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&Math.abs(q.w-o.w)<1.8)goal=Math.min(goal,q.v)}
-    else if(Math.abs(d)<5.5&&Math.abs(q.w-o.w)<3)line=q.w+(o.w>q.w?3:-3);
-    else if(q===me&&d<-5&&d>-16&&me.v>o.v-2&&o.skill>-.01)line=mix(line,me.w,.65)}
-  o.v+=clamp(goal-o.v,-18*dt,clamp(15-.17*o.v,3.6,14)*dt);o.s+=o.v*dt/Math.max(.45,1-at(o.s).k*o.w);
+/* 對手：加速、極速與玩家同一套數值，差別在過彎把握、出彎加速、氮氣使用和個人實力。
+   不再把全部對手拉到玩家身邊；只有前兩名的車手會在玩家領先時加把勁追上來 */
+/* 名字、車色、飾條色、實力（彎道速度差）、攻擊性 */
+const FOES=[['阿嶺',0xf2eee4,0x0f6b6b,.03,1],['白霧',0x2f7fb8,0xf4efe6,.014,.8],['老鷹',0xf2b632,0x1b2324,-.002,1],['小檜',0x3c9a63,0xf4efe6,-.02,.5],['山貓',0x7a4a9c,0xf2b632,-.04,.9]];
+/* 名稱、過彎係數、馬力、氮氣力道、玩家領先時的追擊力道 */
+const LEVELS=[['新手',.875,.955,0,.025],['職業',.92,.98,3,.03],['狂熱',.975,1.01,5.5,.035],['傳奇',1.015,1.04,8,.04]];
+const ACCEL=v=>v<19?14:v<31?11:v<44?8.4:v<57?6.6:5.2;
+function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state==='watch',[,fc,pw,nz2,push]=LEVELS[lv],r=at(o.s),top=o.skill>.008;
+  /* 每個彎的發揮略有起伏，不會每圈一模一樣 */
+  const mood=(hsh(o.s/90|0,o.skill*1000|0,o.form|0)-.5)*.035,f=W?.9+o.skill+clamp(gap/150,-.1,.12):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0);
+  let goal=paceAt(o.s+4)*f*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)+o.off,draft=0;
+  for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s),dw=Math.abs(q.w-o.w);
+    if(d>4&&d<22&&dw<1.6)draft=1;
+    if(d>0&&d<9+o.v*.35&&dw<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&dw<1.8)goal=Math.min(goal,q.v)}
+    else if(Math.abs(d)<5.5&&dw<3)line=q.w+(o.w>q.w?3:-3);
+    else if(q===me&&lv>0&&d<-5&&d>-18&&me.v>o.v-2&&(o.agg??1)>.6)line=mix(line,me.w,.6)}
+  /* 氮氣：直線上使用，用完要時間回充 */
+  o.nos??=.4;const free=paceAt(o.s+Math.max(40,o.v*1.3))*f>o.v+5;o.on=!W&&nz2>0&&free&&o.v>22&&(o.on?o.nos>0:o.nos>.5);o.nos=clamp(o.nos+(o.on?-.34:.055)*dt,0,1);
+  const p=W?1:pw+o.skill*.6,acc=W?clamp(15-.17*o.v,3.6,14):Math.max(1,ACCEL(o.v)*p+(o.on?nz2:0)+draft*2.4-.35-.00118*o.v*o.v+r.g*9.8);
+  o.v+=clamp(goal-o.v,-18*dt,acc*dt);o.s+=o.v*dt/Math.max(.45,1-r.k*o.w);
   const dw=clamp((clamp(line,-HALF+.2,HALF-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12));o.brk=o.v>goal+.6;o.st=o.h*3}
+/* 單獨跑一趟要多久：排位賽用 */
+function soloTime(skill,off,form,lv){const o={...newCar(),s:40,skill,off,form,ref:40};let t=0;while(o.s<LEN&&t<900){o.ref=o.s;driveRival(o,[],1/60,lv);t+=1/60}return t}
 function hitPair(a,b){const ds=dS(a.s-b.s),dx=a.w-b.w,ox=1.8-Math.abs(dx),os=4.15-Math.abs(ds);if(ox<=0||os<=0)return;const mine=a===me||b===me;
   if(ox<os*.6){const m=Math.sign(dx)||1;a.w=clamp(a.w+m*ox/2,-HALF,HALF);b.w=clamp(b.w-m*ox/2,-HALF,HALF);if(mine&&time-lastHit>.5){lastHit=time;thud(3);spark(a===me?-m:m);me.hit=Math.max(me.hit,.12)}}
   else{const m=Math.sign(ds)||1,rel=(b.v-a.v)*m;a.s+=m*os/2;b.s-=m*os/2;if(rel>0){a.v+=m*rel*.62;b.v-=m*rel*.62;if(mine&&rel>2){thud(rel);spark(0);me.hit=Math.max(me.hit,.2)}}}}
