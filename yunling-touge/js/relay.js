@@ -2,7 +2,7 @@
    切到別的 App 時手機會暫停網頁，所以離開前先留一份「暫時離開」的現況在中繼站（最多 10 分鐘），房間不會因此消失。
    透過兩家公開的 MQTT 中繼站同時收發，先到的採用、重複的略過；任何一家斷線都不影響比賽。
    只傳暱稱與車輛位置。想換成自己的伺服器，改 RELAYS 即可。 */
-const RELAYS=window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],RBASE='yunling-touge-k7q3/v2/';
+const RELAYS=window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],RBASE='yunling-touge-k7q3/v3/';
 const RELAY=(()=>{let made=null;
   return()=>made??=new Promise(done=>{
     if(!window.mqtt)return done(null);

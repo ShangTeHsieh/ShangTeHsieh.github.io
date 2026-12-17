@@ -31,7 +31,7 @@ function drive(c,inp,dt,tune,assist){
     yaw=turn+(c.dm*(clamp(.2+.26*q,.06,.5)*(.6+.4*dr)+(inp.hb?.1:0))-sl)*5}
   /* 回正：車頭快速收回行進方向，期間減弱轉向，避免反向甩動 */
   else if(c.rec>0){c.rec-=dt;const mx=cap/Math.max(v,3);turn=clamp((assist?r.k*v-c.d*1.6:0)+c.st*.3*sn,-mx,mx);yaw=turn-sl*10}
-  const ds=v*Math.cos(c.d)*dt/(1+(-r.k*c.w));
+  const ds=v*Math.cos(c.d)*dt/Math.max(.45,1+(-r.k*c.w));
   c.h+=yaw*dt-r.k*ds; c.d+=turn*dt-r.k*ds;
   c.h=c.d+clamp(c.h-c.d,-.85,.85); c.slip=c.h-c.d;
   c.on=!!inp.nos&&c.nos>0&&v>5; c.nos=clamp(c.nos+(c.on?-.36:Math.abs(c.slip)>.16&&v>12?.26:0)*dt+c.draft*.13*dt,0,1);
@@ -52,12 +52,12 @@ const FOES=[['阿嶺',0xf2eee4,0x0f6b6b,.035],['白霧',0x2f7fb8,0xf4efe6,.015],
 const LEVELS=[['新手',.79],['職業',.87],['狂熱',.94]];
 function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,f=(state==='watch'?.9:LEVELS[lv][1])+o.skill+(state==='watch'?clamp(gap/150,-.1,.12):clamp(gap/400,-.05,.1));
   let goal=paceAt(o.s+4)*f*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)+o.off;
-  for(const q of cars){if(q===o)continue;const d=q.s-o.s;
+  for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s);
     if(d>0&&d<9+o.v*.35&&Math.abs(q.w-o.w)<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&Math.abs(q.w-o.w)<1.8)goal=Math.min(goal,q.v)}
     else if(Math.abs(d)<5.5&&Math.abs(q.w-o.w)<3)line=q.w+(o.w>q.w?3:-3);
     else if(q===me&&d<-5&&d>-16&&me.v>o.v-2&&o.skill>-.01)line=mix(line,me.w,.65)}
-  o.v+=clamp(goal-o.v,-18*dt,clamp(15-.17*o.v,3.6,14)*dt);o.s+=o.v*dt/(1-at(o.s).k*o.w);
+  o.v+=clamp(goal-o.v,-18*dt,clamp(15-.17*o.v,3.6,14)*dt);o.s+=o.v*dt/Math.max(.45,1-at(o.s).k*o.w);
   const dw=clamp((clamp(line,-HALF+.2,HALF-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12));o.brk=o.v>goal+.6;o.st=o.h*3}
-function hitPair(a,b){const ds=a.s-b.s,dx=a.w-b.w,ox=1.8-Math.abs(dx),os=4.15-Math.abs(ds);if(ox<=0||os<=0)return;const mine=a===me||b===me;
+function hitPair(a,b){const ds=dS(a.s-b.s),dx=a.w-b.w,ox=1.8-Math.abs(dx),os=4.15-Math.abs(ds);if(ox<=0||os<=0)return;const mine=a===me||b===me;
   if(ox<os*.6){const m=Math.sign(dx)||1;a.w=clamp(a.w+m*ox/2,-HALF,HALF);b.w=clamp(b.w-m*ox/2,-HALF,HALF);if(mine&&time-lastHit>.5){lastHit=time;thud(3);spark(a===me?-m:m);me.hit=Math.max(me.hit,.12)}}
   else{const m=Math.sign(ds)||1,rel=(b.v-a.v)*m;a.s+=m*os/2;b.s-=m*os/2;if(rel>0){a.v+=m*rel*.62;b.v-=m*rel*.62;if(mine&&rel>2){thud(rel);spark(0);me.hit=Math.max(me.hit,.2)}}}}

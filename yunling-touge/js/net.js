@@ -3,12 +3,12 @@
    每台車由自己的裝置計算，對手位置依「比賽時間」推算，所以網路延遲不影響名次。 */
 /* OPEN：獨立網站版，使用免帳號中繼；否則使用 Claude 內建連線 */
 const OPEN=typeof RELAY==='function';
-const N={api:null,st:'idle',slow:false,room:null,code:'',seen:0,err:'',busy:false,c0:0,sent:0,off:null,live:false,cfg:{t:'dawn',f:6,l:0},ids:[],boss:false,lv:0};
+const N={api:null,st:'idle',slow:false,room:null,code:'',seen:0,err:'',busy:false,c0:0,sent:0,off:null,live:false,laps:2,cfg:{t:'dawn',f:6,l:0,n:2},ids:[],boss:false,lv:0};
 const MAXP=6,NET=()=>opt.mode==='net';
 const cleanName=x=>String(typeof x==='string'?x:'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g,'').trim().slice(0,8)||'車手';
 /* 房間設定由房主決定：t 賽道、f 補到幾台、l 虛擬對手強度 */
-const cfgOf=c=>({t:c&&typeof c.t==='string'&&Object.hasOwn(SCENES,c.t)?c.t:'dawn',f:[0,4,6].includes(c?.f)?c.f:0,l:LEVELS[c?.l]?c.l:0});
-function netCfg(p){if(!amHost())return;N.cfg=cfgOf({...N.cfg,...p});opt.fill=N.cfg.f;opt.level=N.cfg.l;opt.track=N.cfg.t;save();N.room.presence({c:N.cfg}).catch(()=>{});netDraw()}
+const cfgOf=c=>({t:c&&typeof c.t==='string'&&Object.hasOwn(SCENES,c.t)?c.t:'dawn',f:[0,4,6].includes(c?.f)?c.f:0,l:LEVELS[c?.l]?c.l:0,n:[1,2,3].includes(c?.n)?c.n:2});
+function netCfg(p){if(!amHost())return;N.cfg=cfgOf({...N.cfg,...p});opt.fill=N.cfg.f;opt.level=N.cfg.l;opt.laps=N.cfg.n;opt.track=N.cfg.t;save();N.room.presence({c:N.cfg}).catch(()=>{});netDraw()}
 const num=(x,a,b,d=0)=>typeof x==='number'&&Number.isFinite(x)?clamp(x,a,b):d;
 const r2=x=>Math.round(x*100)/100;
 async function netConnect(){if(N.api||N.st==='conn')return;N.st='conn';N.slow=false;netDraw();const z=setTimeout(()=>{N.slow=true;netDraw()},9000);let r=null;try{r=await(OPEN?RELAY():window.claude?.use?.('room'))}catch{}clearTimeout(z);
@@ -20,7 +20,7 @@ const players=()=>!N.room?[]:N.room.peers().filter(p=>p.kind!=='agent'&&Number.i
 const hostOf=ps=>ps.find(p=>!p.away)||ps[0],amHost=()=>hostOf(players())?.sameTab===true;
 const roomList=()=>{const m=new Map();for(const p of N.api?.peers()||[]){const q=p.presence;if(!p.sameTab&&typeof q.r==='string'&&/^[a-z0-9]{6}$/.test(q.r)&&!m.has(q.r))m.set(q.r,{code:q.r,name:cleanName(q.n),n:num(q.q,1,MAXP,1)|0,race:!!q.b,away:!!p.away,t:cfgOf({t:q.t}).t})}return[...m.values()]};
 async function joinRoom(code,mine){if(!N.api||N.busy)return;N.busy=true;N.err='';netDraw();let r;try{r=await N.api.join('r-'+code)}catch(e){N.busy=false;N.err=e?.code==='not_permitted'?'這個帳號不能加入房間。':'加入失敗，請再試一次。';return netDraw()}
-  N.room=r;if(!mine)for(let i=0;i<(OPEN?16:4);i++){await new Promise(f=>setTimeout(f,300));if(i>2&&players().length)break}const ps=players();if(mine)N.cfg=cfgOf({t:pickTrack(),f:opt.fill,l:opt.level});
+  N.room=r;if(!mine)for(let i=0;i<(OPEN?16:4);i++){await new Promise(f=>setTimeout(f,300));if(i>2&&players().length)break}const ps=players();if(mine)N.cfg=cfgOf({t:pickTrack(),f:opt.fill,l:opt.level,n:opt.laps});
   if(!mine&&(!ps.length||ps.length>=MAXP)){N.err=ps.length?'房間已滿。':'房間已經關閉。';N.room=null;N.busy=false;r.leave().catch(()=>{});return netDraw()}
   N.code=code;const pc=ps.find(p=>p.presence.c);if(!mine&&pc)N.cfg=cfgOf(pc.presence.c);N.seen=Math.max(0,...ps.map(p=>num(p.presence.g?.i,0,1e9)),...ps.map(p=>num(p.presence.e,0,1e9)));N.busy=false;r.presence({n:cleanName(opt.name),j:ps.length?Math.max(...ps.map(p=>p.presence.j))+1:1,s:'idle',c:mine?N.cfg:null}).catch(()=>{});
   N.off=r.onPeers(netPeers,()=>{netGone();N.err='和房間的連線中斷了。';netDraw()});netPeers()}
@@ -38,7 +38,7 @@ function netGo(){const ps=ready2();if(!amHost()||Math.max(ps.length,N.cfg.f)<2||
 const tags=[];
 const tagOf=name=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='900 38px "Noto Sans TC","Microsoft JhengHei",sans-serif';const w=Math.min(250,x.measureText(name).width+28);x.fillStyle='#0a2a2bd0';x.fillRect(128-w/2,6,w,52);x.fillStyle='#fff3e6';x.textAlign='center';x.fillText(name,128,46,236);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));scene.add(s);return s};
 function clearTags(){for(const t of tags.splice(0)){if(!t)continue;scene.remove(t);t.material.map.dispose();t.material.dispose()}}
-function netStart(ids,c){if(state==='watch')return;clearTags();runTrack=c.t;opt.mode='net';N.live=false;N.lv=c.l;N.ids=ids;N.boss=false;start();const ps=players(),all=[...ids,...FOES.map((_,i)=>i).slice(0,Math.max(0,c.f-ids.length))],n=all.length;needCars(5);foes=[];
+function netStart(ids,c){if(state==='watch')return;clearTags();runTrack=c.t;opt.mode='net';N.live=false;N.lv=c.l;N.laps=c.n;N.ids=ids;N.boss=false;start();const ps=players(),all=[...ids,...FOES.map((_,i)=>i).slice(0,Math.max(0,c.f-ids.length))],n=all.length;needCars(5);foes=[];
   all.forEach((id,i)=>{const k=(i+N.seen)%n,s=(n-1-k)*4.5,w=[-3.6,3.6,0][k%3],p=ps.find(p=>p.peer===id);if(typeof id==='number'){foes.push({...newCar(),s,w,name:FOES[id][0],ai:id,tx:null,skill:FOES[id][3],off:[.6,-1,1.2,-.5,.2][id],wait:.15+id*.05});tags.push(null)}else if(p?.sameTab){me.s=s;me.w=w}else{const o={...newCar(),s,w,name:cleanName(p?.presence.n),peer:id,remote:true,tx:null,seenAt:performance.now()};foes.push(o);tags.push(tagOf(o.name))}});
   rank=sortCars();N.c0=performance.now();N.sent=0;N.room.presence({n:cleanName(opt.name),s:'race',f:null,p:null,a:null,e:N.seen}).catch(()=>{});mkP.fill(0);prev=null}
 /* 每個畫面：校正時鐘、送出自己的位置、讀取對手 */
@@ -51,7 +51,7 @@ function netFrame(now){if(!NET()||!N.room||!['count','race','end'].includes(stat
   for(const o of foes){if(o.ai!=null)continue;const p=L.find(p=>p.peer===o.peer);if(!p){if(now-o.seenAt>5000)o.gone=true;continue}o.seenAt=now;const q=p.presence;o.quit=q.e!==N.seen?time>6:q.p==null&&time>3;if(q.e!==N.seen)continue;
     if(Array.isArray(q.p)&&q.p!==o.raw){o.raw=q.p;const a=q.p;o.tx={t:num(a[0],0,900),s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:num(a[5],-1,1),f:num(a[6],0,3)|0}}
     if(typeof q.f==='number'){if(q.f>20)o.fin=q.f;else o.gone=true}}
-  foes.forEach((o,i)=>{const t=tags[i];if(!t)return;t.visible=!o.gone&&Math.abs(o.s-me.s)<160;const P=pos(o.s,o.w,2.25);t.position.set(...P);const d=cam.position.distanceTo(t.position),z=clamp(d*.05,.8,4.5);t.scale.set(z,z/4,1)});
+  foes.forEach((o,i)=>{const t=tags[i];if(!t)return;t.visible=!o.gone&&Math.abs(dS(o.s-me.s))<160;const P=pos(o.s,o.w,2.25);t.position.set(...P);const d=cam.position.distanceTo(t.position),z=clamp(d*.05,.8,4.5);t.scale.set(z,z/4,1)});
   /* 第一名抵達後 45 秒仍未完賽就結束 */
   if(state==='race'){const f=foes.filter(o=>o.fin&&o.ai==null).map(o=>o.fin),hm=foes.filter(o=>o.ai==null);if(f.length&&time>Math.min(...f)+45)end(false,'時間到');else if(hm.length&&hm.every(o=>o.gone)&&!N.live){N.live=true;say('對手都離開了',2)}}}
 /* 虛擬對手由名單中第一位還在場上的玩家計算，其他人跟著他的資料；他離開就由下一位接手 */
@@ -73,13 +73,13 @@ const netPanel=()=>{N.panel=true;show({title:'成績',text:' ',buttons:[['回到
 function openNet(){$('modes').close();netConnect();if(!$('net').open)openSheet('net');hello();netDraw()}
 /* 只有打開大廳時才讓別人看到暱稱 */
 const hello=()=>{if(N.api&&!N.room&&$('net').open)say2({n:cleanName(opt.name)})};
-for(const[id,L,k]of[['netFill',[[0,'不加入'],[4,'補到 4 台'],[6,'補滿 6 台']],'f'],['netLv',LEVELS.map((l,i)=>[i,l[0]]),'l']])for(const[v,n]of L){const b=el('button','',n);b.dataset.v=v;b.onclick=()=>netCfg({[k]:v});$(id).append(b)}
+for(const[id,L,k]of[['netFill',[[0,'不加入'],[4,'補到 4 台'],[6,'補滿 6 台']],'f'],['netLv',LEVELS.map((l,i)=>[i,l[0]]),'l'],['netLap',[1,2,3].map(n=>[n,n+' 圈']),'n']])for(const[v,n]of L){const b=el('button','',n);b.dataset.v=v;b.onclick=()=>netCfg({[k]:v});$(id).append(b)}
 $('netTrBtn').onclick=()=>openSheet('tracks');
 function netBadge(){if(!OPEN)return;const L=N.st==='ready'?roomList().filter(r=>r.code!==N.code):[],n=N.st==='ready'?N.api.peers().length:0,e=$('netSub');e.textContent=L.length?L.length+' 間房開放中':n>1?n+' 人在線':'';e.className=L.length?'live':''}
 function netDraw(){netBadge();if(N.room&&state==='menu'&&scn!==N.cfg.t)setScene(N.cfg.t);if(!$('net').open)return;const ready=N.st==='ready',inR=!!N.room;$('netHelp').hidden=!(N.st==='none'||N.slow&&!ready);$('netSt').textContent=ready?(inR?'':'已連線'):N.st==='none'?'無法連線':'連線中';$('netSt').hidden=ready&&inR;
   $('netLobby').hidden=!ready||inR;$('netRoom').hidden=!inR;$('netErr').textContent=N.err;const b=$('netGo');
   if(inR){const ps=players(),H=hostOf(ps),host=amHost(),cars=Math.max(ready2().length,N.cfg.f),race=ps.some(p=>p.presence.s==='race');$('netList').replaceChildren(...ps.map((p,i)=>{const d=el('div',p.sameTab?'me':p.away?'off':'');d.append(el('b','',cleanName(p.presence.n)+(p.sameTab?'（您）':'')),el('span','',p.presence.s==='race'?'比賽中':p.away?'暫時離開':p===H?'房主':'已就緒'));return d}));
-    $('netTrack').textContent=SCENES[N.cfg.t].n;$('netTrBtn').hidden=!host;for(const[id,v]of[['netFill',N.cfg.f],['netLv',N.cfg.l]])for(const b of $(id).children){b.setAttribute('aria-pressed',+b.dataset.v===v);b.disabled=!host}$('netLvBox').hidden=!(N.cfg.f>ready2().length);
+    $('netTrack').textContent=SCENES[N.cfg.t].n;$('netTrBtn').hidden=!host;$('netLapBox').hidden=!isCir(N.cfg.t);for(const[id,v]of[['netFill',N.cfg.f],['netLv',N.cfg.l],['netLap',N.cfg.n]])for(const b of $(id).children){b.setAttribute('aria-pressed',+b.dataset.v===v);b.disabled=!host}$('netLvBox').hidden=!(N.cfg.f>ready2().length);
     $('netTip').textContent=race?'這場比賽還在進行，結束後就能一起開始下一場。':host?(ps.length<2?'朋友打開「線上對戰」就會看到您的房間，或把邀請連結傳給他。':'人到齊就按開始，所有人會同時起跑。'):'等房主按下開始。';b.hidden=!host;b.disabled=cars<2||race;b.textContent=cars<2?'等朋友加入':'開始比賽（'+ready2().length+' 人'+(cars>ready2().length?'＋'+(cars-ready2().length)+' 台虛擬對手':'')+'）'}
   else{const L=ready?roomList():[],sig=JSON.stringify([L,N.busy]);/* 內容沒變就不重畫，避免手指按到一半按鈕被換掉 */if($('netRooms').dataset.g!==sig){$('netRooms').dataset.g=sig;$('netRooms').replaceChildren(...L.map(r=>{const c=el('button','card');c.append(el('b','',r.name+' 的房間'),el('i','',r.n+' / '+MAXP),el('span','',SCENES[r.t].n+'・'+(r.race?'比賽中，可以先進房等下一場':r.away?'房主暫時離開，可以先加入':'等待中，點一下加入')));c.disabled=N.busy||r.n>=MAXP;c.onclick=()=>joinRoom(r.code);return c}))}$('netNone').hidden=L.length>0;const who=ready?N.api.peers().filter(p=>!p.sameTab&&!p.presence.r&&typeof p.presence.n==='string').map(p=>cleanName(p.presence.n)).slice(0,12):[];$('netOn').hidden=!who.length;$('netWho').textContent=who.join('、');b.hidden=!ready;b.disabled=N.busy;b.textContent=N.busy?'處理中':'建立房間'}}
 $('netGo').onclick=()=>{if(N.room)netGo();else joinRoom(Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),true)};

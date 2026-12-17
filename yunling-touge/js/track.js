@@ -11,16 +11,16 @@ const COURSES={
   g:[0,.02],wall:1.6,land:1.15,vale:1.1,water:-13,rock:.5,trees:['round',.08,.1],feats:[['santo',150,1],['light',330,34],['santo',620,0],['boat',900,120],['bridge',1290,170],['boat',1500,170],['santo',1750,1],['windm',2100,-24],['santo',2280,0],['light',2700,32],['boat',2900,140],['santo',3150,1],['windm',3500,-24],['santo',3700,0]]},
  valley:{plan:[[180,0],[180,60],[70,0],[190,-95],[90,0],[210,110],[120,0],[170,-70],[60,0],[200,-60],[160,0],[210,120],[80,0],[190,-90],[140,0],[180,65],[90,0],[200,-100],[130,0],[220,100],[240,0]],
   g:[.03,.02],wall:1.1,land:.9,vale:.8,trees:['round',.85,.75],feats:[['chalet',120,0],['fall',480,0],['bridge',1010,120],['arch',1200,150],['fall',1870,0],['arch',2200,200],['bridge',2560,140],['chalet',2900,0]]},
- pass:{plan:[[220,0],[215,140],[130,0],[215,-145],[140,0],[215,142],[130,0],[215,-140],[180,0],[180,50],[90,0],[215,-130],[150,0],[215,138],[130,0],[215,-142],[140,0],[210,120],[160,0],[190,-75],[300,0]],
-  g:[.062,.02],wall:1.4,land:1.25,vale:1.15,trees:['pine',.6,.6],lamp:60,far:['horn',820],feats:[['shed',440,120],['cable',820,0],['chalet',1480,0],['shed',2240,130],['cable',2500,0],['chalet',3080,0]]},
+ pass:{plan:[[200,0],[130,55],[155,0],[72,-90],[135,0],[76,95],[155,0],[140,-40],[105,0],[80,-85],[95,0],[120,170],[95,0],[112,-160],[120,0],[76,85],[95,0],[82,-95],[95,0],[124,165],[90,0],[102,-165],[95,0],[108,155],[95,0],[104,-160],[90,0],[116,165],[95,0],[130,-175],[165,0],[106,155],[120,0],[145,-45],[115,0],[84,-100],[260,0]],
+  g:[.068,.014],wall:1.4,land:1.25,vale:1.15,trees:['pine',.6,.6],lamp:60,far:['horn',820],feats:[['shed',330,90],['chalet',60,0],['shed',2420,80],['cable',700,0],['chalet',4040,0]]},
  city:{plan:[[350,0],[300,-40],[200,0],[320,75],[160,0],[280,-65],[240,0],[360,-80],[180,0],[320,90],[220,0],[260,-50],[300,0],[300,55],[400,0]],
   g:[0,.012],city:1,wall:1,trees:['round',0,0],lamp:32,feats:[['sign',300,0],['t101',980,-92],['sign',1120,0],['bridge',1640,260],['sign',2120,0],['shed',2560,200],['t101',2900,100],['sign',2960,0],['bridge',3320,240]]},
- tea:{plan:[[200,0],[200,-55],[80,0],[190,80],[110,0],[200,-100],[90,0],[180,60],[70,0],[200,90],[140,0],[210,-115],[100,0],[190,70],[80,0],[190,-65],[160,0],[200,85],[90,0],[210,-95],[260,0]],
-  g:[.036,.02],wall:.6,land:.75,vale:.8,trees:['round',.14,.12],rows:1,feats:[['house',160,0],['torii',900,20],['house',1700,0],['pagoda',2080,-26],['fall',2420,0],['house',2850,0]]},
+ tea:{plan:[[200,0],[145,-60],[105,0],[82,90],[80,0],[170,-50],[95,0],[84,90],[100,0],[120,-155],[130,0],[135,45],[90,0],[80,95],[80,0],[155,-65],[95,0],[80,90],[110,0],[130,-180],[140,0],[122,175],[85,0],[122,-150],[90,0],[124,160],[110,0],[122,-175],[85,0],[116,160],[100,0],[118,-165],[260,0]],
+  g:[.056,.014],wall:.6,land:.75,vale:.8,trees:['round',.14,.12],rows:1,feats:[['house',70,0],['torii',330,20],['fall',980,0],['pagoda',1330,-24],['torii',1560,20],['house',3640,0]]},
  canyon:{plan:[[260,0],[220,60],[140,0],[230,-80],[90,0],[220,75],[200,0],[230,-95],[120,0],[240,110],[160,0],[220,-65],[260,0],[230,85],[110,0],[230,-105],[180,0],[220,50],[320,0]],
   g:[.02,.026],wall:.3,land:1.7,vale:.9,rock:1,far:['mesa',700,860,780],trees:['cactus',.2,.3],feats:[['butte',300,130],['rockarch',420,0],['butte',760,-120],['bridge',1010,150],['rockarch',1420,0],['butte',1650,140],['rockarch',1960,0],['bridge',2280,190],['butte',2500,-130],['rockarch',2880,0],['butte',3300,130]]},
- lava:{plan:[[190,0],[200,135],[110,0],[200,-130],[80,0],[170,55],[80,0],[210,-130],[80,0],[180,80],[120,0],[210,-115],[150,0],[210,125],[90,0],[210,-120],[80,0],[210,135],[140,0],[210,-140],[150,0],[180,65],[130,0],[190,-50],[260,0],[210,135],[130,0],[200,-125],[170,0],[220,115],[300,0]],
-  g:[0,.024],wall:1.6,land:1.35,vale:1,rock:1,water:-10,bc:0x4a4448,trees:['dead',.3,.3],far:['volcano',620,820],feats:[['vent',420,30],['rockarch',900,0],['bridge',1180,120],['vent',1500,30],['shed',2050,130],['rockarch',2480,0],['vent',2700,30],['bridge',3000,110],['vent',3500,30],['rockarch',3960,0],['vent',4300,30],['shed',4560,110]]},
+ lava:{plan:[[200,0],[135,70],[100,0],[140,-60],[190,0],[175,85],[115,0],[138,-160],[175,0],[124,170],[130,0],[122,-170],[115,0],[132,170],[95,0],[124,-175],[90,0],[122,165],[100,0],[160,-70],[110,0],[92,-100],[95,0],[120,165],[105,0],[134,-170],[125,0],[144,175],[190,0],[144,-175],[100,0],[128,150],[120,0],[130,-160],[170,0],[128,155],[110,0],[122,-175],[110,0],[136,165],[260,0]],
+  g:[0,.024],wall:1.6,land:1.35,vale:1,rock:1,water:-10,bc:0x4a4448,trees:['dead',.3,.3],far:['volcano',620,820],feats:[['vent',350,30],['vent',560,32],['bridge',810,80],['vent',3950,34],['vent',5330,30]]},
  dune:{plan:[[200,0],[310,-45],[250,0],[240,35],[260,0],[300,-70],[220,0],[330,50],[520,0],[320,60],[240,0],[230,30],[230,0],[360,-60],[240,0],[320,45],[300,0],[330,-65],[300,0]],
   g:[0,.026],wall:.25,land:.8,vale:.5,bc:0xc9a877,trees:['palm',.08,.1],far:['pyramid',640,820,720],feats:[['columns',330,180],['sphinx',900,30],['obelisk',1380,0],['columns',1600,200],['sphinx',2100,30],['columns',2400,120],['mud',2780,0],['columns',3150,180],['obelisk',3600,0],['sphinx',3950,30],['columns',4500,200],['obelisk',5100,0]]},
  bamboo:{plan:[[230,0],[150,60],[70,0],[160,-40],[100,0],[160,80],[80,0],[160,-50],[80,0],[160,70],[60,0],[150,-50],[100,0],[150,-35],[100,0],[210,120],[110,0],[200,-125],[100,0],[150,40],[90,0],[170,85],[50,0],[160,-45],[240,0],[150,40],[100,0],[200,-115],[60,0],[130,60],[50,0],[140,-50],[100,0],[150,55],[70,0],[140,-50],[70,0],[140,55],[50,0],[130,-55],[300,0]],
@@ -33,22 +33,60 @@ const COURSES={
   g:[0,.014],town:'brick',river:1,wall:1,water:-4,bc:0x6c8ca4,trees:['round',0,0],lamp:40,feats:[['bigben',260,-27],['ferris',620,70],['tbridge',1050,170],['firework',1250,120],['bigben',1900,-27],['ferris',2300,72],['tbridge',2560,180],['bigben',3250,-27],['firework',3500,120],['tbridge',3760,170],['ferris',4350,70],['bigben',4680,-27]]},
  paris:{plan:[[180,0],[230,90],[210,0],[220,65],[420,0],[230,-75],[230,0],[220,65],[170,0],[250,40],[160,0],[270,35],[220,0],[220,-65],[520,0],[270,55],[190,0],[240,-50],[210,0],[220,75],[210,0],[270,55],[300,0]],
   g:[0,.005],town:'paris',wall:1,water:-5,bc:0xb4a88c,trees:['round',0,0],lamp:36,far:['eiffel',520,600],feats:[['eiffel',420,-95],['triumph',1180,0],['bridge',1750,190],['eiffel',2350,100],['triumph',3560,0],['eiffel',3900,-95],['bridge',4450,200],['triumph',5200,0]]},
- wall:{plan:[[180,0],[200,-110],[110,0],[180,45],[120,0],[210,-50],[150,0],[210,115],[140,0],[210,-120],[100,0],[190,50],[130,0],[210,-105],[90,0],[210,135],[280,0],[170,-45],[100,0],[220,-120],[120,0],[170,35],[140,0],[190,-55],[110,0],[210,135],[80,0],[190,-45],[110,0],[220,110],[300,0]],
-  g:[.014,.026],wall:.9,land:1,vale:1,trees:['round',.5,.5],gwall:1,feats:[['fort',560,0],['fall',1350,0],['fort',2350,0],['pagoda',2800,-30],['fort',3900,0],['arch',4350,200],['fort',4960,0]]}};
-const lenOf=k=>COURSES[k].plan.reduce((a,p)=>a+p[0],0);
-const PRE=40,road=[],bends=[],CPS=[],pace=[],HALF=6.15,LATG=20;let START=66,BONUS=[46,42],PAR0=0;   /* 計時時間依各賽道的理想時間換算 */
-let LEN=0,CK='';
-function loadCourse(k){if(k===CK)return;CK=k;const c=COURSES[k],[g0,g1]=c.g;road.length=bends.length=CPS.length=pace.length=0;LEN=0;let x=0,y=0,z=0,a=0,s=0;
+ wall:{plan:[[200,0],[160,80],[100,0],[122,-175],[95,0],[118,150],[100,0],[145,-85],[90,0],[130,50],[90,0],[92,-100],[180,0],[108,160],[95,0],[108,-155],[170,0],[110,175],[135,0],[130,-175],[125,0],[128,160],[120,0],[124,-175],[115,0],[116,175],[140,0],[134,-175],[115,0],[116,150],[100,0],[145,-85],[170,0],[76,90],[160,0],[112,-160],[165,0],[114,170],[140,0],[110,-170],[95,0],[112,175],[260,0]],
+  g:[.056,.016],wall:.9,land:1,vale:1,trees:['round',.5,.5],gwall:1,feats:[['fort',120,0],['fort',950,0],['fort',1560,0],['pagoda',2000,-22],['fort',3560,0],['fort',4130,0],['fort',5330,0]]},
+ iroha:{plan:[[200,0],[135,-80],[145,0],[102,150],[75,0],[108,-175],[115,0],[96,175],[85,0],[102,-160],[80,0],[110,175],[170,0],[108,-170],[135,0],[96,155],[85,0],[102,-160],[75,0],[92,160],[80,0],[92,-150],[130,0],[98,160],[80,0],[104,-165],[120,0],[100,170],[80,0],[96,-160],[130,0],[102,150],[85,0],[96,-175],[160,0],[102,175],[125,0],[90,-150],[85,0],[100,170],[110,0],[96,-160],[100,0],[100,180],[260,0]],
+  g:[.07,.012],wall:1.6,land:1,vale:1,trees:['round',.8,.7],crowd:1,feats:[['torii',60,20],['fall',400,0],['house',4720,0]]},
+ stelvio:{plan:[[200,0],[165,30],[170,0],[72,-95],[185,0],[98,165],[120,0],[94,-170],[115,0],[104,170],[170,0],[104,-170],[125,0],[96,165],[175,0],[102,-170],[215,0],[98,175],[125,0],[94,-165],[195,0],[88,155],[120,0],[106,-175],[110,0],[98,180],[155,0],[104,-175],[155,0],[96,165],[205,0],[100,-165],[160,0],[100,160],[160,0],[100,-180],[135,0],[94,175],[130,0],[102,-165],[260,0]],
+  g:[.07,.01],wall:1.4,land:1.1,vale:1,trees:['pine',.16,.12],crowd:1,far:['horn',820,900],feats:[['chalet',60,0],['cable',250,0],['chalet',5180,0]]},
+ /* 世界賽車場：路線在 circuits.js */
+ monaco:{circuit:'monaco',town:'riviera',wall:1,bc:0xb4a88c,trees:['palm',0,0],feats:[['stand',20,-15],['shed',1500,330],['stand',2300,-15]]},
+ suzuka:{circuit:'suzuka',wall:.2,land:.16,vale:.14,trees:['round',.5,.5],feats:[['pit',20,18],['stand',30,-15],['ferris',420,70],['stand',640,-15],['bridge',4690,90]]},
+ spa:{circuit:'spa',wall:.4,land:.6,vale:.5,trees:['pine',1.5,1.4],feats:[['pit',20,18],['stand',30,-15],['stand',700,-15],['stand',6300,-15]]},
+ monza:{circuit:'monza',wall:.2,land:.1,vale:.1,trees:['round',1.3,1.2],feats:[['pit',20,18],['stand',20,-15],['stand',120,-15],['stand',900,-15],['stand',5100,-15]]},
+ silver:{circuit:'silver',wall:.2,land:.12,vale:.1,trees:['round',.1,.12],feats:[['pit',5780,18],['stand',5760,-15],['stand',600,-15],['stand',2500,-15],['stand',4300,-15],['stand',5350,-15]]},
+ inter:{circuit:'inter',wall:.4,land:.35,vale:.4,trees:['round',.35,.3],feats:[['pit',4180,18],['stand',20,-15],['stand',4160,-15],['stand',1500,-15],['stand',3300,-15]]}};
+const lapOf=k=>COURSES[k].circuit?CIRCUITS[COURSES[k].circuit].L:0,LINE=46;   /* LINE 起終點線位置 */
+const lenOf=(k,n=2)=>lapOf(k)?lapOf(k)*n+LINE:COURSES[k].plan.reduce((a,p)=>a+p[0],0);
+const PRE=40,road=[],bends=[],CPS=[],pace=[],HALF=6.15,LATG=20;let START=66,BONUS=[46,42],PAR0=0,PAR=0;   /* 計時時間依各賽道的理想時間換算 */
+let LEN=0,CK='',LOOP=0,TURN=0,LAPS=1,limA=[],lap0=[];
+const wr=s=>LOOP?s-Math.floor(s/LOOP)*LOOP:s,dS=d=>LOOP?d-LOOP*Math.round(d/LOOP):d;   /* 換成單圈位置、繞圈後的最短距離 */
+function loadCourse(k){if(k===CK)return;CK=k;const c=COURSES[k];road.length=bends.length=pace.length=0;LEN=LOOP=TURN=0;lap0=[];
+  if(c.circuit)loadLoop(CIRCUITS[c.circuit]);else{const[g0,g1]=c.g;let x=0,y=0,z=0,a=0,s=0;
   const put=k=>{const g=g0+g1*Math.sin(s*.011)+g1*.5*Math.sin(s*.027);road.push({x,y,z,a,k,g});x-=Math.sin(a+k/2);z+=Math.cos(a+k/2);y-=g;a+=k;s++};
   for(let i=0;i<PRE;i++)put(0);
   for(const[l,deg]of c.plan){if(deg)bends.push({s:LEN,l,deg});const e=34,K=deg*Math.PI/180/(l-e);for(let i=0;i<l;i++)put(K*Math.min(1,(i+.5)/e,(l-i-.5)/e));LEN+=l}
-  for(let i=0;i<360;i++)put(0);
-  for(const i of[1,2,3])CPS.push(Math.round(LEN*i/3));
-  /* 各點的建議車速：彎道向心力上限，再由後往前扣掉煞車距離 */
+  for(let i=0;i<360;i++)put(0)}
+  /* 各點的建議車速：彎道向心力上限，再由後往前扣掉煞車距離；封閉賽道多繞一次讓首尾一致 */
   for(const p of road)pace.push(Math.min(70,Math.sqrt(LATG*.86/Math.max(Math.abs(p.k),1e-4))));
-  for(let i=pace.length-2;i>=0;i--)pace[i]=Math.min(pace[i],Math.sqrt(pace[i+1]**2+2*12));
-  let par=0;for(let s=0;s<LEN;s++)par+=1/pace[s+PRE];PAR0||=par;const q=par/PAR0;START=Math.round(12+54*q);BONUS=[Math.round(46*q),Math.round(42*q)]}
-loadCourse('cloud');
-const at=s=>{s=clamp(s+PRE,0,road.length-2);const n=s|0,f=s-n,p=road[n],q=road[n+1];return{x:mix(p.x,q.x,f),y:mix(p.y,q.y,f),z:mix(p.z,q.z,f),a:p.a+p.k*f,k:p.k,g:p.g}};
+  for(let r=LOOP?2:1;r--;){if(LOOP)pace[LOOP]=pace[0];for(let i=pace.length-2;i>=0;i--)pace[i]=Math.min(pace[i],Math.sqrt(pace[i+1]**2+2*12))}
+  for(const b of bends)b.v=bendV(b);
+  sideRoom();setLaps(3)}
+const bendV=b=>{let m=99;for(let s=b.s+Math.min(30,b.l*.3);s<b.s+b.l*.75;s+=3)m=Math.min(m,paceAt(s));return m};
+/* 封閉賽道：控制點以圓滑曲線連起來，每公尺一格 */
+function loadLoop(C){const n=C.z.length,L=C.L,P=i=>{i=((i%n)+n)%n;return[-C.p[i*2]*.5,C.z[i]*.2,C.p[i*2+1]*.5]},cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t),Q=[];
+  for(let i=0;i<n;i++){const[a,b,c,d]=[P(i-1),P(i),P(i+1),P(i+2)];for(let j=0;j<20;j++)Q.push([0,1,2].map(q=>cr(a[q],b[q],c[q],d[q],j/20)))}
+  Q.push(Q[0]);const D=[0];for(let i=1;i<Q.length;i++)D.push(D[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][2]-Q[i-1][2]));const T0=D.at(-1),R=[];let q=0;
+  for(let i=0;i<L;i++){const d=i*T0/L;while(D[q+1]<d)q++;const t=(d-D[q])/(D[q+1]-D[q]);R.push(Q[q].map((v,e)=>mix(v,Q[q+1][e],t)))}
+  let pa=null;const H=[];for(let i=0;i<=L;i++){const u=R[i%L],v=R[(i+1)%L];let a=Math.atan2(-(v[0]-u[0]),v[2]-u[2]);if(pa!==null)while(a-pa>Math.PI)a-=2*Math.PI;if(pa!==null)while(a-pa<-Math.PI)a+=2*Math.PI;H.push(a);pa=a}
+  TURN=H[L]-H[0];LOOP=L;const hh=i=>H[((i%L)+L)%L]+Math.floor(i/L)*TURN;
+  const sm=i=>{let a=0;for(let j=-6;j<=5;j++)a+=hh(i+j);return a/12};
+  for(let i=0;i<=L;i++){const u=R[i%L],v=R[(i+1)%L];road.push({x:u[0],y:u[1],z:u[2],a:sm(i),k:sm(i+1)-sm(i),g:(u[1]-v[1])})}
+  /* 找出每一個彎 */
+  for(let i=0,b=null;i<=L;i++){const k=i<L?road[i].k:0,on=Math.abs(k)>.0032;if(b&&(!on||Math.sign(k)!==b.q)){b.l=i-b.s;b.deg=b.t*57.3;if(Math.abs(b.deg)>16&&b.l>14)lap0.push({s:b.s,l:b.l,deg:Math.round(b.deg)});b=null}if(on&&!b)b={s:i,t:0,q:Math.sign(k)};if(b)b.t+=k}
+  for(let n=0;n<7;n++)for(const b of lap0)bends.push({...b,s:b.s+n*L})}
+/* 圈數只影響總長與檢查點，不必重建場景 */
+function setLaps(n){CPS.length=0;if(LOOP){LAPS=n;LEN=LOOP*n+LINE;for(let i=1;i<=n;i++)CPS.push(LOOP*i+LINE)}else{LAPS=1;for(const i of[1,2,3])CPS.push(Math.round(LEN*i/3))}
+  let par=0;const E=LOOP||LEN;for(let s=0;s<E;s++)par+=1/paceAt(s);if(LOOP)par*=n;PAR=par;PAR0||=par;if(LOOP){const t=(par*1.42+14)/(n+.35);START=Math.round(t*1.35);BONUS=Array(n-1).fill(Math.round(t));return}const q=par/PAR0;START=Math.round(12+54*q);BONUS=[Math.round(46*q),Math.round(42*q)]}
+/* 兩側可用寬度：到另一段路的中線為止，兩邊在那裡取相同高度，髮夾彎上下層才會接成自然的坡 */
+function sideRoom(){const n=LOOP||road.length,st=4,m=Math.ceil(n/st),o=LOOP?0:PRE;const raw=[[],[]];
+  for(let i=0;i<m;i++){const p=road[Math.min(i*st,n-1)],nx=-Math.cos(p.a),nz=-Math.sin(p.a);let B=[[90,0],[90,0]];
+    for(let j=0;j<n;j+=6){const q=road[j],dx=q.x-p.x,dz=q.z-p.z,d2=dx*dx+dz*dz;if(d2>32400||d2<90)continue;const dy=q.y-p.y,c=dx*nx+dz*nz;if(LOOP&&Math.abs(dy)>5&&d2<3600&&Math.abs(q.k)<.01)continue;const w=d2/(2*Math.abs(c)+1e-6),e=c<0?0:1;if(w<B[e][0])B[e]=[w,dy/2]}
+    raw[0].push(B[0]);raw[1].push(B[1])}
+  limA=raw.map(R=>R.map((_,i)=>{let w=0,y=0,c=0;for(let d=-3;d<=3;d++){let i2=LOOP?(i+d+m)%m:clamp(i+d,0,m-1),mn=90;for(let e=-2;e<=2;e++){const i3=LOOP?(i2+e+m)%m:clamp(i2+e,0,m-1);mn=Math.min(mn,R[i3][0])}w+=mn;y+=R[i2][1];c++}return[Math.max(w/c,9.2),y/c]}));limA.o=o}
+const room=(s,left)=>{const R=limA[left?0:1],m=R.length,u=(wr(s)+limA.o)/4,i=Math.floor(u),f=u-i,a=LOOP?R[((i%m)+m)%m]:R[clamp(i,0,m-1)],b=LOOP?R[(((i+1)%m)+m)%m]:R[clamp(i+1,0,m-1)];return[mix(a[0],b[0],f),mix(a[1],b[1],f)]};
+const at=s=>{if(LOOP){const n=Math.floor(s/LOOP),r=s-n*LOOP,i=Math.min(r|0,LOOP-1),f=r-i,p=road[i],q=road[i+1];return{x:mix(p.x,q.x,f),y:mix(p.y,q.y,f),z:mix(p.z,q.z,f),a:p.a+p.k*f+n*TURN,k:p.k,g:p.g}}
+  s=clamp(s+PRE,0,road.length-2);const n=s|0,f=s-n,p=road[n],q=road[n+1];return{x:mix(p.x,q.x,f),y:mix(p.y,q.y,f),z:mix(p.z,q.z,f),a:p.a+p.k*f,k:p.k,g:p.g}};
 const pos=(s,w=0,h=0)=>{const p=at(s);return[p.x-Math.cos(p.a)*w,p.y+h,p.z-Math.sin(p.a)*w]};
-const paceAt=s=>pace[clamp(Math.round(s)+PRE,0,pace.length-1)];
+const paceAt=s=>LOOP?pace[Math.round(wr(s))%LOOP]:pace[clamp(Math.round(s)+PRE,0,pace.length-1)];
+loadCourse('cloud');

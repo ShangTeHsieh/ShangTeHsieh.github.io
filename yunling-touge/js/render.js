@@ -1,9 +1,9 @@
 /* ── 7. 畫面更新 ── */
 const mx=$('map').getContext('2d');
 function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
-  const R=opt.mode==='race'||opt.mode==='net';$('lt').textContent=R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):'剩餘秒數';
+  const R=opt.mode==='race'||opt.mode==='net'||opt.mode==='gp'&&!GP.q,Q=opt.mode==='gp'&&GP.q;$('lt').textContent=R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):Q?'排位賽':'剩餘秒數';
   gs=opt.mode==='ghost'&&ghost?ghostAt(ghost,state==='count'?0:time):null;
-  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent='時間 '+fmt(time);
+  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Q?'1 圈':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent=(LOOP&&LAPS>1?'圈 '+clamp(cp+1,1,LAPS)+'/'+LAPS+'　':'時間 ')+fmt(time);
   $('nos').firstChild.style.width=me.nos*100+'%';$('nos').className=me.on?'on':'';if(touchOn)$('tNos').style.setProperty('--n',Math.round(me.nos*100));
   $('kmh').textContent=Math.round(me.v*3.6);$('gear').textContent=me.gear+' 檔';$('rpm').firstChild.style.width=me.rpm*100+'%';$('rpm').className=me.rpm>.9?'hot':'';
   const a=Math.abs(me.slip)*57.3;$('drift').textContent=me.draft?'尾流加速':a>8&&me.v>8?'甩尾 '+Math.round(a)+'°':'';
@@ -11,11 +11,11 @@ function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&
   const tr=$('tr');if(R){const i=order.indexOf(me),sh=innerWidth<700||innerHeight<480?order.slice(Math.max(0,i-1),i+2):order;tr.replaceChildren(...sh.map(c=>{const e=document.createElement('div'),d=c.s-me.s;e.className=c===me?'me':'';for(const t of[order.indexOf(c)+1,c===me?'您':c.name,c===me?'':(d>0?'+':'')+Math.round(d)]){const x=document.createElement('span');x.textContent=t;e.append(x)}return e}))}
   else{const b=opt.best[bk()];tr.textContent=opt.mode==='ghost'?'對手 '+fmt(ghost.t):'最佳 '+(b?fmt(b.t):'無')}
   const t=bends.find(t=>t.s+t.l*.7>me.s),e=$('turn');e.hidden=!t||t.s-me.s>190;
-  if(!e.hidden){const sp=Math.min(...pace.slice(PRE+t.s+30,PRE+t.s+t.l-30)),d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
+  if(!e.hidden){const sp=t.v,d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
     if(e.dataset.x!==x){e.dataset.x=x;const i=document.createElement('i'),b=document.createElement('b');b.textContent=v;i.style.transform=t.deg<0?'scaleX(-1)':'';i.className=x.slice(1,2);e.replaceChildren(i,b);e.setAttribute('aria-label',(t.deg>0?'右':'左')+'彎，建議時速 '+v)}
     e.className='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'')}
   mx.clearRect(0,0,300,300);const r=at(me.s),pt=(s)=>{const q=at(s),x=q.x-r.x,z=q.z-r.z,c=Math.cos(r.a),n=Math.sin(r.a);return[150-(x*c+z*n)*.62,190-(z*c-x*n)*.62]};
-  mx.save();mx.beginPath();mx.arc(150,150,146,0,7);mx.clip();mx.lineWidth=9;mx.lineJoin='round';mx.strokeStyle='#fff3e6';mx.beginPath();for(let s=Math.max(-PRE,me.s-120);s<Math.min(LEN,me.s+420);s+=8)mx.lineTo(...pt(s));mx.stroke();
+  mx.save();mx.beginPath();mx.arc(150,150,146,0,7);mx.clip();mx.lineWidth=9;mx.lineJoin='round';mx.strokeStyle='#fff3e6';mx.beginPath();for(let s=LOOP?me.s-120:Math.max(-PRE,me.s-120);s<(LOOP?me.s+420:Math.min(LEN,me.s+420));s+=6)mx.lineTo(...pt(s));mx.stroke();
   const dot=(s,c,z)=>{mx.fillStyle=c;mx.beginPath();mx.arc(...pt(s),z,0,7);mx.fill()};for(const c of CPS)if(Math.abs(c-me.s)<420)dot(c,'#f2b632',11);foes.forEach((o,i)=>dot(o.s,'#'+FOES[i][1].toString(16).padStart(6,'0'),11));if(gs)dot(gs.s,'#bff2ff',11);dot(me.s,'#e8402a',14);mx.restore() }
 /* 後照鏡：朝後方再畫一次到貼圖，左右翻轉後貼回畫面上方 */
 const mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
@@ -25,7 +25,7 @@ function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')retu
   gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,innerWidth,innerHeight);gl.autoClear=true}
 let ca=0,fov=60;const look=new T.Vector3();
 function frame(dt,t){ const g=drawMe(me,dt);
-  drawFoe.forEach((f,i)=>{const o=foes[i],m=f(o||{...newCar(),s:-39},dt);m.visible=!!o&&Math.abs(o.s-me.s)<(opt.gfx?320:180);if(o&&state==='watch'&&Math.abs(o.slip)>.2&&Math.random()<dt*14)puffAt(m)});
+  drawFoe.forEach((f,i)=>{const o=foes[i],m=f(o||{...newCar(),s:-39},dt);m.visible=!!o&&Math.abs(dS(o.s-me.s))<(opt.gfx?320:180);if(o&&state==='watch'&&Math.abs(o.slip)>.2&&Math.random()<dt*14)puffAt(m)});
   const gg=drawGhost(gs||{...newCar(),s:-39},dt);gg.visible=!!gs&&state!=='menu';effects(g,dt);streaks(dt);
   const r=at(me.s),P=g.position;
   if(state==='menu'){const a=still?2.4:t*.00012+2.4,R=innerWidth<innerHeight?8.5:6.6,A=r.a+a;cam.position.set(P.x-Math.sin(A)*R,P.y+1.7,P.z+Math.cos(A)*R);const k=innerWidth<innerHeight?0:1.5;look.set(P.x+Math.cos(A)*-k,P.y+(k?.6:.2),P.z-Math.sin(A)*k);cam.lookAt(look);fov=50}

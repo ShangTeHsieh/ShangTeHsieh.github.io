@@ -40,6 +40,7 @@ function spriteMat(kind,A=0,B=0){const k=kind+A+'-'+B;if(sprites.has(k))return s
 /* 建築立面：依風格畫出樓層與窗戶 */
 const FACADE={
  paris:['#d9cdb6',6,7,(x,w,h,i,j)=>{x.fillStyle='#b8ab92';x.fillRect(-3,-4,w+6,h+8);x.fillStyle=hsh(i,j)>.75?'#8f8570':'#39434c';x.fillRect(0,0,w,h);x.fillStyle='#e8e2d4';x.fillRect(w/2-1,0,2,h);x.fillRect(0,h*.4,w,2);x.fillStyle='#24282b';for(let k=0;k<=w;k+=5)x.fillRect(k-2,h*.66,1.4,h*.34+2);x.fillRect(-4,h*.64,w+8,2)}],
+ riviera:['#f4ead6',6,6,(x,w,h,i,j)=>{x.fillStyle='#fffaf0';x.fillRect(-3,-3,w+6,h+6);x.fillStyle=hsh(i,j)>.7?'#7c98a8':'#4c6474';x.fillRect(0,0,w,h);x.fillStyle=['#5c8878','#6c88a0'][j%2];x.fillRect(-9,0,7,h);x.fillRect(w+2,0,7,h);x.fillStyle='#e4d8c0';x.fillRect(-8,h+3,w+16,4)}],
  brick:['#8a5040',7,7,(x,w,h,i,j)=>{x.fillStyle='#cfc2ac';x.fillRect(-2,-3,w+4,h+6);x.fillStyle=hsh(i,j,2)>.45?'#ffd690':'#2b343e';x.fillRect(0,0,w,h);x.fillStyle='#e8e2d4';x.fillRect(w/2-.7,0,1.4,h);x.fillRect(0,h/2-.7,w,1.4)}],
  glass:['#1a2634',12,18,(x,w,h,i,j)=>{const r=hsh(i,j,4);x.fillStyle=r>.7?'#ffe3ac':r>.5?'#c9d8e8':r>.38?'#b98f58':'#223246';x.fillRect(0,0,w,h)}],
  block:['#9a958c',8,12,(x,w,h,i,j)=>{const r=hsh(i,j,6);x.fillStyle=r>.62?'#ffdc9c':r>.5?'#dfe9f2':'#2a3440';x.fillRect(0,0,w,h);x.fillStyle='#00000040';x.fillRect(0,h,w,4)}],
