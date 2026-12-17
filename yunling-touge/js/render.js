@@ -1,0 +1,39 @@
+/* ── 7. 畫面更新 ── */
+const mx=$('map').getContext('2d');
+function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
+  const R=opt.mode==='race'||opt.mode==='net';$('lt').textContent=R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):'剩餘秒數';
+  gs=opt.mode==='ghost'&&ghost?ghostAt(ghost,state==='count'?0:time):null;
+  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent='時間 '+fmt(time);
+  $('nos').firstChild.style.width=me.nos*100+'%';$('nos').className=me.on?'on':'';if(touchOn)$('tNos').style.setProperty('--n',Math.round(me.nos*100));
+  $('kmh').textContent=Math.round(me.v*3.6);$('gear').textContent=me.gear+' 檔';$('rpm').firstChild.style.width=me.rpm*100+'%';$('rpm').className=me.rpm>.9?'hot':'';
+  const a=Math.abs(me.slip)*57.3;$('drift').textContent=me.draft?'尾流加速':a>8&&me.v>8?'甩尾 '+Math.round(a)+'°':'';
+  $('bMe').style.left=clamp(me.s/LEN,0,1)*100+'%';dots.forEach((d,i)=>{d.hidden=!foes[i];if(foes[i])d.style.left=clamp(foes[i].s/LEN,0,1)*100+'%'});
+  const tr=$('tr');if(R){const i=order.indexOf(me),sh=innerWidth<700||innerHeight<480?order.slice(Math.max(0,i-1),i+2):order;tr.replaceChildren(...sh.map(c=>{const e=document.createElement('div'),d=c.s-me.s;e.className=c===me?'me':'';for(const t of[order.indexOf(c)+1,c===me?'您':c.name,c===me?'':(d>0?'+':'')+Math.round(d)]){const x=document.createElement('span');x.textContent=t;e.append(x)}return e}))}
+  else{const b=opt.best[bk()];tr.textContent=opt.mode==='ghost'?'對手 '+fmt(ghost.t):'最佳 '+(b?fmt(b.t):'無')}
+  const t=bends.find(t=>t.s+t.l*.7>me.s),e=$('turn');e.hidden=!t||t.s-me.s>190;
+  if(!e.hidden){const sp=Math.min(...pace.slice(PRE+t.s+30,PRE+t.s+t.l-30)),d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
+    if(e.dataset.x!==x){e.dataset.x=x;const i=document.createElement('i'),b=document.createElement('b');b.textContent=v;i.style.transform=t.deg<0?'scaleX(-1)':'';i.className=x.slice(1,2);e.replaceChildren(i,b);e.setAttribute('aria-label',(t.deg>0?'右':'左')+'彎，建議時速 '+v)}
+    e.className='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'')}
+  mx.clearRect(0,0,300,300);const r=at(me.s),pt=(s)=>{const q=at(s),x=q.x-r.x,z=q.z-r.z,c=Math.cos(r.a),n=Math.sin(r.a);return[150-(x*c+z*n)*.62,190-(z*c-x*n)*.62]};
+  mx.save();mx.beginPath();mx.arc(150,150,146,0,7);mx.clip();mx.lineWidth=9;mx.lineJoin='round';mx.strokeStyle='#fff3e6';mx.beginPath();for(let s=Math.max(-PRE,me.s-120);s<Math.min(LEN,me.s+420);s+=8)mx.lineTo(...pt(s));mx.stroke();
+  const dot=(s,c,z)=>{mx.fillStyle=c;mx.beginPath();mx.arc(...pt(s),z,0,7);mx.fill()};for(const c of CPS)if(Math.abs(c-me.s)<420)dot(c,'#f2b632',11);foes.forEach((o,i)=>dot(o.s,'#'+FOES[i][1].toString(16).padStart(6,'0'),11));if(gs)dot(gs.s,'#bff2ff',11);dot(me.s,'#e8402a',14);mx.restore() }
+/* 後照鏡：朝後方再畫一次到貼圖，左右翻轉後貼回畫面上方 */
+const mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
+mG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mS.add(new T.Mesh(mG,new T.MeshBasicMaterial({map:mRT.texture,fog:false,depthTest:false})));let mN=0;
+function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')return;const r=at(me.s),P=g.position,A=r.a+me.d*.5+me.slip*.3;
+  if(mN++%(opt.gfx?2:4)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);gl.setRenderTarget(mRT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;sL.visible=s}
+  gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,innerWidth,innerHeight);gl.autoClear=true}
+let ca=0,fov=60;const look=new T.Vector3();
+function frame(dt,t){ const g=drawMe(me,dt);
+  drawFoe.forEach((f,i)=>{const o=foes[i],m=f(o||{...newCar(),s:-39},dt);m.visible=!!o&&Math.abs(o.s-me.s)<(opt.gfx?320:180);if(o&&state==='watch'&&Math.abs(o.slip)>.2&&Math.random()<dt*14)puffAt(m)});
+  const gg=drawGhost(gs||{...newCar(),s:-39},dt);gg.visible=!!gs&&state!=='menu';effects(g,dt);streaks(dt);
+  const r=at(me.s),P=g.position;
+  if(state==='menu'){const a=still?2.4:t*.00012+2.4,R=innerWidth<innerHeight?8.5:6.6,A=r.a+a;cam.position.set(P.x-Math.sin(A)*R,P.y+1.7,P.z+Math.cos(A)*R);const k=innerWidth<innerHeight?0:1.5;look.set(P.x+Math.cos(A)*-k,P.y+(k?.6:.2),P.z-Math.sin(A)*k);cam.lookAt(look);fov=50}
+  else if(state==='watch')watchCam(dt,g);
+  else{const want=r.a+me.d*.75+me.slip*.22;ca=Math.abs(want-ca)>2?want:mix(ca,want,1-Math.exp(-9*dt));const[D,H,Y]=[[5.1,1.75,1.0],[8.2,3.1,1.1],[-.5,1.12,1.0]][opt.view]||[5.1,1.75,1.0];const Z=opt.view!==2&&innerWidth<innerHeight?1.4:1;g.visible=opt.view!==2;
+    if(state==='end')swing=Math.min(2.5,swing+dt*1.1);const A=(opt.view===2&&state!=='end'?r.a+me.h:ca)+(still?0:state==='count'?Math.max(0,cnt-1.4)*.75:0)+swing;if(swing)g.visible=true;const sh=still?0:(me.hit>.08?Math.sin(t*.09)*.07:0)+Math.sin(t*.061)*Math.max(0,me.v-35)*.0007+(me.on?Math.sin(t*.11)*.02:0);cam.position.set(P.x+Math.sin(A)*D*Z,P.y+H*Z+r.g*D*Z+sh,P.z-Math.cos(A)*D*Z);{const q=swing||state==='count'?1:9;look.set(P.x-Math.sin(A)*q,P.y+Y*(q===1?.8:1)-r.g*q,P.z+Math.cos(A)*q)};cam.lookAt(look);fov=mix(fov,(innerWidth<innerHeight?76:60)+(still?0:me.v*.3+(me.on?9:0)),1-Math.exp(-4*dt))}
+  if(state==='menu')g.visible=true;cam.fov=fov;/* 手機直式：畫面上移，車子不被按鈕擋住 */if(touchOn&&innerWidth<innerHeight&&state!=='menu'&&state!=='watch')cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.1,innerWidth,innerHeight);else if(cam.view?.enabled)cam.clearViewOffset();cam.updateProjectionMatrix();sky.position.copy(cam.position);weather(dt);if(beam.visible){const A=r.a+me.h;beam.position.set(P.x-Math.sin(A)*1.8,P.y+1.1,P.z+Math.cos(A)*1.8);beam.target.position.set(P.x-Math.sin(A)*24,P.y-r.g*24-.5,P.z+Math.cos(A)*24)}gl.render(scene,cam);mirror(g) }
+function size(){gl.setPixelRatio(Math.min(devicePixelRatio,[1,1.6,2.2][opt.gfx]??1.6));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
+let last=performance.now(),acc=0;const H=1/120;
+function loop(t){ requestAnimationFrame(loop);const dt=clamp((t-last)/1000,0,.1);last=t;readInput();netFrame(t);
+  acc+=dt;while(acc>=H){tick(H);acc-=H} frame(state==='pause'?0:dt,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }

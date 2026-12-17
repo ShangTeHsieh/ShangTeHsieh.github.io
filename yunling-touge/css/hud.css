@@ -1,0 +1,73 @@
+/* 賽中資訊：固定資訊收在四角，中央留給路面 */
+#hud{position:fixed;inset:0;pointer-events:none;font-family:var(--num);text-shadow:0 1px 5px #0a2a2bcc}
+#hud>*{position:absolute}
+.big{font:italic 800 clamp(38px,7vw,62px)/.95 var(--num);font-variant-numeric:tabular-nums}
+.sm{font:700 clamp(15px,2.4vw,20px)/1.25 var(--num);font-variant-numeric:tabular-nums}
+#tl{left:16px;top:12px}#tl.low .big{color:#ffd9cf;background:var(--red);padding:0 8px}
+#tr{right:14px;top:68px;text-align:right;white-space:pre-line;background:#0a2a2ba6;padding:4px 10px;border-radius:3px}
+#tr div{display:grid;grid-template-columns:1em 3em 2.4em;gap:8px;text-align:left;padding:0 6px;border-radius:2px}#tr div span:last-child{text-align:right}#tr .me{background:var(--red);color:#fff}
+#nos{width:clamp(130px,20vw,200px);height:14px;background:#0a2a2bb3;margin:2px 0 0 auto}#nos i{display:block;height:100%;width:0;background:#7fe0ff}#nos.on i{background:#fff}
+#lights{left:50%;top:calc(var(--t0) + 46px);transform:translateX(-50%);display:flex;gap:12px;background:var(--ink);padding:12px 16px;border-radius:40px}
+#lights i{width:clamp(30px,6vw,52px);aspect-ratio:1;border-radius:50%;background:#173f40}#lights i.r{background:#ff3b22}#lights i.g{background:#4be08a}
+#flash{inset:0;background:#fff3e6;opacity:0;transition:opacity .45s}
+#hud{--mw:min(38vw,430px);--t0:60px}#hud.m{--t0:calc(var(--mw)/3.6 + 52px)}
+#mir{left:50%;top:10px;width:var(--mw);aspect-ratio:3.6;transform:translateX(-50%);border:4px solid var(--ink);border-radius:8px;display:none}#hud.m #mir{display:block}
+#hud.m #bar{top:calc(var(--mw)/3.6 + 32px)}
+#rear{left:50%;top:calc(var(--mw)/3.6 - 8px);transform:translateX(-50%);background:var(--ink);padding:0 10px;border-radius:6px}#rear.near{background:var(--red)}
+.side{top:38%;bottom:22%;width:14px;background:var(--red);opacity:0}#sL{left:0}#sR{right:0}.side.on{opacity:1}
+#coach{left:50%;top:var(--t0);transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));background:#0a2a2be6;padding:8px 18px;border-radius:4px;text-align:center;font:700 17px/1.45 var(--ui);text-shadow:none}
+#coach.tip{left:16px;top:180px;transform:none;max-width:230px;text-align:left;font-size:15px;padding:6px 12px}
+#coach.cnt{top:calc(var(--t0) + 150px)}
+#coach b{display:block;font-size:24px;font-weight:900}#coach em{display:block;font-style:normal;color:#ffc9b8}
+#caps{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;font:700 14px/1.2 var(--ui);text-align:center;text-shadow:none}
+#caps div{background:#0a2a2bd9;padding:5px 9px;border-radius:4px;white-space:nowrap}#caps kbd{display:block;font:800 18px/1.2 var(--num)}
+#caps .on{background:var(--fog);color:var(--ink)}#caps .want,#pads button.want{outline:4px solid #f2b632;animation:pu .5s infinite alternate}@keyframes pu{to{outline-color:#fff}}
+@media (max-aspect-ratio:3/4){#hud{--mw:calc(100vw - 136px)}#mir{left:122px;top:118px;transform:none}#hud.m{--t0:calc(var(--mw)/3.6 + 142px)}#hud.m #bar{top:22px}#rear{left:calc(122px + var(--mw)/2);top:calc(var(--mw)/3.6 + 100px)}#caps{flex-wrap:wrap;width:60vw}}
+@media (max-height:480px){#hud{--mw:60vh}#coach{font-size:14px;padding:4px 12px}#coach b{font-size:18px}}
+#bar{left:50%;top:22px;width:min(34vw,380px);height:6px;margin-left:calc(min(34vw,380px)/-2);background:#0a2a2bb3}
+#bar i{position:absolute;top:-6px;width:4px;height:18px;margin-left:-2px;background:#fff}
+#bar i.cp{top:0;height:6px;background:var(--fog)}#bar #bMe{background:var(--red);width:8px;margin-left:-4px}
+#br{right:18px;bottom:16px;text-align:right}
+#rpm{width:clamp(130px,20vw,200px);height:10px;background:#0a2a2bb3;margin:4px 0 0 auto}
+#rpm i{display:block;height:100%;width:0;background:var(--fog)}#rpm.hot i{background:var(--red)}
+#map{left:16px;bottom:16px;width:clamp(96px,16vw,150px);height:clamp(96px,16vw,150px);background:#0a2a2b99;border-radius:50%}
+/* 彎道提示：縮成左側小牌（箭頭＋建議時速），不放在路面上方 */
+#turn{left:16px;top:128px;display:flex;align-items:center;gap:8px;background:var(--ink);padding:4px 12px 4px 8px;text-shadow:none;border-radius:4px}#turn b{font:italic 800 28px/1.1 var(--num)}
+#turn i{width:30px;height:30px;background:no-repeat center/contain}
+#turn .c{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e6' stroke-width='3'%3E%3Cpath d='M6 22c0-9 3-13 11-15M11 3l7 4-4 7'/%3E%3C/svg%3E")}
+#turn .s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e6' stroke-width='3'%3E%3Cpath d='M6 22V9h13M14 3l6 6-6 6'/%3E%3C/svg%3E")}
+#turn .h{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3e6' stroke-width='3'%3E%3Cpath d='M5 22V9a6 6 0 0 1 12 0v9M12 13l5 6 5-6'/%3E%3C/svg%3E")}
+#turn.over{background:var(--red)}
+#msg{left:0;right:0;top:var(--t0);text-align:center;font:900 clamp(36px,8vw,76px)/1 var(--num)}
+#msg.long{font-size:clamp(26px,5vw,46px)}
+#pz{right:14px;top:12px;width:48px;height:48px;pointer-events:auto;border:0;border-radius:4px;background:#0a2a2bcc}#pz::before{content:"";display:block;width:16px;height:18px;margin:auto;border:solid var(--fog);border-width:0 5px}
+.gr{display:flex;justify-content:space-between;align-items:baseline;margin:5px 0 0 auto;width:clamp(130px,20vw,200px);font-size:15px}.gr .sm{font-size:16px}
+#touch{display:none}
+/* ── 手機操作：左半邊轉向，右下角按鈕；中央與上方留給路面 ── */
+@media (pointer:coarse){
+ #caps,#rpm,.gr,#nos{display:none!important}
+ #touch{display:block;inset:0}#touch *{touch-action:none}
+ #wheel{position:absolute;left:0;bottom:0;width:50%;height:64%;pointer-events:auto}
+ #stick{position:absolute;left:clamp(96px,24vw,150px);bottom:calc(84px + env(safe-area-inset-bottom));width:148px;height:64px;margin:0 0 -32px -74px;border-radius:32px;background:#0a2a2b8c;box-shadow:inset 0 0 0 2px #fff3e680}
+ #stick::before,#stick::after{content:"";position:absolute;top:25px;width:11px;height:11px;border:solid var(--fog);border-width:3px 0 0 3px;transform:rotate(-45deg);left:14px}#stick::after{left:auto;right:14px;transform:rotate(135deg)}
+ #stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--fog)}#stick.on i{background:var(--red)}
+ #arrows{display:none}.keys2 #stick{display:none}.keys2 #arrows{display:flex;gap:12px;position:absolute;left:16px;bottom:calc(22px + env(safe-area-inset-bottom))}
+ #arrows b{width:clamp(76px,20vw,96px);height:96px;border-radius:14px;background:#0a2a2ba6;box-shadow:inset 0 0 0 2px #fff3e680;display:grid;place-items:center;font-size:30px}#arrows b.on{background:var(--red)}
+ #pads{position:absolute;right:0;bottom:0;width:50%;height:64%;pointer-events:auto}
+ #pads button{position:absolute;padding:0;border:0;border-radius:50%;background:#0a2a2ba6;box-shadow:inset 0 0 0 2px #fff3e680;font:900 17px var(--ui);pointer-events:none;width:76px;height:76px}
+ #pads #tHb{width:108px;height:108px;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:24px}
+ #pads #tBrk{right:138px;bottom:calc(18px + env(safe-area-inset-bottom))}
+ #pads #tNos{right:30px;bottom:calc(144px + env(safe-area-inset-bottom));background:conic-gradient(#2fa9d0 calc(var(--n,0)*1%),#0a2a2ba6 0)}
+ #pads #tGas{display:none}.gas #pads #tGas{display:block;width:108px;height:108px;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:24px}.gas #pads #tHb{width:84px;height:84px;right:132px;bottom:calc(78px + env(safe-area-inset-bottom));font-size:19px}.gas #pads #tBrk{width:66px;height:66px;right:140px;bottom:calc(8px + env(safe-area-inset-bottom))}
+ #pads button.on{background:var(--red)!important}
+ #wheel.want #stick,#wheel.want #arrows b{outline:4px solid #f2b632}
+ #br{right:auto;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));text-align:center}#br .big{font-size:34px;white-space:nowrap}
+ #map{width:92px;height:92px;left:14px;top:112px;bottom:auto}#tr{font-size:14px}#pz{width:52px;height:52px}
+ #coach{font-size:16px}#msg{font-size:clamp(32px,8vw,56px)}
+}
+@media (pointer:coarse) and (max-aspect-ratio:3/4){#br{bottom:calc(228px + env(safe-area-inset-bottom));left:24%}#wheel,#pads{height:44%}#mir{top:134px}#hud.m{--t0:calc(var(--mw)/3.6 + 158px)}#rear{top:calc(var(--mw)/3.6 + 116px)}#map{top:124px}#stick{left:48%;bottom:calc(110px + env(safe-area-inset-bottom))}#pads #tBrk{right:128px;bottom:calc(8px + env(safe-area-inset-bottom));width:68px;height:68px}.keys2 #arrows{left:10px;gap:8px}#arrows b{width:20vw}}
+@media (pointer:coarse) and (max-height:480px){#tr{right:78px!important;top:10px!important}#map{top:112px;width:74px;height:74px}#pads #tHb{width:100px;height:100px}#pads #tNos{bottom:130px;width:70px;height:70px}}
+/* 手機：彎道小牌接在小地圖下方；操作提示放在車尾後方的空路面 */
+@media (pointer:coarse){#turn{left:14px;top:208px;padding:2px 10px 2px 6px}#turn b{font-size:24px}#turn i{width:26px;height:26px}}
+@media (pointer:coarse) and (max-aspect-ratio:3/4){#turn{top:224px}#coach.tip{left:50%;top:auto;bottom:calc(300px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;text-align:center;background:#0a2a2bb8}#msg,#msg.long{font-size:28px}}
+@media (pointer:coarse) and (max-height:480px){#turn{left:100px;top:112px}#coach.tip{left:auto;right:16px;top:74px;max-width:220px;text-align:right;font-size:13px}#msg,#msg.long{font-size:26px}}

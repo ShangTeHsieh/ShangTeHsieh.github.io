@@ -1,0 +1,47 @@
+/* ── 5. 設定、輸入 ── */
+let opt={autoGas:true,tsteer:0,mir:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:1,mode:'race',level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{}};
+try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race'}catch{}
+const save=()=>{try{localStorage.setItem('yunling-v2',JSON.stringify(opt))}catch{}};
+const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.tune[i]))||'自訂';
+const bk=()=>opt.mode==='net'?'線上':(opt.mode==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
+const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
+const keys=new Set(),tch={x:0,gas:0,brk:0,hb:0,nos:0};let inp={x:0,gas:0,brk:0,hb:false,nos:false},padBtn={};
+function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard');let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;
+  if(p){ax=Math.abs(p.axes[0])>.12?p.axes[0]:0;if(p.buttons[14].pressed)ax=-1;if(p.buttons[15].pressed)ax=1;g=p.buttons[7].value;b=p.buttons[6].value;h=p.buttons[0].pressed;n=p.buttons[2].pressed||p.buttons[5].pressed;
+    const hit=i=>{const d=p.buttons[i].pressed,r=d&&!padBtn[i];padBtn[i]=d;return r};const A=hit(0),S=hit(9),Y=hit(3);
+    if(S){if(state==='race'||state==='count')pause();else if($('panel').open)$('pBtns').firstChild.click()}if(Y&&state!=='menu'&&state!=='watch')view();const U=hit(12),D=hit(13),B=hit(1);if(uiActive()){if(U)moveFocus(-1);if(D)moveFocus(1);if(A)document.activeElement?.click();if(B)document.querySelector('.sheet[open]')?.close()}}
+  const kx=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');
+  inp={x:kx||tch.x||ax,gas:K('ArrowUp','KeyW')?1:tch.gas||g,brk:K('ArrowDown','KeyS')?1:tch.brk||b,hb:!!(K('Space')||tch.hb||h),nos:!!(K('ShiftLeft','ShiftRight')||tch.nos||n)};
+  /* 自動油門：比賽開始後自己加速；倒數時改用氮氣鍵起步 */
+  if(touchOn&&opt.autoGas&&!padOn){if(state==='count')inp.gas=tch.nos||tch.hb||inp.gas;else if(!inp.brk){inp.gas=1;/* 入彎輔助：車速遠超過彎道極限時先收油輕煞 */if(opt.assist&&state==='race'&&!me.dm&&!inp.hb&&!inp.nos&&me.v>paceAt(me.s+me.v*.25)*1.1){inp.gas=0;inp.brk=.3}}} }
+function mirT(){opt.mir=!opt.mir;save();layout();refresh()}
+let padOn=false,touchOn=matchMedia('(pointer:coarse)').matches;
+const CAPS=[['gas','↑','RT','油門'],['brk','↓','LT','煞車'],['x','← →','左搖桿','轉向'],['hb','空白鍵','A','甩尾'],['nos','Shift','X','氮氣'],['view','C','Y','視角'],['mir','V','','後照鏡'],['pz','P','Menu','暫停']];
+CAPS.forEach(([k,,,n])=>{const d=document.createElement('div');d.id='c_'+k;d.append(document.createElement('kbd'),n);$('caps').append(d)});
+const keyName=k=>{const c=CAPS.find(c=>c[0]===k);return touchOn?(k==='x'?(opt.tsteer?'左下箭頭':'左側拖曳'):'「'+c[3]+'」鈕'):padOn?c[2]:c[1]};
+let want=[];
+function caps(showIt){$('caps').hidden=!showIt;const on={gas:inp.gas>.3,brk:inp.brk>.3,x:Math.abs(inp.x)>.3,hb:inp.hb,nos:inp.nos};
+  if(showIt)for(const[k,a,b]of CAPS){const d=$('c_'+k);d.className=(on[k]?'on ':'')+(want.includes(k)?'want':'');d.hidden=padOn&&!b;const t=padOn?b:a;if(d.firstChild.textContent!==t)d.firstChild.textContent=t}
+  for(const[i,k]of[['tGas','gas'],['tBrk','brk'],['tHb','hb'],['tNos','nos'],['wheel','x']])$(i).classList.toggle('want',want.includes(k))}
+function coach(t,d,why){const c=$('coach');c.hidden=!t&&!d;const s=[t,d,why].join('|');if(c.dataset.s===s)return;c.dataset.s=s;c.className=state==='count'?'cnt':opt.mode==='learn'?'':'tip';c.replaceChildren();if(why){const e=document.createElement('em');e.textContent=why;c.append(e)}if(t){const b=document.createElement('b');b.textContent=t;c.append(b)}if(d)c.append(d)}
+function view(){opt.view=(opt.view+1)%3;save()}
+addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(uiActive()){if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();moveFocus(e.code==='ArrowDown'?1:-1)}else if(e.code==='Enter'&&state==='menu'&&document.activeElement===document.body)$('go').click();return}
+  if(state==='watch'){wake();if(e.repeat)return;const b={Escape:'wExit',KeyC:'wCam',KeyN:'wNext',KeyF:'wFull',KeyO:'wOpt'}[e.code];if(b)$(b).click();return}
+  if(/^Arrow|Space/.test(e.code))e.preventDefault(); if(e.repeat)return;
+  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();return pause()} if(e.code==='KeyC')view(); if(e.code==='KeyV')mirT(); if(e.code==='KeyR')return opt.mode==='net'?0:start(); keys.add(e.code)});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>opt.mode!=='net'&&pause());document.addEventListener('visibilitychange',()=>document.hidden&&opt.mode!=='net'&&pause());
+/* ── 觸控：右手按鈕以最近距離判定，按偏、在按鈕間滑動都有效；左手在任何位置按下即可轉向 ── */
+const PADS=[['tGas','gas'],['tBrk','brk'],['tHb','hb'],['tNos','nos']],ptr=new Map();
+const buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
+function syncPads(){for(const[id,k]of PADS){const on=[...ptr.values()].includes(k);if(on&&!tch[k])buzz(12);tch[k]=on?1:0;$(id).classList.toggle('on',on)}}
+function padAt(x,y){let b=null,bd=1e9;for(const[id,k]of PADS){const r=$(id).getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(x-r.x-r.width/2,y-r.y-r.height/2)/(r.width/2);if(d<bd){bd=d;b=k}}return bd<1.75?b:null}
+{const p=$('pads'),cap=e=>{try{p.setPointerCapture(e.pointerId)}catch{}};p.onpointerdown=e=>{e.preventDefault();cap(e);ptr.set(e.pointerId,padAt(e.clientX,e.clientY));syncPads()};p.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const k=padAt(e.clientX,e.clientY);if(k&&k!==ptr.get(e.pointerId)){ptr.set(e.pointerId,k);syncPads()}};
+  p.onpointerup=p.onpointercancel=p.onlostpointercapture=e=>{if(ptr.delete(e.pointerId))syncPads()};p.oncontextmenu=e=>e.preventDefault()}
+{const w=$('wheel'),st=$('stick'),TR=50;let id=null,x0=0;const set=x=>{tch.x=x;st.firstChild.style.transform='translateX('+x*42+'px)';const[a,b]=$('arrows').children;a.classList.toggle('on',x<0);b.classList.toggle('on',x>0)};
+  const read=e=>{if(opt.tsteer){const r=$('arrows').getBoundingClientRect();return e.clientX<r.x+r.width/2?-1:1}
+    const d=e.clientX-x0;if(Math.abs(d)>TR)x0=e.clientX-Math.sign(d)*TR;const q=clamp(d/TR,-1,1);return Math.abs(q)<.1?0:Math.sign(q)*Math.pow(Math.abs(q),.85)};
+  w.onpointerdown=e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;try{w.setPointerCapture(id)}catch{}x0=e.clientX;if(!opt.tsteer){const r=w.getBoundingClientRect();st.style.left=clamp(e.clientX-r.x,80,r.width-40)+'px';st.style.bottom=clamp(r.bottom-e.clientY,40,r.height-40)+'px'}st.classList.add('on');set(read(e))};
+  w.onpointermove=e=>{if(e.pointerId===id)set(read(e))};w.onpointerup=w.onpointercancel=w.onlostpointercapture=e=>{if(e.pointerId!==id)return;id=null;st.classList.remove('on');st.style.left=st.style.bottom='';set(0)};w.oncontextmenu=e=>e.preventDefault()}
+function touchMode(){$('touch').className=(opt.autoGas?'':'gas ')+(opt.tsteer?'keys2':'')}

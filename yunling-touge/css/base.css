@@ -1,0 +1,14 @@
+/* 設計基準：深林綠為面、霧白為字、珊瑚紅只用在主要動作與警示 */
+:root{color-scheme:dark;--ink:#0a2a2b;--ink2:#143d3e;--line:#fff3e62e;--fog:#fff3e6;--mute:#b9ccc6;--red:#e8402a;--gold:#f2b632;
+ --ui:"Noto Sans TC","Microsoft JhengHei",sans-serif;--num:"Saira Extra Condensed","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f0a27e;color:var(--fog);font:500 16px/1.55 var(--ui);touch-action:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}h3{font-size:16px;font-weight:700;margin-bottom:8px}
+input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.btn{min-height:48px;padding:8px 22px;border:0;border-radius:4px;background:var(--ink2);font-weight:700}
+.btn:hover{background:#1d5152}.btn.primary{background:var(--red);font-size:18px;font-weight:900}.btn.primary:hover{background:#f55540}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
