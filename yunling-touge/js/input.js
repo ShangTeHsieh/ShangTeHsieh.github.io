@@ -1,9 +1,14 @@
 /* ── 5. 設定、輸入 ── */
-let opt={autoGas:true,tsteer:0,mir:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:1,mode:'race',level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{}};
-try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race'}catch{}
+let opt={autoGas:true,tsteer:0,mir:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:1,mode:'race',track:'dawn',fill:6,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{}};
+try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race';if(opt.track!=='random'&&!SCENES[opt.track])opt.track='dawn';if(![0,4,6].includes(opt.fill))opt.fill=6}catch{}
 const save=()=>{try{localStorage.setItem('yunling-v2',JSON.stringify(opt))}catch{}};
 const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.tune[i]))||'自訂';
-const bk=()=>opt.mode==='net'?'線上':(opt.mode==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
+/* 這一場的賽道；「隨機」在出發時抽一條 */
+let runTrack='dawn';
+const pickTrack=()=>{const L=Object.keys(SCENES).filter(k=>k!==scn);return opt.track==='random'?L[Math.random()*L.length|0]:opt.track};
+/* 成績分賽道記錄；雲海日出沿用舊紀錄 */
+const trackKey=()=>scn==='dawn'?'':scn+'|';
+const bk=()=>opt.mode==='net'?'線上':trackKey()+(opt.mode==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
 const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
 const keys=new Set(),tch={x:0,gas:0,brk:0,hb:0,nos:0};let inp={x:0,gas:0,brk:0,hb:false,nos:false},padBtn={};
 function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard');let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;

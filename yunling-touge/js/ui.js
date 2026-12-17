@@ -22,9 +22,10 @@ $('panel').oncancel=e=>{e.preventDefault();if(state==='pause')resume();else if(s
 
 /* 依設定重畫所有頁面狀態 */
 function refresh(){
-  const M=MODES.find(m=>m[0]===opt.mode)||MODES[0];$('goSub').textContent=M[1]+(opt.mode==='race'?'・'+LEVELS[opt.level][0]:opt.mode==='ghost'&&ghost?'・'+ghost.name:'');
-  [...$('modeList').children].forEach((c,i)=>{const k=MODES[i][0];c.setAttribute('aria-checked',k===opt.mode);const b=k==='race'?opt.best['競速・'+LEVELS[opt.level][0]]:k==='time'?opt.best['計時・'+presetOf()]:null;c.querySelector('i').textContent=b?(b.p?'第 '+b.p+' 名　':'')+fmt(b.t):''});
-  $('optRace').hidden=opt.mode!=='race';$('optTime').hidden=opt.mode!=='time';$('optNet').hidden=opt.mode!=='net';$('mGo').textContent=opt.mode==='net'?'進入大廳':'出發';if(document.activeElement!==$('netName'))$('netName').value=opt.name;$('optGhost').hidden=opt.mode!=='ghost';$('ghostNow').textContent=ghost?'目前對手：'+ghost.name+'　'+fmt(ghost.t)+'。貼上新的挑戰碼可以更換。':'選這個模式需要朋友的挑戰碼。請他跑完計時挑戰後複製給您。';
+  const M=MODES.find(m=>m[0]===opt.mode)||MODES[0];const tk=opt.track==='dawn'?'':opt.track+'|',tn=opt.track==='random'?'隨機賽道':SCENES[opt.track].n;$('trSub').textContent=$('trNow').textContent=tn;[...$('trackList').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===(N.room?N.cfg.t:opt.track)));$('optTrack').hidden=opt.mode==='ghost'||opt.mode==='net';
+  $('goSub').textContent=M[1]+(opt.mode==='race'?'・'+LEVELS[opt.level][0]:opt.mode==='ghost'&&ghost?'・'+ghost.name:'');
+  [...$('modeList').children].forEach((c,i)=>{const k=MODES[i][0];c.setAttribute('aria-checked',k===opt.mode);const b=k==='race'?opt.best[tk+'競速・'+LEVELS[opt.level][0]]:k==='time'?opt.best[tk+'計時・'+presetOf()]:null;c.querySelector('i').textContent=b?(b.p?'第 '+b.p+' 名　':'')+fmt(b.t):''});
+  $('optRace').hidden=opt.mode!=='race';$('optTime').hidden=opt.mode!=='time';$('optNet').hidden=opt.mode!=='net';$('mGo').textContent=opt.mode==='net'?'進入大廳':'出發';if(document.activeElement!==$('netName'))$('netName').value=opt.name;$('optGhost').hidden=opt.mode!=='ghost';$('ghostNow').textContent=ghost?'目前對手：'+ghost.name+'　'+SCENES[ghost.track].n+'　'+fmt(ghost.t)+'。貼上新的挑戰碼可以更換。':'選這個模式需要朋友的挑戰碼。請他跑完計時挑戰後複製給您。';
   [...$('levels').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===opt.level));
   const ps=presetOf();[...$('presets').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===ps));$('fine').querySelector('summary').textContent='細部調校'+(ps==='自訂'?'（使用自訂數值）':'');
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute(b.className==='card'?'aria-checked':'aria-pressed',String(opt.w[b.dataset.w])===b.dataset.v));$('wGo').textContent=state==='watch'?'完成':'開始觀賞';
@@ -35,7 +36,7 @@ const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx')size();if(k==='autoGas'||k==='
 /* 產生頁面內容 */
 const wPick=(id,list,key,card)=>list.forEach(([v,n,d])=>{const b=el('button',card?'card':'');b.dataset.v=v;if(card){b.setAttribute('role','radio');b.append(el('b','',n));if(d)b.append(el('i'),el('span','',d))}else b.textContent=n;b.onclick=()=>setW(key,v);$(id).append(b);b.dataset.w=key});
 wPick('wPlay',W_PLAY,'play',1);wPick('wScene',[['random','隨機輪播'],...Object.entries(SCENES).map(([k,s])=>[k,s.n])],'scene');wPick('wCams',W_CAM,'cam');wPick('wMus',W_MUS,'mus');wPick('wCar',W_CAR,'car');
-$('wGo').onclick=()=>state==='watch'?$('watchSet').close():startWatch();$('watchSet').addEventListener('close',()=>{if(state==='menu')setScene('dawn')});
+$('wGo').onclick=()=>state==='watch'?$('watchSet').close():startWatch();$('watchSet').addEventListener('close',()=>{if(state==='menu')setScene(opt.track==='random'?'dawn':opt.track)});
 for(const[k,n,d]of MODES){const c=el('button','card');c.setAttribute('role','radio');c.append(el('b','',n),el('i'),el('span','',d));c.onclick=()=>{$('codeMsg').textContent='';setOpt('mode',k)};$('modeList').append(c)}
 LEVELS.forEach(([n],i)=>{const b=el('button','',n);b.onclick=()=>setOpt('level',i);$('levels').append(b)});
 for(const k in PRESETS){const c=el('button','card'),s=el('div','stat');c.dataset.k=k;c.setAttribute('role','radio');['馬力','抓地','轉向','甩尾'].forEach((n,i)=>{const u=el('u');u.style.setProperty('--p',PRESETS[k][i]/1.7*100+'%');s.append(n,u)});c.append(el('b','',k),el('i'),el('span','',PINFO[k]),s);c.onclick=()=>setOpt('tune',[...PRESETS[k]]);$('presets').append(c)}
@@ -46,15 +47,24 @@ for(const[h,rows]of SETTINGS){const s=el('section');s.append(el('h3','',h));for(
 {const s=el('section'),g=el('div','keys');g.append(el('span','h','動作'),el('span','h','鍵盤'),el('span','h','手把'));KEYS.forEach(([a,b,c])=>g.append(el('span','',a),el('b','',b),el('b','',c)));s.append(el('h3','','按鍵'),g);$('setBody').append(s);
  const z=el('section'),b=el('button','btn','清除所有紀錄');let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent='再按一次確定清除，無法復原';return}sure=false;opt.best={};save();b.textContent='已清除';refresh()};$('settings').addEventListener('close',()=>{sure=false;b.textContent='清除所有紀錄'});z.append(el('h3','','資料'),el('p','','成績與設定存在這台裝置的瀏覽器裡。'),b);b.style.marginTop='10px';$('setBody').append(z)}
 
+/* 賽道頁：每張卡附路線縮圖，顏色取自該賽道的天空 */
+const ROADTAG={dawn:'高低落差大，急彎連續',sakura:'湖畔緩彎，適合新手',sea:'沿海長彎，節奏明快',maple:'彎多路窄，溪谷風光',snow:'雪地連續髮夾彎',night:'直線長、彎道寬，高速',tea:'茶園間的左右連彎',canyon:'穿越天然岩拱',lava:'岩漿湖旁的髮夾彎',dune:'最快的一條，長直線',bamboo:'短彎密集，技巧賽道',aurora:'極光下的大弧度長彎',flower:'花田間的流暢連彎',fair:'夜間樂園，急彎配煙火'};
+function routeSvg(k){const p=[];let x=0,z=0,a=0;for(const[l,deg]of COURSES[SCENES[k].course].plan)for(let i=0;i<l;i+=15){a+=deg*Math.PI/180*15/l;x-=Math.sin(a)*15;z+=Math.cos(a)*15;p.push([z,x])}
+  {const e=p.at(-1),t=-Math.atan2(e[1],e[0]),c=Math.cos(t),n=Math.sin(t);for(const q of p){const[u,v]=q;q[0]=u*c-v*n;q[1]=u*n+v*c}}
+  const X=p.map(q=>q[0]),Z=p.map(q=>q[1]),x0=Math.min(...X),z0=Math.min(...Z),w=Math.max(...X)-x0,h=Math.max(...Z)-z0,q=Math.min(132/w,66/h),hx=c=>'#'+c.toString(16).padStart(6,'0'),S=SCENES[k],d=p.map(([x,z])=>[(80+(x-x0-w/2)*q).toFixed(1),(45+(z-z0-h/2)*q).toFixed(1)]);
+  return`<svg viewBox="0 0 160 90" aria-hidden="true"><defs><linearGradient id="sk-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hx(S.z)}"/><stop offset=".6" stop-color="${hx(S.m)}"/><stop offset="1" stop-color="${hx(S.h)}"/></linearGradient></defs><rect width="160" height="90" fill="url(#sk-${k})"/><path d="M${d.join('L')}" fill="none" stroke="#0a2a2b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M${d.join('L')}" fill="none" stroke="#fff3e6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${d[0][0]}" cy="${d[0][1]}" r="4.5" fill="#e8402a" stroke="#fff3e6" stroke-width="1.5"/></svg>`}
+function chooseTrack(k){if(N.room){netCfg({t:k==='random'?Object.keys(SCENES)[Math.random()*Object.keys(SCENES).length|0]:k});refresh();return}setOpt('track',k);if(k!=='random')setScene(k)}
+for(const k of['random',...Object.keys(SCENES)]){const c=el('button','track');c.dataset.k=k;c.setAttribute('role','radio');if(k!=='random')c.innerHTML=routeSvg(k);c.append(el('b','',k==='random'?'隨機賽道':SCENES[k].n));c.append(el('span','',k==='random'?'每場自動抽一條':(lenOf(SCENES[k].course)/1000).toFixed(1)+' km・'+ROADTAG[k]));c.onclick=()=>chooseTrack(k);$('trackList').append(c)}
+
 /* 出發：第一次玩先問要不要看教學；挑戰朋友先確認挑戰碼 */
 function depart(){if(opt.mode==='net')return openNet();const txt=$('codeIn').value.trim();
   if(opt.mode==='ghost'){if(txt){const g=decode(txt);if(!g){if(!$('modes').open)openSheet('modes');$('codeMsg').textContent='讀不到挑戰碼，請把朋友傳來的整段訊息完整貼上。';return}ghost=g;$('codeIn').value=''}
     if(!ghost){if(!$('modes').open)openSheet('modes');$('codeMsg').textContent='請先貼上朋友的挑戰碼。';$('codeIn').focus();return}}
   $('codeMsg').textContent='';
-  if(!opt.met&&!opt.learned){opt.met=true;save();closeAll();return show({title:'第一次上路？',text:'教學約一分鐘，會帶您練過油門、煞車、甩尾和氮氣。',buttons:[['先看教學',()=>startLesson()],['直接比賽',start],['返回',closeAll]]})}
-  start()}
-$('copy').onclick=async()=>{opt.name=$('nick').value.trim().slice(0,8);save();const m=(opt.name||'朋友')+' 在雲嶺疾走跑出 '+fmt(time)+'，在「比賽模式」選「挑戰朋友」，貼上這段來追我：\n'+encode(),o=$('codeOut');o.value=m;o.hidden=false;try{await navigator.clipboard.writeText(m);$('copy').textContent='已複製，可貼到 LINE'}catch{o.focus();o.select();$('copy').textContent='請複製下方文字'}};
+  if(!opt.met&&!opt.learned){opt.met=true;save();closeAll();return show({title:'第一次上路？',text:'教學約一分鐘，會帶您練過油門、煞車、甩尾和氮氣。',buttons:[['先看教學',()=>startLesson()],['直接比賽',()=>{runTrack=pickTrack();start()}],['返回',closeAll]]})}
+  runTrack=pickTrack();start()}
+$('copy').onclick=async()=>{opt.name=$('nick').value.trim().slice(0,8);save();const m=(opt.name||'朋友')+' 在雲嶺疾走的「'+SCENES[scn].n+'」跑出 '+fmt(time)+'，在「比賽模式」選「挑戰朋友」，貼上這段來追我：\n'+encode(),o=$('codeOut');o.value=m;o.hidden=false;try{await navigator.clipboard.writeText(m);$('copy').textContent='已複製，可貼到 LINE'}catch{o.focus();o.select();$('copy').textContent='請複製下方文字'}};
 $('go').onclick=$('mGo').onclick=depart;$('learn').onclick=()=>startLesson();$('pz').onclick=pause;
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(b.dataset.open));
 document.querySelectorAll('.back,[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('go').disabled=false;$('go').firstChild.textContent='開始比賽';refresh();$('go').focus({focusVisible:false});
+$('go').disabled=false;$('go').firstChild.textContent='開始比賽';if(opt.track!=='random')setScene(opt.track);$('goNet').onclick=()=>{setOpt('mode','net');openNet()};

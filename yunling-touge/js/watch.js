@@ -23,7 +23,7 @@ function curtain(fn){if(W.busy)return;W.busy=true;$('fade').classList.add('on');
 function wJump(scenery){curtain(()=>{if(scenery)setScene(opt.w.scene==='random'?pickScene():opt.w.scene);W.sceneT=0;wPlace(scenery&&opt.w.scene==='random'?60+Math.random()*LEN*.5:60);caption()})}
 function startWatch(){audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=true;$('watch').hidden=false;keys.clear();lesson=null;ghost=opt.mode==='ghost'?ghost:null;gs=null;mirR=null;time=0;state='watch';
   setScene(opt.w.scene==='random'?pickScene():opt.w.scene);W.sceneT=0;wPlace(60);caption();wake();try{navigator.wakeLock?.request('screen').then(l=>W.lock=l,()=>{})}catch{}}
-function stopWatch(){if(document.fullscreenElement)document.exitFullscreen?.();W.lock?.release?.().catch?.(()=>{});W.lock=null;$('watch').hidden=true;$('fade').classList.remove('on');setScene('dawn');wipe();home()}
+function stopWatch(){if(document.fullscreenElement)document.exitFullscreen?.();W.lock?.release?.().catch?.(()=>{});W.lock=null;$('watch').hidden=true;$('fade').classList.remove('on');setScene('dawn');wipe();if(opt.track==='random')setScene('dawn');home()}
 const caption=()=>{$('wName').textContent=SCENES[scn].n;$('wSub').textContent=W_PLAY.find(x=>x[0]===opt.w.play)[1]+'・'+W_CAM.find(x=>x[0]===opt.w.cam)[1]};
 function wake(){W.idle=0;$('watch').classList.remove('quiet')}
 

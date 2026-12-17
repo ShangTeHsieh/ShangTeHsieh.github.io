@@ -50,7 +50,7 @@ function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at
 /* 對手：沿理想線跑、找空位超車、擋住後車；落後時稍快、領先太多時稍慢 */
 const FOES=[['阿嶺',0xf2eee4,0x0f6b6b,.035],['白霧',0x2f7fb8,0xf4efe6,.015],['老鷹',0xf2b632,0x1b2324,0],['小檜',0x3c9a63,0xf4efe6,-.015],['山貓',0x7a4a9c,0xf2b632,-.03]];
 const LEVELS=[['新手',.79],['職業',.87],['狂熱',.94]];
-function driveRival(o,cars,dt){const gap=me.s-o.s,f=(state==='watch'?.9:LEVELS[opt.level][1])+o.skill+(state==='watch'?clamp(gap/150,-.1,.12):clamp(gap/400,-.05,.1));
+function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,f=(state==='watch'?.9:LEVELS[lv][1])+o.skill+(state==='watch'?clamp(gap/150,-.1,.12):clamp(gap/400,-.05,.1));
   let goal=paceAt(o.s+4)*f*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)+o.off;
   for(const q of cars){if(q===o)continue;const d=q.s-o.s;
     if(d>0&&d<9+o.v*.35&&Math.abs(q.w-o.w)<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&Math.abs(q.w-o.w)<1.8)goal=Math.min(goal,q.v)}

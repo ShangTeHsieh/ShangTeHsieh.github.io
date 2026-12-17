@@ -7,7 +7,7 @@
 #nav button:hover,#nav button:focus-visible{background:var(--fog);color:var(--ink);outline:0}
 #nav .lead{min-height:72px;align-items:center;background:var(--red);border:0;border-radius:4px;margin-bottom:8px}#nav .lead b{font-size:27px;font-weight:900}
 #nav .lead:hover,#nav .lead:focus-visible{background:#f55540;color:var(--fog);box-shadow:0 0 0 3px #fff}
-@media (max-aspect-ratio:3/4){#menu{background:linear-gradient(#0a2a2bb3,#0a2a2b00 34%,#0a2a2b00 44%,#0a2a2bf2 66%)}#nav{width:100%}}
+@media (max-aspect-ratio:3/4){#menu{background:linear-gradient(#0a2a2bb3,#0a2a2b00 34%,#0a2a2b00 44%,#0a2a2bf2 66%)}#nav{width:100%;grid-template-columns:1fr 1fr;column-gap:12px}#nav .lead{grid-column:1/-1}#nav button:not(.lead){flex-direction:column;justify-content:center;gap:0;min-height:62px;padding:6px 14px}#nav button:not(.lead) b{font-size:19px;line-height:1.25}#nav button:not(.lead) small:empty{display:none}}
 @media (max-height:480px){#menu{padding:14px 28px;gap:8px}#menu h1{font-size:34px}#nav{width:300px}#nav button{min-height:44px;padding:4px 16px}#nav .lead{min-height:54px;margin-bottom:2px}#nav .lead b{font-size:23px}#nav b{font-size:18px}}
 body:has(.sheet[open]) #menu{visibility:hidden}
 /* 頁面：靠左的側板，右側保留車輛即時畫面 */
@@ -50,7 +50,16 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #wCap{display:grid;text-shadow:0 1px 8px #0a2a2bcc}#wCap b{font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.1}
 #wBar{display:flex;flex-wrap:wrap;background:#0a2a2be0;border-radius:4px;overflow:hidden}#wBar button{min-height:48px;padding:8px 18px;border:0;background:none;font-weight:700}#wBar button:hover,#wBar button:focus-visible{background:var(--fog);color:var(--ink);outline:0}
 #wCap,#wBar{transition:opacity .6s}#watch.quiet{cursor:none}#watch.quiet>*{opacity:0}
-@media (max-height:480px){#nav button{min-height:40px}}
+@media (max-height:480px){#nav{width:min(460px,100%);grid-template-columns:1fr 1fr;column-gap:10px}#nav .lead{grid-column:1/-1}#nav button{min-height:44px}#nav small{font-size:13px}}
 @media (max-width:600px){#watch{padding:16px}#wBar{width:100%;display:grid;grid-template-columns:repeat(5,1fr)}#wBar button{padding:8px 2px;font-size:15px;white-space:nowrap}}
 /* 線上對戰 */
 #netList{display:grid;gap:6px;margin-bottom:12px}#netList div{display:flex;justify-content:space-between;padding:12px 14px;background:var(--ink2);border-radius:4px}#netList .me{background:var(--fog);color:var(--ink)}#netTip{margin-bottom:14px}#netHelp .btn{margin-top:12px}#netSt:empty,#netErr:empty{display:none}.btn:disabled,.card:disabled{opacity:.5;cursor:default}
+
+#netSub.live{color:var(--gold);font-weight:700}#nav button:hover #netSub,#nav button:focus-visible #netSub{color:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--ink2);border-radius:4px;min-height:60px}.row b{font-size:19px;font-weight:900}.row .btn{flex:none;background:var(--ink)}
+#netSet{display:grid;gap:12px;margin-bottom:16px}#netSet small{display:block;font-size:14px;color:var(--mute);font-weight:500}.pick{display:grid;gap:4px}#netSet button:disabled{cursor:default;opacity:1}#netSet button[aria-pressed=false]:disabled{opacity:.45}#netList .off{opacity:.6}
+/* 賽道卡 */
+#trackList{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.track{display:grid;align-content:start;gap:2px;padding:0 0 12px;border:3px solid transparent;border-radius:6px;overflow:hidden;background:var(--ink2);text-align:left}.track svg{display:block;width:100%;margin-bottom:8px}
+.track b{font-size:18px;font-weight:900;padding:0 12px}.track span{font-size:14px;line-height:1.45;color:var(--mute);padding:0 12px}.track:hover{border-color:var(--line)}.track[data-k=random]{grid-column:1/-1;padding:14px 4px}
+.track[aria-checked=true]{background:var(--fog);color:var(--ink);border-color:var(--red)}.track[aria-checked=true] span{color:#37595a}
