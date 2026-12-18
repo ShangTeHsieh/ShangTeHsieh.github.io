@@ -10,7 +10,7 @@ function noiseSrc(){const n=ac.createBufferSource();n.buffer=nBuf;n.loop=true;n.
 /* 一具引擎：四缸點火波形＋失真＋隨油門開合的濾波＋進氣聲，再依鏡頭位置調整左右與遠近 */
 /* 各車種引擎個性：p 音高、lo/hi 轉速範圍、b 亮度、sub 低頻厚度、rb V8 不等間隔的抖動 */
 const ENG={fr:{p:1.06,lo:900,hi:7400,b:1,sub:.3},hatch:{p:1.2,lo:950,hi:6900,b:1.12,sub:.18},roadster:{p:1.12,lo:900,hi:7200,b:1.05,sub:.22},
-  muscle:{p:.66,lo:700,hi:6000,b:.72,sub:.75,rb:23},super:{p:1.38,lo:1000,hi:8400,b:1.4,sub:.25},gt:{p:.9,lo:900,hi:7600,b:1.18,sub:.5,rb:29}};
+  muscle:{p:.66,lo:700,hi:6000,b:.72,sub:.75,rb:23},super:{p:1.38,lo:1000,hi:8400,b:1.4,sub:.25},gt:{p:.9,lo:900,hi:7600,b:1.18,sub:.5,rb:29},rally:{p:1.14,lo:950,hi:7300,b:1.25,sub:.32}};
 function makeVoice(i){const N=33,re=new Float32Array(N),im=new Float32Array(N);let sd=i*7+3;const R=()=>(sd=sd*16807%2147483647)/2147483647;
   for(let k=1;k<N;k++){const a=(k%4===0?1:k%2===0?.42:.2)*Math.pow(k/4+.6,-.95)*(.7+R()*.6),p=R()*6.28;re[k]=a*Math.cos(p);im[k]=a*Math.sin(p)}
   const wave=ac.createPeriodicWave(re,im),o1=ac.createOscillator(),o2=ac.createOscillator(),sub=ac.createOscillator();for(const o of[o1,o2])o.setPeriodicWave(wave);o2.detune.value=9+i*3;sub.type='sine';

@@ -22,7 +22,7 @@ const roomList=()=>{const m=new Map();for(const p of N.api?.peers()||[]){const q
 async function joinRoom(code,mine){if(!N.api||N.busy)return;N.busy=true;N.err='';netDraw();let r;try{r=await N.api.join('r-'+code)}catch(e){N.busy=false;N.err=e?.code==='not_permitted'?'這個帳號不能加入房間。':'加入失敗，請再試一次。';return netDraw()}
   N.room=r;if(!mine)for(let i=0;i<(OPEN?16:4);i++){await new Promise(f=>setTimeout(f,300));if(i>2&&players().length)break}const ps=players();if(mine)N.cfg=cfgOf({t:pickTrack(),f:opt.fill,l:opt.level,n:opt.laps});
   if(!mine&&(!ps.length||ps.length>=MAXP)){N.err=ps.length?'房間已滿。':'房間已經關閉。';N.room=null;N.busy=false;r.leave().catch(()=>{});return netDraw()}
-  N.code=code;const pc=ps.find(p=>p.presence.c);if(!mine&&pc)N.cfg=cfgOf(pc.presence.c);N.seen=Math.max(0,...ps.map(p=>num(p.presence.g?.i,0,1e9)),...ps.map(p=>num(p.presence.e,0,1e9)));N.busy=false;r.presence({n:cleanName(opt.name),j:ps.length?Math.max(...ps.map(p=>p.presence.j))+1:1,s:'idle',c:mine?N.cfg:null}).catch(()=>{});
+  N.code=code;const pc=ps.find(p=>p.presence.c);if(!mine&&pc)N.cfg=cfgOf(pc.presence.c);N.seen=Math.max(0,...ps.map(p=>num(p.presence.g?.i,0,1e9)),...ps.map(p=>num(p.presence.e,0,1e9)));N.busy=false;r.presence({k:opt.car,l:opt.look,n:cleanName(opt.name),j:ps.length?Math.max(...ps.map(p=>p.presence.j))+1:1,s:'idle',c:mine?N.cfg:null}).catch(()=>{});
   N.off=r.onPeers(netPeers,()=>{netGone();N.err='和房間的連線中斷了。';netDraw()});netPeers()}
 /* 離開房間或斷線時的清理 */
 function netGone(){N.off?.();N.off=null;N.room=null;N.code='';say2({r:null,q:null,b:null});if(NET()&&(state==='race'||state==='count')){home();show({title:'連線中斷',text:'和房間的連線斷了，這場比賽無法繼續。',buttons:[['重新進入大廳',()=>{closeAll();openNet()}],['主選單',closeAll]]})}}
@@ -40,7 +40,7 @@ const tagOf=name=>{const c=document.createElement('canvas');c.width=256;c.height
 function clearTags(){for(const t of tags.splice(0)){if(!t)continue;scene.remove(t);t.material.map.dispose();t.material.dispose()}}
 function netStart(ids,c){if(state==='watch')return;clearTags();runTrack=c.t;opt.mode='net';N.live=false;N.lv=c.l;N.laps=c.n;N.ids=ids;N.boss=false;start();const ps=players(),all=[...ids,...FOES.map((_,i)=>i).slice(0,Math.max(0,c.f-ids.length))],n=all.length;needCars(5);foes=[];
   all.forEach((id,i)=>{const k=(i+N.seen)%n,s=(n-1-k)*4.5,w=[-3.6,3.6,0][k%3],p=ps.find(p=>p.peer===id);if(typeof id==='number'){foes.push({...newCar(),s,w,name:FOES[id][0],ai:id,tx:null,skill:FOES[id][3],agg:FOES[id][4],form:N.seen*7+id,off:[.6,-1,1.2,-.5,.2][id],wait:.15+id*.05});tags.push(null)}else if(p?.sameTab){me.s=s;me.w=w}else{const o={...newCar(),s,w,name:cleanName(p?.presence.n),peer:id,remote:true,tx:null,seenAt:performance.now()};foes.push(o);tags.push(tagOf(o.name))}});
-  rank=sortCars();N.c0=performance.now();N.sent=0;N.room.presence({n:cleanName(opt.name),s:'race',f:null,p:null,a:null,e:N.seen}).catch(()=>{});mkP.fill(0);prev=null}
+  rank=sortCars();N.c0=performance.now();N.sent=0;N.room.presence({n:cleanName(opt.name),s:'race',f:null,p:null,a:null,e:N.seen,k:opt.car,l:opt.look}).catch(()=>{});mkP.fill(0);prev=null}
 /* 每個畫面：校正時鐘、送出自己的位置、讀取對手 */
 function netFrame(now){if(!NET()||!N.room||!['count','race','end'].includes(state))return;const wall=(now-N.c0)/1000-4.2;
   if(state==='race'&&wall>time+.2)time=wall;if(state==='count'&&wall>-cnt+.2)cnt=Math.max(.001,-wall);
@@ -48,7 +48,7 @@ function netFrame(now){if(!NET()||!N.room||!['count','race','end'].includes(stat
   if(now-N.sent>66){N.sent=now;N.room.presence({a:N.boss&&bots.length?bots.map(o=>[o.ai,r2(o.s),r2(o.w),r2(o.v),r2(o.h),o.fin?r2(o.fin):0]):null,p:[r2(state==='count'?0:time),r2(me.s),r2(me.w),r2(me.v),r2(me.h),r2(me.slip),(me.on?1:0)|(me.brk?2:0)]}).catch(()=>{})}
   const L=N.room.peers();if(bots.length){const hs=[me.s,...foes.filter(o=>o.ai==null&&!o.gone&&o.tx).map(o=>o.s)],ref=hs.reduce((a,b)=>a+b,0)/hs.length;for(const o of bots)o.ref=ref}
   if(!N.boss&&bots.length){const q=L.find(p=>p.peer===N.ids.find(up2))?.presence;if(q&&q.e===N.seen&&Array.isArray(q.a)&&q.a!==N.rawA){N.rawA=q.a;const t=num(q.p?.[0],0,900);for(const a of q.a.slice(0,5)){const o=Array.isArray(a)&&bots.find(o=>o.ai===a[0]);if(!o)continue;o.tx={t,s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:0,f:0};if(num(a[5],0,900)>20)o.fin=a[5]}}}
-  for(const o of foes){if(o.ai!=null)continue;const p=L.find(p=>p.peer===o.peer);if(!p){if(now-o.seenAt>5000)o.gone=true;continue}o.seenAt=now;const q=p.presence;o.quit=q.e!==N.seen?time>6:q.p==null&&time>3;if(q.e!==N.seen)continue;
+  for(const o of foes){if(o.ai!=null)continue;const p=L.find(p=>p.peer===o.peer);if(!p){if(now-o.seenAt>5000)o.gone=true;continue}o.seenAt=now;const q=p.presence;if(!o.lk&&q.k){o.lk=1;remoteLook(o,q)}o.quit=q.e!==N.seen?time>6:q.p==null&&time>3;if(q.e!==N.seen)continue;
     if(Array.isArray(q.p)&&q.p!==o.raw){o.raw=q.p;const a=q.p;o.tx={t:num(a[0],0,900),s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:num(a[5],-1,1),f:num(a[6],0,3)|0}}
     if(typeof q.f==='number'){if(q.f>20)o.fin=q.f;else o.gone=true}}
   foes.forEach((o,i)=>{const t=tags[i];if(!t)return;t.visible=!o.gone&&Math.abs(dS(o.s-me.s))<160;const P=pos(o.s,o.w,2.25);t.position.set(...P);const d=cam.position.distanceTo(t.position),z=clamp(d*.05,.8,4.5);t.scale.set(z,z/4,1)});
@@ -91,3 +91,7 @@ if(OPEN){$('netHelpT').textContent='連不上線上伺服器。請檢查網路�
   const enter=()=>{const m=location.hash.match(/^#r=([a-z0-9]{6})$/);if(!m||N.room||state!=='menu')return;history.replaceState(null,'',location.pathname+location.search);opt.mode='net';opt.met=true;openNet();let n=0;const z=setInterval(()=>{if(N.st==='ready'){clearInterval(z);joinRoom(m[1])}else if(++n>60||!$('net').open)clearInterval(z)},300)};enter();addEventListener('hashchange',enter);setTimeout(netConnect,1200)}
 refresh();$('go').focus({focusVisible:false});
 requestAnimationFrame(loop);
+
+/* 朋友的車種與塗裝：只接受合法的值 */
+function remoteLook(o,q){const i=foes.indexOf(o),c=CARS[1+i];if(!c||i<0)return;const k=CARTYPES[q.k]?q.k:'fr',l=q.l||{},hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);o.kind=k;setKind(c,k);c._rl=1;
+  if(hx(l.pc)&&hx(l.tc))setLook(c,{pc:l.pc,tc:l.tc,st:['swoosh','endurance','stripes','split','checker'].includes(l.st)?l.st:'swoosh',n:Math.max(0,Math.min(99,Math.round(+l.n||0)))})}
