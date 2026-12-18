@@ -64,3 +64,6 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 .track b{font-size:18px;font-weight:900;padding:0 12px}.track span{font-size:14px;line-height:1.45;color:var(--mute);padding:0 12px}.track:hover{border-color:var(--line)}.track[data-k=random]{grid-column:1/-1;padding:14px 4px}
 .track[aria-checked=true]{background:var(--fog);color:var(--ink);border-color:var(--red)}.track[aria-checked=true] span{color:#37595a}
 #trackList h3{grid-column:1/-1;margin:10px 0 -4px}
+/* 手機方向盤配對 */
+#padQR{display:flex;justify-content:center;margin:14px 0 6px}#padQR canvas{width:232px;height:232px;image-rendering:pixelated;border-radius:6px}
+#padSt{text-align:center;font-weight:600}#padSt.ok{color:#7ee0a8}#padUrl{font-size:12px;opacity:.6;word-break:break-all;text-align:center}

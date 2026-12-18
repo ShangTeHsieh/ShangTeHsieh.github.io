@@ -70,3 +70,7 @@ $('go').onclick=$('mGo').onclick=depart;$('learn').onclick=()=>startLesson();$('
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(b.dataset.open));
 document.querySelectorAll('.back,[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('go').disabled=false;$('go').firstChild.textContent='開始比賽';if(opt.track!=='random')setScene(opt.track);$('goNet').onclick=()=>{setOpt('mode','net');openNet()};
+
+/* 手機方向盤：只在電腦上顯示 */
+$('goPad').hidden=touchOn;$('goPad').onclick=()=>{padHost();openSheet('padSheet')};$('padOff').onclick=()=>padStop();
+$('padSheet').addEventListener('close',()=>{if(state==='menu')setTimeout(()=>$('go').focus({preventScroll:true}),0)});

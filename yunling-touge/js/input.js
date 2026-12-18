@@ -13,19 +13,19 @@ const TLAP=2;   /* 計時挑戰在賽車場跑兩圈 */
 const bk=()=>opt.mode==='net'?'線上':opt.mode==='gp'?'大獎賽':recKey(scn,opt.mode==='race'?'race':'time');
 const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
 const keys=new Set(),tch={x:0,gas:0,brk:0,hb:0,nos:0};let inp={x:0,gas:0,brk:0,hb:false,nos:false},padBtn={};
-function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard');let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;
+function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard')||(typeof padLive==='function'&&padLive()?RPAD:null);phoneOn=p===RPAD;let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;
   if(p){ax=Math.abs(p.axes[0])>.12?p.axes[0]:0;if(p.buttons[14].pressed)ax=-1;if(p.buttons[15].pressed)ax=1;g=p.buttons[7].value;b=p.buttons[6].value;h=p.buttons[0].pressed;n=p.buttons[2].pressed||p.buttons[5].pressed;
     const hit=i=>{const d=p.buttons[i].pressed,r=d&&!padBtn[i];padBtn[i]=d;return r};const A=hit(0),S=hit(9),Y=hit(3);
-    if(S){if(state==='race'||state==='count')pause();else if($('panel').open)$('pBtns').firstChild.click()}if(Y&&state!=='menu'&&state!=='watch')view();const U=hit(12),D=hit(13),B=hit(1);if(uiActive()){if(U)moveFocus(-1);if(D)moveFocus(1);if(A)document.activeElement?.click();if(B)document.querySelector('.sheet[open]')?.close()}}
+    if(S){if(state==='race'||state==='count')pause();else if($('panel').open)$('pBtns').firstChild.click()}if(Y&&state!=='menu'&&state!=='watch')view();const U=hit(12),D=hit(13),B=hit(1);if(uiActive()){if(U)moveFocus(-1);if(D)moveFocus(1);if(A){const f=document.activeElement;if(f&&f!==document.body&&f.closest('dialog[open],#nav'))f.click();else(openDlg()?.querySelector('footer .primary')||$('go')).click()}if(B)document.querySelector('.sheet[open]')?.close()}}
   const kx=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');
   inp={x:kx||tch.x||ax,gas:K('ArrowUp','KeyW')?1:tch.gas||g,brk:K('ArrowDown','KeyS')?1:tch.brk||b,hb:!!(K('Space')||tch.hb||h),nos:!!(K('ShiftLeft','ShiftRight')||tch.nos||n)};
   /* 自動油門：比賽開始後自己加速；倒數時改用氮氣鍵起步 */
   if(touchOn&&opt.autoGas&&!padOn){if(state==='count')inp.gas=tch.nos||tch.hb||inp.gas;else if(!inp.brk){inp.gas=1;/* 入彎輔助：車速遠超過彎道極限時先收油輕煞 */if(opt.assist&&state==='race'&&!me.dm&&!inp.hb&&!inp.nos&&me.v>paceAt(me.s+me.v*.25)*1.1){inp.gas=0;inp.brk=.3}}} }
 function mirT(){opt.mir=!opt.mir;save();layout();refresh()}
-let padOn=false,touchOn=matchMedia('(pointer:coarse)').matches;
+let padOn=false,phoneOn=false,touchOn=matchMedia('(pointer:coarse)').matches;
 const CAPS=[['gas','↑','RT','油門'],['brk','↓','LT','煞車'],['x','← →','左搖桿','轉向'],['hb','空白鍵','A','甩尾'],['nos','Shift','X','氮氣'],['view','C','Y','視角'],['mir','V','','後照鏡'],['pz','P','Menu','暫停']];
 CAPS.forEach(([k,,,n])=>{const d=document.createElement('div');d.id='c_'+k;d.append(document.createElement('kbd'),n);$('caps').append(d)});
-const keyName=k=>{const c=CAPS.find(c=>c[0]===k);return touchOn?(k==='x'?(opt.tsteer?'左下箭頭':'左側拖曳'):'「'+c[3]+'」鈕'):padOn?c[2]:c[1]};
+const keyName=k=>{const c=CAPS.find(c=>c[0]===k);if(phoneOn)return k==='x'?'傾斜手機':'手機「'+c[3]+'」';return touchOn?(k==='x'?(opt.tsteer?'左下箭頭':'左側拖曳'):'「'+c[3]+'」鈕'):padOn?c[2]:c[1]};
 let want=[];
 function caps(showIt){$('caps').hidden=!showIt;const on={gas:inp.gas>.3,brk:inp.brk>.3,x:Math.abs(inp.x)>.3,hb:inp.hb,nos:inp.nos};
   if(showIt)for(const[k,a,b]of CAPS){const d=$('c_'+k);d.className=(on[k]?'on ':'')+(want.includes(k)?'want':'');d.hidden=padOn&&!b;const t=padOn?b:a;if(d.firstChild.textContent!==t)d.firstChild.textContent=t}

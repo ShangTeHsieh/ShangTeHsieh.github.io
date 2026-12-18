@@ -28,3 +28,8 @@ SOFTWARE.
 3. MQTT.js (MIT License) https://github.com/mqttjs/MQTT.js
 
 賽車場名稱僅為說明地點，本遊戲與各賽道、賽事主辦單位無關。
+
+---
+qrcode-generator 2.0.4 (lib/qr.min.js)
+Copyright (c) 2009 Kazuhiko Arase
+MIT License. https://github.com/kazuhikoarase/qrcode-generator

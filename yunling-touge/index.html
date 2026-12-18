@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，14 條風景賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=10">
-<link rel="stylesheet" href="css/screens.css?v=10">
-<link rel="stylesheet" href="css/hud.css?v=10">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/screens.css?v=11">
+<link rel="stylesheet" href="css/hud.css?v=11">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -21,6 +21,7 @@
   <nav id="nav" aria-label="主選單">
     <button id="go" class="lead" disabled><b>載入中</b><small id="goSub"></small></button>
     <button id="goNet"><b>線上對戰</b><small id="netSub"></small></button>
+    <button id="goPad"><b>手機方向盤</b><small id="padSub"></small></button>
     <button data-open="tracks"><b>賽道</b><small id="trSub"></small></button>
     <button data-open="modes"><b>比賽模式</b></button>
     <button data-open="watchSet"><b>觀賞模式</b></button>
@@ -88,6 +89,17 @@
   <footer><button class="btn primary" data-close>完成</button></footer>
 </dialog>
 
+<dialog class="sheet" id="padSheet" aria-labelledby="hPad">
+  <header><button class="back" aria-label="返回"></button><h2 id="hPad">手機方向盤</h2></header>
+  <div class="body">
+    <section><p>用手機相機掃描下面的 QR Code，手機就變成方向盤：左右傾斜手機轉向，右手按住加油、左手按住煞車。</p>
+      <div id="padQR"></div><p id="padSt"></p>
+      <div class="row"><span><small>配對碼</small><b id="padCode">—</b></span></div><p id="padUrl"></p></section>
+    <section><h3>小提醒</h3><p>手機和電腦連同一個 Wi‑Fi 最順。手機請橫拿，像握方向盤那樣；開始前把手機擺正，按一下手機上的「校正」。</p></section>
+  </div>
+  <footer><button class="btn" id="padOff" hidden>中斷連線</button><button class="btn primary" data-close>完成</button></footer>
+</dialog>
+
 <dialog class="sheet" id="settings" aria-labelledby="hSet">
   <header><button class="back" aria-label="返回"></button><h2 id="hSet">設定</h2></header>
   <div class="body" id="setBody"></div>
@@ -128,22 +140,24 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=10"></script>
+<script src="js/relay.js?v=11"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=10"></script>
-<script src="js/circuits.js?v=10"></script>
-<script src="js/track.js?v=10"></script>
-<script src="js/physics.js?v=10"></script>
-<script src="js/audio.js?v=10"></script>
-<script src="js/texture.js?v=10"></script>
-<script src="js/scene.js?v=10"></script>
-<script src="js/builder.js?v=10"></script>
-<script src="js/world.js?v=10"></script>
-<script src="js/input.js?v=10"></script>
-<script src="js/race.js?v=10"></script>
-<script src="js/render.js?v=10"></script>
-<script src="js/watch.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/net.js?v=10"></script>
+<script src="js/core.js?v=11"></script>
+<script src="js/circuits.js?v=11"></script>
+<script src="js/track.js?v=11"></script>
+<script src="js/physics.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/texture.js?v=11"></script>
+<script src="js/scene.js?v=11"></script>
+<script src="js/builder.js?v=11"></script>
+<script src="js/world.js?v=11"></script>
+<script src="js/input.js?v=11"></script>
+<script src="js/race.js?v=11"></script>
+<script src="js/render.js?v=11"></script>
+<script src="js/watch.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/net.js?v=11"></script>
+<script src="lib/qr.min.js"></script>
+<script src="js/padlink.js?v=11"></script>
 </body>
 </html>
