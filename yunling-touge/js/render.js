@@ -25,7 +25,7 @@ function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')retu
   gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,innerWidth,innerHeight);gl.autoClear=true}
 let ca=0,fov=60;const look=new T.Vector3();
 function frame(dt,t){ const g=drawMe(me,dt);
-  drawFoe.forEach((f,i)=>{const o=foes[i],m=f(o||{...newCar(),s:-39},dt);m.visible=!!o&&Math.abs(dS(o.s-me.s))<(opt.gfx?320:180);if(o&&state==='watch'&&Math.abs(o.slip)>.2&&Math.random()<dt*14)puffAt(m)});
+  drawFoe.forEach((f,i)=>{const o=foes[i],m=f(o||{...newCar(),s:-39},dt);m.visible=!!o&&Math.abs(dS(o.s-me.s))<(opt.gfx?320:180);if(o&&m.visible&&Math.abs(o.slip)>.18&&Math.random()<dt*(state==='watch'?14:9)&&Math.abs(dS(o.s-me.s))<140)puffAt(m)});
   const gg=drawGhost(gs||{...newCar(),s:-39},dt);gg.visible=!!gs&&state!=='menu';effects(g,dt);streaks(dt);
   const r=at(me.s),P=g.position;
   if(state==='menu'){const a=still?2.4:t*.00012+2.4,R=innerWidth<innerHeight?8.5:6.6,A=r.a+a;cam.position.set(P.x-Math.sin(A)*R,P.y+1.7,P.z+Math.cos(A)*R);const k=innerWidth<innerHeight?0:1.5;look.set(P.x+Math.cos(A)*-k,P.y+(k?.6:.2),P.z-Math.sin(A)*k);cam.lookAt(look);fov=50}
