@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，14 條風景賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=16">
-<link rel="stylesheet" href="css/screens.css?v=16">
-<link rel="stylesheet" href="css/hud.css?v=16">
+<link rel="stylesheet" href="css/base.css?v=17">
+<link rel="stylesheet" href="css/screens.css?v=17">
+<link rel="stylesheet" href="css/hud.css?v=17">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -82,6 +82,9 @@
 <dialog class="sheet" id="garage" aria-labelledby="hGar">
   <header><button class="back" aria-label="返回"></button><h2 id="hGar">車庫</h2></header>
   <div class="body">
+    <h3>車種</h3>
+    <div id="carList" class="cards" role="radiogroup" aria-label="車種"></div>
+    <h3>手感設定</h3>
     <div id="presets" class="cards" role="radiogroup" aria-label="車輛設定"></div>
     <details id="fine"><summary>細部調校</summary><div id="sliders"></div></details>
     <p class="note">對手會開同等級的車：你把馬力、抓地調高，對手也會跟著變快。調校是在挑自己順手的手感，不是用來拉開性能差距。</p>
@@ -141,24 +144,24 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=16"></script>
+<script src="js/relay.js?v=17"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=16"></script>
-<script src="js/circuits.js?v=16"></script>
-<script src="js/track.js?v=16"></script>
-<script src="js/physics.js?v=16"></script>
-<script src="js/audio.js?v=16"></script>
-<script src="js/texture.js?v=16"></script>
-<script src="js/scene.js?v=16"></script>
-<script src="js/builder.js?v=16"></script>
-<script src="js/world.js?v=16"></script>
-<script src="js/input.js?v=16"></script>
-<script src="js/race.js?v=16"></script>
-<script src="js/render.js?v=16"></script>
-<script src="js/watch.js?v=16"></script>
-<script src="js/ui.js?v=16"></script>
-<script src="js/net.js?v=16"></script>
+<script src="js/core.js?v=17"></script>
+<script src="js/circuits.js?v=17"></script>
+<script src="js/track.js?v=17"></script>
+<script src="js/physics.js?v=17"></script>
+<script src="js/audio.js?v=17"></script>
+<script src="js/texture.js?v=17"></script>
+<script src="js/scene.js?v=17"></script>
+<script src="js/builder.js?v=17"></script>
+<script src="js/world.js?v=17"></script>
+<script src="js/input.js?v=17"></script>
+<script src="js/race.js?v=17"></script>
+<script src="js/render.js?v=17"></script>
+<script src="js/watch.js?v=17"></script>
+<script src="js/ui.js?v=17"></script>
+<script src="js/net.js?v=17"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=16"></script>
+<script src="js/padlink.js?v=17"></script>
 </body>
 </html>

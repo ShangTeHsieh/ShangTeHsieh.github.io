@@ -1,5 +1,5 @@
 /* ── 5. 設定、輸入 ── */
-let opt={autoGas:true,tsteer:0,mir:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true};
+let opt={autoGas:true,tsteer:0,mir:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true,car:'fr'};
 try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race';if(opt.track!=='random'&&!SCENES[opt.track])opt.track='dawn';if(![0,4,6].includes(opt.fill))opt.fill=6;if(![1,2,3].includes(opt.laps))opt.laps=2}catch{}
 const save=()=>{try{localStorage.setItem('yunling-v2',JSON.stringify(opt))}catch{}};
 const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.tune[i]))||'自訂';

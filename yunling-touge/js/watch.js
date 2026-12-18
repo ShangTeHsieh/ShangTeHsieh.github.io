@@ -6,7 +6,7 @@ const W_CAR=[[0,'關閉'],[1,'小'],[2,'中'],[3,'大']];
 {const d={play:'drift',scene:'random',cam:'auto',mus:'chill',car:1};opt.w={...d,...opt.w};for(const[k,l]of[['play',W_PLAY],['cam',W_CAM],['mus',W_MUS],['car',W_CAR]])if(!l.some(x=>x[0]===opt.w[k]))opt.w[k]=d[k];if(opt.w.scene!=='random'&&!SCENES[opt.w.scene])opt.w.scene='random'}
 const W={sceneT:0,camT:0,cam:'chase',tgt:null,rs:0,rw:0,ang:0,busy:false,idle:0,bag:[],lift:0};
 const PAINT=[[0x2fb5a5,0xf4efe6],[0xd8d2c4,0xe8402a],[0x27406b,0xf2b632],[0xe88a2e,0x1b2324],[0x8a9aa0,0x27406b]];
-const needCars=n=>{while(drawFoe.length<n){const p=PAINT[(drawFoe.length-5)%PAINT.length];drawFoe.push(buildCar(...p))}};
+const needCars=n=>{while(drawFoe.length<n){const p=PAINT[(drawFoe.length-5)%PAINT.length];drawFoe.push(buildCar(...p,Object.keys(CARTYPES)[drawFoe.length%5]))}};
 const pickScene=()=>{if(!W.bag.length)W.bag=Object.keys(SCENES).sort(()=>Math.random()-.5);let k=W.bag.pop();if(k===scn)k=W.bag.pop()||Object.keys(SCENES).find(x=>x!==scn);return k};
 const wipe=()=>{mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;for(const p of puffs)p.t=0};
 

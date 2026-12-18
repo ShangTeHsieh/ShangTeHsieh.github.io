@@ -35,7 +35,7 @@ const CARG=(()=>{const lerp=(K,z)=>{let i=0;while(i<K.length-2&&z>K[i+1][0])i++;
   const glass=loft(gr);const rf=[];for(let i=0;i<=16;i++){const z=-.98+i*1.16/16,[t,w]=lerp(C,z),e=Math.sin(i/16*Math.PI),half=[];for(const q of[0,.4,.75,.94])half.push([w*q*1.0,t+.014*(q<.9?1:.2)-(q>.8?.02:0)+.002,z]);half.push([w*1.0,t-.075,z]);rf.push([...half.slice(1).reverse().map(([x,y,z])=>[-x,y,z]),...half])}
   return{body,glass,roof:loft(rf),tyre:new T.TorusGeometry(.245,.088,10,26).rotateY(Math.PI/2).scale(1.35,1,1),rim:new T.CylinderGeometry(.205,.205,.2,22).rotateZ(Math.PI/2)}})();
 const tyreM=new T.MeshStandardMaterial({color:0x141516,roughness:.92,envMapIntensity:.4}),darkM=new T.MeshStandardMaterial({color:0x111315,roughness:.65,side:T.DoubleSide,envMapIntensity:.5}),glassM=new T.MeshStandardMaterial({color:0x0b1114,roughness:.06,metalness:.55,side:T.DoubleSide,envMapIntensity:1.5}),rimM=new T.MeshStandardMaterial({color:0xb9bdc2,roughness:.3,metalness:.95}),discM=new T.MeshStandardMaterial({color:0x54575b,roughness:.45,metalness:.9});
-function buildCar(paint,trim){ const g=new T.Group(),body=new T.MeshPhysicalMaterial({color:paint,roughness:.4,metalness:.1,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide,envMapIntensity:.95}),tr=new T.MeshStandardMaterial({color:trim,roughness:.4,metalness:.2});
+function buildCar(paint,trim,kind){ const g=new T.Group(),body=new T.MeshPhysicalMaterial({color:paint,roughness:.4,metalness:.1,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide,envMapIntensity:.95}),tr=new T.MeshStandardMaterial({color:trim,roughness:.4,metalness:.2});
   const add=(geo,m,x=0,y=0,z=0,sh=1)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!!sh;g.add(o);return o},box=(x,y,z,w,h,l,m,sh=0)=>add(new T.BoxGeometry(w,h,l),m,x,y,z,sh);
   add(CARG.body,body);add(CARG.glass,glassM);add(CARG.roof,body);add(new T.BoxGeometry(1.26,.3,3.7),darkM,0,.4,0,0);add(new T.BoxGeometry(1.46,.24,3.3),darkM,0,.56,0,0);
   for(const m of[-1,1]){const p=box(m*.705,1.02,-.42,.035,.36,.07,body);p.rotation.z=m*.42;box(m*.9,.92,.62,.2,.11,.12,body);box(m*.9,.92,.555,.16,.08,.02,glassM);box(m*.885,.27,.04,.06,.09,1.62,darkM);box(m*.9,.6,-.12,.012,.018,.2,rimM);
@@ -51,25 +51,27 @@ function buildCar(paint,trim){ const g=new T.Group(),body=new T.MeshPhysicalMate
     bake(spin);piv.add(spin);g.add(piv);wheels.push([piv,spin,z>0]);}
   const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000000d0');gr.addColorStop(.62,'#00000090');gr.addColorStop(1,'#00000000');x.fillStyle=gr;x.fillRect(0,0,64,64);
   const sh=new T.Mesh(new T.PlaneGeometry(2.3,4.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;sh.userData.live=1;g.add(sh);bake(g);scene.add(g);
-  const L={m:lampM},me0={g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live)};CARS.push(me0);if(MODEL)useModel(me0);
+  const L={m:lampM},me0={g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live),kind:null,mdl:[]};CARS.push(me0);setKind(me0,kind||'fr');
   return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.scale.set(1,1,c.on?1+Math.random()*.6:.45)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
     for(const[p,s,f]of wheels){if(f)p.rotation.y=-(c.st||0)*.4+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
     L.m.emissiveIntensity=c.brk?3.2:.55;return g}}
-/* ── Blender 模型：models/car.glb 載入後換掉程式拼出的車身與輪子；載入前或失敗時沿用原本的車 ── */
-const CARS=[];let MODEL=null;
-function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODEL;for(const o of old)g.remove(o);
-  const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone(),wing=new T.MeshPhysicalMaterial({color:trim,roughness:.35,metalness:.2,clearcoat:.6});L.m=tl;
+/* ── Blender 模型：每種車一個檔 models/car_<車種>.glb，用到才載入；載入前沿用程式拼出的車 ── */
+const CARS=[],MODELS={},LOADING={};
+function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useModel(c);if(LOADING[k]||!window.GLTFLoader)return;LOADING[k]=1;
+  new GLTFLoader().load('models/car_'+k+'.glb',f=>{const by=n=>f.scene.getObjectByName(n),M={car:by('Car'),carL:by('CarLOD'),wheel:by('Wheel'),wheelL:by('WheelLOD'),wheelR:by('WheelR'),wheelRL:by('WheelRLOD')};
+    if(!M.car||!M.wheel)return;M.wheelR??=M.wheel;M.wheelRL??=M.wheelL;try{M.spec=JSON.parse(M.car.userData.spec)}catch{M.spec={wh:[1.3,.335,-1.22,.335,.79]}}
+    M.car.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;if(n==='TailLamp')M.tail=m;if(n==='Glass'){m.roughness=.04;m.metalness=.5;m.envMapIntensity=1.6}if(n==='HeadLamp')m.emissiveIntensity=1.1;if(n==='Chrome'||n==='Rim')m.envMapIntensity=1.3});
+    if(!M.tail)M.tail=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410});MODELS[k]=M;for(const c of CARS)if(c.kind===k)useModel(c)},undefined,()=>{})}
+function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
+  const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone();L.m=tl;
   const dress=o=>{o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.material=m.material.name==='Paint'?pm:m.material.name==='TailLamp'?tl:m.material});return o};
   const lod=(a,b,d)=>{const l=new T.LOD(),f=dress(b.clone());f.traverse(m=>{if(m.isMesh)m.castShadow=false});l.addLevel(dress(a.clone()),0);l.addLevel(f,d);return l};
-  g.add(lod(M.car,M.carL,c===CARS[0]?60:16));
-  for(const[p,s]of wheels){s.clear();const w=lod(M.wheel,M.wheelL,c===CARS[0]?40:10);if(p.position.x<0)w.rotation.y=Math.PI;s.add(w)}
+  const body=lod(M.car,M.carL,c===CARS[0]?60:16);g.add(body);c.mdl.push(body);
+  /* 車輪位置照車種：軸距、輪距、輪徑 */
+  const[zF,rF,zR,rR,TR]=M.spec.wh;
+  for(const[p,s]of wheels){const f=p.position.z>0;p.position.set(Math.sign(p.position.x)*TR,f?rF:rR,f?zF:zR);s.clear();const w=f?lod(M.wheel,M.wheelL,c===CARS[0]?40:10):lod(M.wheelR,M.wheelRL,c===CARS[0]?40:10);if(p.position.x<0)w.rotation.y=Math.PI;s.add(w)}
   if(c.ghost)g.traverse(o=>{if(o.material&&!o.userData.live){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
-if(window.GLTFLoader)new GLTFLoader().load('models/car.glb',f=>{const by=n=>f.scene.getObjectByName(n);const M={car:by('Car'),carL:by('CarLOD'),wheel:by('Wheel'),wheelL:by('WheelLOD')};if(Object.values(M).some(x=>!x))return;
-  for(const k in M)M[k].position.set(0,0,0);
-  M.car.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;if(n==='TailLamp')M.tail=m;if(n==='Glass'){m.roughness=.04;m.metalness=.5;m.envMapIntensity=1.6}if(n==='HeadLamp')m.emissiveIntensity=1.1;if(n==='Chrome'||n==='Rim')m.envMapIntensity=1.3});
-  if(!M.tail)M.tail=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410});MODEL=M;for(const c of CARS)useModel(c)},undefined,()=>{});
-
-const drawMe=buildCar(0xa00c06,0x1b1d1f),drawFoe=FOES.map(f=>buildCar(f[1],f[2])),drawGhost=buildCar(0xbff2ff,0xffffff);CARS.at(-1).ghost=1;drawMe.p=drawMe(newCar(),0).position;
+const drawMe=buildCar(0xa00c06,0x1b1d1f,'fr'),drawFoe=FOES.map(f=>buildCar(f[1],f[2],f[6])),drawGhost=buildCar(0xbff2ff,0xffffff,'fr');CARS.at(-1).ghost=1;drawMe.p=drawMe(newCar(),0).position;
 {const g=drawGhost(newCar(),0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 /* 輪胎煙與胎痕 */
 const puffC=document.createElement('canvas');puffC.width=puffC.height=128;{const x=puffC.getContext('2d');for(let i=0;i<26;i++){const a=hsh(i,1)*6.283,r=hsh(i,2)*30,q=16+hsh(i,3)*18,X=64+Math.cos(a)*r,Y=64+Math.sin(a)*r,g=x.createRadialGradient(X,Y,0,X,Y,q);g.addColorStop(0,'#f4f2ee30');g.addColorStop(1,'#f4f2ee00');x.fillStyle=g;x.fillRect(0,0,128,128)}}

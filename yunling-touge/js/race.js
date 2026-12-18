@@ -50,7 +50,7 @@ function rearInfo(){let n=null;for(const o of foes){const d=dS(me.s-o.s);if(d>-3
 
 function start(){ if(opt.mode==='learn'&&lesson)return lesson=null,startLesson();
   if(opt.mode==='ghost')runTrack=ghost.track;setScene(runTrack);setLaps(opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();LRN.begin(runTrack+(typeof NEWROAD!=='undefined'&&NEWROAD[runTrack]?'2':''));audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
-  runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
+  runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];if(opt.mode!=='net'&&opt.mode!=='ghost')runTune=runTune.map((v,i)=>v*(CARTYPES[opt.car]||CARTYPES.fr).t[i]);setKind(CARS[0],opt.car);setKind(CARS.at(-1),opt.car);runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
   me=newCar();const R=opt.mode==='race'||opt.mode==='gp'&&!GP.q;me.w=R?2.2:0;
   foes=R?FOES.map((f,i)=>({...newCar(),s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3]+(Math.random()-.5)*.012,agg:f[4],form:Math.random()*1e4|0,off:[.6,-1,1.2,-.5,.2][i],wait:[.34,.28,.22,.17,.12][opt.level]+Math.random()*.2,cs:1+(Math.random()-.5)*.045,ss:1+(Math.random()-.5)*.09})):[];
   if(opt.mode==='gp')gpGrid();left=START;time=0;cp=0;cnt=4.2;splits=[];rank=foes.length+1;lastHit=0;gasAt=9;rec=[];last500=false;swing=0;mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;state='count';$('msg').textContent='';lights(0);sortCars();coach();layout() }
