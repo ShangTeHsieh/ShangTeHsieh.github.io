@@ -60,9 +60,9 @@ const CARS=[];let MODEL=null;
 function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODEL;for(const o of old)g.remove(o);
   const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone(),wing=new T.MeshPhysicalMaterial({color:trim,roughness:.35,metalness:.2,clearcoat:.6});L.m=tl;
   const dress=o=>{o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.material=m.material.name==='Paint'?pm:m.material.name==='TailLamp'?tl:m.material});return o};
-  const lod=(a,b,d)=>{const l=new T.LOD();l.addLevel(dress(a.clone()),0);l.addLevel(dress(b.clone()),d);return l};
-  g.add(lod(M.car,M.carL,38));
-  for(const[p,s]of wheels){s.clear();const w=lod(M.wheel,M.wheelL,30);if(p.position.x<0)w.rotation.y=Math.PI;s.add(w)}
+  const lod=(a,b,d)=>{const l=new T.LOD(),f=dress(b.clone());f.traverse(m=>{if(m.isMesh)m.castShadow=false});l.addLevel(dress(a.clone()),0);l.addLevel(f,d);return l};
+  g.add(lod(M.car,M.carL,c===CARS[0]?60:16));
+  for(const[p,s]of wheels){s.clear();const w=lod(M.wheel,M.wheelL,c===CARS[0]?40:10);if(p.position.x<0)w.rotation.y=Math.PI;s.add(w)}
   if(c.ghost)g.traverse(o=>{if(o.material&&!o.userData.live){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 if(window.GLTFLoader)new GLTFLoader().load('models/car.glb',f=>{const by=n=>f.scene.getObjectByName(n);const M={car:by('Car'),carL:by('CarLOD'),wheel:by('Wheel'),wheelL:by('WheelLOD')};if(Object.values(M).some(x=>!x))return;
   for(const k in M)M[k].position.set(0,0,0);
