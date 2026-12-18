@@ -12,17 +12,19 @@ function padFrame(f){if(!Array.isArray(f)||f.length<5||!(f[0]>PADL.seq))return;P
   RPAD.axes[0]=c(f[1],-1);set(7,c(f[2],0));set(6,c(f[3],0));set(0,b&1);set(2,b&2?1:0);set(1,b&4?1:0);set(3,b&8?1:0);set(9,b&16?1:0);set(12,b&32?1:0);set(13,b&64?1:0);
   PADL.last=performance.now();if(PADL.st!=='on'){PADL.st='on';padDraw();/* 配對成功後自動收起配對頁，手機按「確定」就能出發 */setTimeout(()=>{if($('padSheet').open&&PADL.st==='on')$('padSheet').close()},1800)}}
 function padToast(){const s=$('padSub');if(s)s.textContent=PADL.st==='on'?'已連線（'+(PADL.via||'中繼')+'）':PADL.code?'等待手機…':''}
-function padSend(m){const s=JSON.stringify(m);for(const c of PADL.cs)if(c.connected)c.publish(RBASE+'pad/'+PADL.code+'/h',s,{qos:0})}
+/* i 指定只走某一個中繼站（手機量出來最快的那個），沒指定就全部送 */
+function padSend(m,i){const s=JSON.stringify(m);if(i!=null&&!PADL.cs[i]?.connected)i=null;PADL.cs.forEach((c,k)=>{if(c.connected&&(i==null||i===k))c.publish(RBASE+'pad/'+PADL.code+'/h',s,{qos:0})})}
 function padRTC(id){try{PADL.pc?.close()}catch{}PADL.dc=null;PADL.via='中繼';
-  if(!window.RTCPeerConnection)return;const pc=PADL.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),dc=pc.createDataChannel('pad',{ordered:false,maxRetransmits:0});
+  if(!window.RTCPeerConnection)return;const pc=PADL.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}),dc=pc.createDataChannel('pad',{ordered:false,maxRetransmits:0});
   dc.onopen=()=>{if(PADL.pc!==pc)return;PADL.dc=dc;PADL.via='直連';padDraw()};dc.onclose=()=>{if(PADL.dc===dc){PADL.dc=null;PADL.via='中繼';padDraw()}};
-  dc.onmessage=e=>{try{padFrame(JSON.parse(e.data))}catch{}};
+  dc.onmessage=e=>{try{const m=JSON.parse(e.data);if(Array.isArray(m))padFrame(m);else if(m.t==='pg')dc.send(JSON.stringify({t:'po',n:m.n}))}catch{}};
   pc.onicecandidate=e=>{if(e.candidate&&PADL.pc===pc)padSend({t:'i',to:id,c:e.candidate})};
   pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>padSend({t:'o',to:id,sdp:pc.localDescription})).catch(()=>{})}
-function padRecv(txt){let m;try{m=JSON.parse(txt)}catch{return}if(!m||typeof m!=='object'||typeof m.id!=='string'||m.id.length>20)return;
+function padRecv(txt,bi){let m;try{m=JSON.parse(txt)}catch{return}if(!m||typeof m!=='object'||typeof m.id!=='string'||m.id.length>20)return;
   if(m.t==='hi'){if(m.id!==PADL.peer||!PADL.pc||PADL.pc.connectionState==='failed'){PADL.peer=m.id;PADL.seq=0;padRTC(m.id)}padSend({t:'ok',to:m.id});return}
+  if(m.t==='pg'){padSend({t:'po',to:m.id,n:m.n,b:bi},bi);return}
   if(m.id!==PADL.peer)return;const pc=PADL.pc;
-  if(m.t==='f')padFrame(m.f);
+  if(m.t==='f'){const q=PADL.seq;padFrame(m.f);if(PADL.seq>q)PADL.bi=bi}
   else if(m.t==='a'&&pc&&pc.signalingState==='have-local-offer')pc.setRemoteDescription(m.sdp).catch(()=>{});
   else if(m.t==='i'&&pc&&m.c)pc.addIceCandidate(m.c).catch(()=>{});
   else if(m.t==='bye'){padLost();PADL.peer=null;try{pc?.close()}catch{}PADL.pc=PADL.dc=null;padDraw()}}
@@ -30,19 +32,19 @@ function padLost(){const was=PADL.st==='on';PADL.st='wait';padDraw();$('padBadge
   if(was&&(state==='race'||state==='count')&&opt.mode!=='net'&&!auto){pause();const t=$('pTitle'),x=$('pText');if($('panel').open){t.textContent='手機斷線了';if(x)x.textContent='重新打開手機上的方向盤頁面就會自動連回；也可以直接用鍵盤繼續。'}}}
 function padHost(){if(PADL.code||!window.mqtt)return padDraw();
   PADL.code=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');PADL.st='wait';
-  const T=RBASE+'pad/'+PADL.code+'/p';PADL.cs=PAD_RELAYS().map(u=>{const c=mqtt.connect(u,{clientId:'yp'+PADL.code+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
-    c.on('connect',()=>{c.subscribe(T,{qos:0});padDraw()});c.on('message',(t,b)=>{try{padRecv(b.toString())}catch{}});c.on('error',()=>{});return c});
+  const T=RBASE+'pad/'+PADL.code+'/p';PADL.cs=PAD_RELAYS().map((u,i)=>{const c=mqtt.connect(u,{clientId:'yp'+PADL.code+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
+    c.on('connect',()=>{c.subscribe(T,{qos:0});padDraw()});c.on('message',(t,b)=>{try{padRecv(b.toString(),i)}catch{}});c.on('error',()=>{});return c});
   /* 回傳車速與撞擊、甩尾，讓手機顯示並震動 */
   PADL.timer=setInterval(()=>{if(!PADL.peer)return;
     /* 斷線保護：手機超過 1 秒沒訊號就暫停比賽（線上對戰不能暫停，只會放開油門），鍵盤隨時可接手 */
     if(PADL.st==='on'&&!padLive())padLost();
     const run=state==='race'||state==='count',hit=me.hit>.15&&PADL.hitV<=.15;PADL.hitV=me.hit;const dr=me.slip>.25;
     const st={t:'s',v:run?Math.round(me.v*3.6):0,s:run&&!$('panel').open?'race':'menu',q:PADL.seq,h:hit&&run?1:0,d:dr&&run&&!PADL.drift?1:0};PADL.drift=dr;
-    if(PADL.dc?.readyState==='open')try{PADL.dc.send(JSON.stringify(st))}catch{}else if(++PADL.fb%3===0||st.h)padSend({...st,to:PADL.peer});
+    if(PADL.dc?.readyState==='open')try{PADL.dc.send(JSON.stringify(st))}catch{}else padSend({...st,to:PADL.peer},PADL.bi??null);
     $('padBadge').hidden=!(phoneOn&&run)},100);
   padDraw()}
 function padStop(){for(const c of PADL.cs)try{c.end(true)}catch{}try{PADL.pc?.close()}catch{}clearInterval(PADL.timer);Object.assign(PADL,{code:null,st:'off',via:'',peer:null,pc:null,dc:null,cs:[]});padDraw()}
-function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code+'&v=13'}
+function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code+'&v=14'}
 function padDraw(){const box=$('padQR');padToast();if(!box)return;
   if(!window.mqtt){$('padSt').textContent='這個版本無法配對手機，請從公開網址開啟遊戲。';box.replaceChildren();return}
   if(PADL.code&&box.dataset.c!==PADL.code&&window.qrcode){const q=qrcode(0,'M');q.addData(padURL());q.make();const n=q.getModuleCount(),k=Math.max(4,Math.floor(232/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#0a1a1b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*k,(r+4)*k,k,k);box.replaceChildren(cv);box.dataset.c=PADL.code}

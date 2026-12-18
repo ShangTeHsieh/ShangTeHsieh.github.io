@@ -53,7 +53,7 @@ body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
   <div class="row"><button class="k" id="close">完成</button></div></div>
 <div id="rot">請把手機轉成橫向<br><small>像握方向盤一樣拿著</small></div>
 <div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手按油門、左手按煞車。</p><button id="start">開始</button></div>
-<script src="lib/mqtt.min.js?v=13"></script>
+<script src="lib/mqtt.min.js?v=14"></script>
 <script>
 /* 手機方向盤：讀重力感測當方向，按鈕當油門煞車，送到電腦上的遊戲。
    先透過公開 MQTT 中繼配對，再嘗試 WebRTC 直連；直連不成就繼續走中繼。只送操作，不送個人資料。 */
@@ -80,31 +80,37 @@ function steer(){let d=raw-cfg.c;d=((d+540)%360)-180;if(cfg.inv)d=-d;d=-d;const 
   if(!sensor||$('steerBtns').style.display==='flex')v=(held.has('sr')?1:0)-(held.has('sl')?1:0);ang=v;return v}
 /* 連線：MQTT 配對＋備援，WebRTC 直連 */
 const T=RBASE+'pad/'+code+'/';
-function send(m){const s=JSON.stringify({id:me,...m});for(const c of cs)if(c.connected)c.publish(T+'p',s,{qos:0})}
-function recv(txt){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)return;
+function send(m,i){const s=JSON.stringify({id:me,...m});if(i!=null&&!cs[i]?.connected)i=null;cs.forEach((c,k)=>{if(c.connected&&(i==null||i===k))c.publish(T+'p',s,{qos:0})})}
+/* 每 1.5 秒對每個中繼站（和直連）各量一次來回時間，操作只走最快的那一條 */
+const RT={},pingAt={};let pn=0,best=null;
+function ping(){pn++;cs.forEach((c,k)=>{if(c.connected){pingAt[k+':'+pn]=performance.now();send({t:'pg',n:pn},k)}});if(dc&&dc.readyState==='open'){pingAt['-1:'+pn]=performance.now();try{dc.send(JSON.stringify({t:'pg',n:pn}))}catch{}}}
+function pong(m,k){const t0=pingAt[k+':'+m.n];if(!t0)return;delete pingAt[k+':'+m.n];const r=performance.now()-t0;RT[k]=RT[k]?RT[k]*.6+r*.4:r;
+  let b=null;cs.forEach((c,i)=>{if(c.connected&&RT[i]&&(b==null||RT[i]<RT[b]))b=i});best=b}
+function recv(txt,k){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)return;if(m.t==='po')return pong(m,k);
   if(m.t==='ok'){linked=true}
-  else if(m.t==='o'&&window.RTCPeerConnection&&m.sdp?.sdp!==lastOffer){lastOffer=m.sdp?.sdp;try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-    p.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>{dc=ch};ch.onclose=()=>{if(dc===ch)dc=null};ch.onmessage=x=>{try{fb(JSON.parse(x.data))}catch{}}};
+  else if(m.t==='o'&&window.RTCPeerConnection&&m.sdp?.sdp!==lastOffer){lastOffer=m.sdp?.sdp;try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
+    p.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>{dc=ch};ch.onclose=()=>{if(dc===ch)dc=null};ch.onmessage=x=>{try{const m=JSON.parse(x.data);m.t==='po'?pong(m,-1):fb(m)}catch{}}};
     p.onicecandidate=e=>{if(e.candidate&&pc===p)send({t:'i',c:e.candidate})};
     p.setRemoteDescription(m.sdp).then(()=>p.createAnswer()).then(a=>p.setLocalDescription(a)).then(()=>send({t:'a',sdp:p.localDescription})).catch(()=>{})}
   else if(m.t==='i'&&pc&&m.c)pc.addIceCandidate(m.c).catch(()=>{});
   else if(m.t==='s')fb(m)}
 /* 電腦回傳：車速、撞擊、甩尾 → 顯示與震動 */
-let rtt=0,pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;const t0=sentAt[(m.q|0)&255];if(m.q&&t0)rtt=rtt?rtt*.8+(now-t0)*.2:now-t0;
+let pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;
   if(m.s&&m.s!==pcState){pcState=m.s;document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
 function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 QR Code','bad');return}if(!window.mqtt){st('載入失敗，請重新整理','bad');return}
-  cs=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'yq'+me,clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
-    c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>{try{recv(b.toString())}catch{}});c.on('error',()=>{});return c});
-  setInterval(()=>{if(!linked)send({t:'hi'});else if(performance.now()-lastS>3000&&!dc)send({t:'hi'})},1500)}
+  cs=RELAYS.map((u,k)=>{const c=mqtt.connect(u,{clientId:'yq'+me,clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
+    c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>{try{recv(b.toString(),k)}catch{}});c.on('error',()=>{});return c});
+  setInterval(ping,1500);setTimeout(ping,600);setInterval(()=>{if(!linked)send({t:'hi'});else if(performance.now()-lastS>3000&&!dc)send({t:'hi'})},1500)}
 /* 每一幀送出操作：直連時 60 次／秒，中繼時 20 次／秒 */
 const sentAt=new Array(256);let lastF=0;
 function tick(){const t=performance.now(),v=steer(),H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0);
-  const direct=dc&&dc.readyState==='open';if(!direct&&t-lastF<32)return;lastF=t;
+  const direct=dc&&dc.readyState==='open',key=[Math.round(v*40),H('gas'),H('brk'),bits].join();if(!direct&&(t-lastF<33||key===lastKey&&t-lastF<150))return;lastF=t;lastKey=key;
   const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];sentAt[seq&255]=t;
-  if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f})}
+  if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f},best)}
+let lastKey='';
 function loop(){requestAnimationFrame(loop);$('wheel').style.transform='rotate('+(ang*120)+'deg)';const t=performance.now();
   if(t<noteT)st(note,'ok');else if(!linked){const n=cs.filter(c=>c.connected).length;st(!cs.length?'準備中…':n?'已連上中繼站 '+n+'/'+cs.length+'，等待電腦回應…（請確認電腦上的配對碼是 '+code.toUpperCase()+'）':'正在連線中繼站…（若一直停在這裡，可能是網路擋住了，試試切換 Wi‑Fi／行動數據）','bad')}else if(t-lastS>2500)st('電腦沒有回應：請確認電腦上的遊戲畫面開著','bad');
-  else st('已連線（'+(dc&&dc.readyState==='open'?'直連':'中繼')+'）・延遲 '+Math.round(rtt)+' 毫秒',rtt>250?'bad':'ok')}
+  else{const d=dc&&dc.readyState==='open',r=d?RT[-1]:RT[best];st('已連線（'+(d?'直連':'中繼 '+(best==null?'':'#'+(best+1)))+'）・操作延遲約 '+(r?Math.round(r/2):'—')+' 毫秒',r>400?'bad':'ok')}}
 $('start').onclick=async()=>{
   try{if(typeof DeviceMotionEvent?.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'})}catch{}
