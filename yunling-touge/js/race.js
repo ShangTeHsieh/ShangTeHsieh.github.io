@@ -49,10 +49,10 @@ function rearInfo(){let n=null;for(const o of foes){const d=dS(me.s-o.s);if(d>-3
   let L=false,Rr=false;if(state==='race')for(const o of foes){const d=dS(me.s-o.s);if(d>-3.5&&d<8&&Math.abs(o.w-me.w)<4.2&&Math.abs(o.w-me.w)>.9){if(o.w<me.w)L=true;else Rr=true}}$('sL').classList.toggle('on',L);$('sR').classList.toggle('on',Rr)}
 
 function start(){ if(opt.mode==='learn'&&lesson)return lesson=null,startLesson();
-  if(opt.mode==='ghost')runTrack=ghost.track;setScene(runTrack);setLaps(opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
+  if(opt.mode==='ghost')runTrack=ghost.track;setScene(runTrack);setLaps(opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();LRN.begin(runTrack+(typeof NEWROAD!=='undefined'&&NEWROAD[runTrack]?'2':''));audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
   runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
   me=newCar();const R=opt.mode==='race'||opt.mode==='gp'&&!GP.q;me.w=R?2.2:0;
-  foes=R?FOES.map((f,i)=>({...newCar(),s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3]+(Math.random()-.5)*.012,agg:f[4],form:Math.random()*1e4|0,off:[.6,-1,1.2,-.5,.2][i],wait:[.34,.28,.22,.17,.12][opt.level]+Math.random()*.2})):[];
+  foes=R?FOES.map((f,i)=>({...newCar(),s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3]+(Math.random()-.5)*.012,agg:f[4],form:Math.random()*1e4|0,off:[.6,-1,1.2,-.5,.2][i],wait:[.34,.28,.22,.17,.12][opt.level]+Math.random()*.2,cs:1+(Math.random()-.5)*.045,ss:1+(Math.random()-.5)*.09})):[];
   if(opt.mode==='gp')gpGrid();left=START;time=0;cp=0;cnt=4.2;splits=[];rank=foes.length+1;lastHit=0;gasAt=9;rec=[];last500=false;swing=0;mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;state='count';$('msg').textContent='';lights(0);sortCars();coach();layout() }
 let resumeTo='race';
 function pause(){if(opt.mode==='net'&&(state==='race'||state==='count')){keys.clear();return show({title:'比賽進行中',text:'線上比賽不能暫停，您的車還在跑。',buttons:[['回到比賽',closeAll],['退出比賽',()=>{leaveRoom();home()}]]})}
@@ -61,7 +61,7 @@ function resume(){closeAll();state=resumeTo;last=performance.now();layout()}
 const pausePanel=()=>show({title:'暫停',buttons:[['繼續',resume],['重新開始',start],['設定',()=>openSheet('settings')],['主選單',home]]});
 function home(){auto=false;if(opt.mode==='net')netQuit();if(opt.mode==='learn'){opt.mode=backMode;lesson=null}coach();caps(false);closeAll();clearTags();state='menu';$('menu').hidden=false;$('hud').hidden=true;lights(-1);foes=[];if(opt.track!=='random'&&!N.room)setScene(opt.track);me=newCar();me.s=90;me.v=30;refresh();$('go').focus()}
 function sortCars(){order=[me,...foes].sort((a,b)=>(a.fin||1e9)-(b.fin||1e9)||b.s-a.s);return order.indexOf(me)+1}
-function end(ok,why){ state='end';let nr=false;if(opt.mode==='net'){netEnd(ok);coach();caps(false);closeAll();$('hud').classList.remove('m');beep(rank===1&&ok?880:330,.6);say(ok?(rank===1?'冠軍':'第 '+rank+' 名'):why,2);return setTimeout(()=>{if(state==='end'){$('msg').textContent='';netPanel()}},2200)}coach();caps(false);$('hud').classList.remove('m');if(opt.mode==='gp')return gpEnd(ok);const R=opt.mode==='race',k=bk(),b=opt.best[k];
+function end(ok,why){ state='end';let nr=false;if(opt.mode==='net'){netEnd(ok);coach();caps(false);closeAll();$('hud').classList.remove('m');beep(rank===1&&ok?880:330,.6);say(ok?(rank===1?'冠軍':'第 '+rank+' 名'):why,2);return setTimeout(()=>{if(state==='end'){$('msg').textContent='';netPanel()}},2200)}coach();caps(false);$('hud').classList.remove('m');const learned=opt.mode!=='ghost'&&!auto&&LRN.end(ok,time/(LOOP?LAPS:1));if(learned&&opt.learn)setTimeout(()=>say('對手學會了你這一趟的跑法',2.2),1400);if(opt.mode==='gp')return gpEnd(ok);const R=opt.mode==='race',k=bk(),b=opt.best[k];
   if(ok&&!auto&&opt.mode!=='ghost'&&(!b||(R?rank<b.p||rank===b.p&&time<b.t:time<b.t))){opt.best[k]={t:time,sp:splits.slice(),...(R?{p:rank}:{})};nr=true;save()}
   const win=ok&&(R?rank===1:opt.mode==='ghost'?time<ghost.t:true);beep(win?880:330,.6);if(win)setTimeout(()=>beep(1175,.8),180);
   const G=opt.mode==='ghost'&&ok?time-ghost.t:0;say(!ok?why:R?(rank===1?'冠軍':'第 '+rank+' 名'):opt.mode==='ghost'?(G<0?'擊敗 '+ghost.name:'輸給 '+ghost.name):'完賽',2.4);
@@ -79,7 +79,7 @@ function tick(dt){
   if(state!=='race')return;
   if(lesson)return lessonTick(dt);
   time+=dt;if(time>1.2&&!$('lights').hidden)lights(-1);
-  if(time>=rec.length*DT)rec.push([me.s,me.w]);
+  if(time>=rec.length*DT)rec.push([me.s,me.w]);if(!auto&&(opt.mode==='race'||opt.mode==='time'||opt.mode==='gp'))LRN.rec(me);
   if(auto)inp=autoDrive(me);
   me.draft=0;near.d=99;for(const o of foes){const d=dS(o.s-me.s);if(d>4&&d<34&&Math.abs(o.w-me.w)<1.9&&me.v>25)me.draft=1;if(Math.abs(d)<near.d){near.d=Math.abs(d);near.v=o.v}}
   drive(me,inp,dt,runTune,runAssist);

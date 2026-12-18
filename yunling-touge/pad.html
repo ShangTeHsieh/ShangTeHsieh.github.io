@@ -49,11 +49,13 @@ body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
 <div id="set" hidden><h2>方向盤設定</h2>
   <div class="row"><button class="k" id="cal">校正正中</button><button class="k" id="inv">轉向反向</button></div>
   <div class="row"><span>靈敏度</span><button class="k s" data-r="26">靈敏</button><button class="k s" data-r="38">標準</button><button class="k s" data-r="52">穩定</button></div>
-  <p>把手機擺正按「校正正中」。往右傾車子卻往左轉，就按「轉向反向」。</p>
+  <div class="row"><span>補償</span><button class="k" id="pred">預測補償</button></div>
+  <p id="lat">延遲測量中…</p>
+  <p>把手機擺正按「校正正中」。往右傾車子卻往左轉，就按「轉向反向」。「預測補償」會依量到的延遲，先把你正在轉的方向往前推一點，抵掉一部分延遲。</p>
   <div class="row"><button class="k" id="close">完成</button></div></div>
 <div id="rot">請把手機轉成橫向<br><small>像握方向盤一樣拿著</small></div>
 <div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手按油門、左手按煞車。</p><button id="start">開始</button></div>
-<script src="lib/mqtt.min.js?v=14"></script>
+<script src="lib/mqtt.min.js?v=16"></script>
 <script>
 /* 手機方向盤：讀重力感測當方向，按鈕當油門煞車，送到電腦上的遊戲。
    先透過公開 MQTT 中繼配對，再嘗試 WebRTC 直連；直連不成就繼續走中繼。只送操作，不送個人資料。 */
@@ -61,15 +63,15 @@ const $=id=>document.getElementById(id);
 const RELAYS=window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public:public@public.cloud.shiftr.io'],RBASE='yunling-touge-k7q3/v3/';
 const code=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
 const me=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join('');
-let cfg={c:0,inv:false,rng:38};try{cfg={...cfg,...JSON.parse(localStorage.getItem('yl-pad')||'{}')}}catch{}
+let cfg={c:0,inv:false,rng:38,pred:true};try{cfg={...cfg,...JSON.parse(localStorage.getItem('yl-pad')||'{}')}}catch{}
 const keep=()=>{try{localStorage.setItem('yl-pad',JSON.stringify(cfg))}catch{}};
 const held=new Set();let lastOffer='',ang=0,raw=0,sensor=false,seq=0,pc=null,dc=null,linked=false,lastS=0,cs=[];
 /* 多指觸控：每個按鈕各自追蹤按下與放開 */
-for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
+for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close','pred'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
-function tap(id){if(id==='cal'){cfg.c=raw;keep();flash('已校正，現在的角度就是正中')}if(id==='inv'){cfg.inv=!cfg.inv;keep();marks()}if(id==='gear')$('set').hidden=false;if(id==='close')$('set').hidden=true}
+function tap(id){if(id==='cal'){cfg.c=raw;keep();flash('已校正，現在的角度就是正中')}if(id==='inv'){cfg.inv=!cfg.inv;keep();marks()}if(id==='pred'){cfg.pred=!cfg.pred;keep();marks()}if(id==='gear')$('set').hidden=false;if(id==='close')$('set').hidden=true}
 for(const b of document.querySelectorAll('.s'))b.addEventListener('pointerdown',()=>{cfg.rng=+b.dataset.r;keep();marks()});
-function marks(){$('inv').textContent=cfg.inv?'轉向反向 ✓':'轉向反向';for(const b of document.querySelectorAll('.s'))b.classList.toggle('sel',+b.dataset.r===cfg.rng)}marks();
+function marks(){$('inv').textContent=cfg.inv?'轉向反向 ✓':'轉向反向';$('pred').textContent=cfg.pred?'預測補償 ✓':'預測補償';for(const b of document.querySelectorAll('.s'))b.classList.toggle('sel',+b.dataset.r===cfg.rng)}marks();
 let note='',noteT=0;function flash(t){note=t;noteT=performance.now()+1800}
 function st(t,c=''){$('st').textContent=t;$('st').className=c}
 /* 重力換算成螢幕座標，算出方向盤轉了幾度 */
@@ -77,14 +79,16 @@ addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g
   const a=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,sx=g.x*Math.cos(a)-g.y*Math.sin(a),sy=g.x*Math.sin(a)+g.y*Math.cos(a);
   if(Math.hypot(sx,sy)<2.5)return;raw=Math.atan2(sx,sy)*180/Math.PI});
 function steer(){let d=raw-cfg.c;d=((d+540)%360)-180;if(cfg.inv)d=-d;d=-d;const dz=2.5,r=cfg.rng;let v=Math.abs(d)<dz?0:Math.sign(d)*(Math.abs(d)-dz)/(r-dz);v=Math.max(-1,Math.min(1,v));v=Math.sign(v)*Math.pow(Math.abs(v),1.25);
-  if(!sensor||$('steerBtns').style.display==='flex')v=(held.has('sr')?1:0)-(held.has('sl')?1:0);ang=v;return v}
+  if(!sensor||$('steerBtns').style.display==='flex')v=(held.has('sr')?1:0)-(held.has('sl')?1:0);const now=performance.now(),dt=Math.max(.001,(now-(steer.t||now))/1000);steer.t=now;const rate=(v-(steer.v??v))/dt;steer.v=v;steer.r=(steer.r||0)*.7+rate*.3;
+  const dd=dc&&dc.readyState==='open',one=Math.min(.15,((dd?RT[-1]:RT[best])||0)/2000);ang=v;
+  if(cfg.pred&&one>0&&Math.abs(steer.r)>.3)v=Math.max(-1,Math.min(1,v+steer.r*one*.8));return v}
 /* 連線：MQTT 配對＋備援，WebRTC 直連 */
 const T=RBASE+'pad/'+code+'/';
 function send(m,i){const s=JSON.stringify({id:me,...m});if(i!=null&&!cs[i]?.connected)i=null;cs.forEach((c,k)=>{if(c.connected&&(i==null||i===k))c.publish(T+'p',s,{qos:0})})}
 /* 每 1.5 秒對每個中繼站（和直連）各量一次來回時間，操作只走最快的那一條 */
 const RT={},pingAt={};let pn=0,best=null;
 function ping(){pn++;cs.forEach((c,k)=>{if(c.connected){pingAt[k+':'+pn]=performance.now();send({t:'pg',n:pn},k)}});if(dc&&dc.readyState==='open'){pingAt['-1:'+pn]=performance.now();try{dc.send(JSON.stringify({t:'pg',n:pn}))}catch{}}}
-function pong(m,k){const t0=pingAt[k+':'+m.n];if(!t0)return;delete pingAt[k+':'+m.n];const r=performance.now()-t0;RT[k]=RT[k]?RT[k]*.6+r*.4:r;
+const HIS={};function pong(m,k){const t0=pingAt[k+':'+m.n];if(!t0)return;delete pingAt[k+':'+m.n];const r=performance.now()-t0;(HIS[k]??=[]).push(r);if(HIS[k].length>20)HIS[k].shift();RT[k]=RT[k]?RT[k]*.6+r*.4:r;
   let b=null;cs.forEach((c,i)=>{if(c.connected&&RT[i]&&(b==null||RT[i]<RT[b]))b=i});best=b}
 function recv(txt,k){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)return;if(m.t==='po')return pong(m,k);
   if(m.t==='ok'){linked=true}
@@ -108,7 +112,9 @@ function tick(){const t=performance.now(),v=steer(),H=k=>held.has(k)&&$('set').h
   const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];sentAt[seq&255]=t;
   if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f},best)}
 let lastKey='';
-function loop(){requestAnimationFrame(loop);$('wheel').style.transform='rotate('+(ang*120)+'deg)';const t=performance.now();
+function latText(){const f=a=>{if(!a||!a.length)return'—';const m=a.reduce((x,y)=>x+y,0)/a.length,j=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);return'單程約 '+Math.round(m/2)+' 毫秒（來回 '+Math.round(m)+'，抖動 ±'+Math.round(j)+'）'};
+  const L=[];if(HIS[-1])L.push('直連：'+f(HIS[-1]));cs.forEach((c,k)=>L.push('中繼 #'+(k+1)+(k===best?'（使用中）':'')+'：'+(c.connected?f(HIS[k]):'未連上')));return L.join('<br>')}
+function loop(){requestAnimationFrame(loop);if(!$('set').hidden&&(loop.n=(loop.n||0)+1)%20===0)$('lat').innerHTML=latText();$('wheel').style.transform='rotate('+(ang*120)+'deg)';const t=performance.now();
   if(t<noteT)st(note,'ok');else if(!linked){const n=cs.filter(c=>c.connected).length;st(!cs.length?'準備中…':n?'已連上中繼站 '+n+'/'+cs.length+'，等待電腦回應…（請確認電腦上的配對碼是 '+code.toUpperCase()+'）':'正在連線中繼站…（若一直停在這裡，可能是網路擋住了，試試切換 Wi‑Fi／行動數據）','bad')}else if(t-lastS>2500)st('電腦沒有回應：請確認電腦上的遊戲畫面開著','bad');
   else{const d=dc&&dc.readyState==='open',r=d?RT[-1]:RT[best];st('已連線（'+(d?'直連':'中繼 '+(best==null?'':'#'+(best+1)))+'）・操作延遲約 '+(r?Math.round(r/2):'—')+' 毫秒',r>400?'bad':'ok')}}
 $('start').onclick=async()=>{

@@ -4,7 +4,8 @@ const PINFO={街道:'反應均衡，適合熟悉賽道',甩尾:'車尾容易滑�
 const SETTINGS=[['聲音',[['range','mus','音樂'],['range','sfx','音效']]],
  ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['pick','gfx','畫質','不順時會自動降低',['省電','標準','精細']]]],
  ...(touchOn?[['手機操作',[['switch','autoGas','自動油門','不用一直按住油門'],['pick','tsteer','轉向方式','',['拖曳','箭頭']]]]]:[]),
- ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機']]]];
+ ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機']]],
+ ['對手',[['switch','learn','對手學我的跑法','用你在這條路最快的一趟訓練對手：你越快，他們越強']]]];
 const KEYS=[['油門、煞車','↑ ↓','RT LT'],['轉向','← →','左搖桿'],['甩尾','方向＋空白鍵','A'],['氮氣','Shift','X'],['視角','C','Y'],['後照鏡','V',''],['暫停','P','Menu'],['重新開始','R',''],['觀賞：換風景','N',''],['觀賞：全螢幕','F','']];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const openDlg=()=>[...document.querySelectorAll('dialog[open]')].pop();
@@ -46,7 +47,7 @@ for(const[h,rows]of SETTINGS){const s=el('section');s.append(el('h3','',h));for(
     if(t==='range'){c=el('input');c.type='range';c.min=0;c.max=100;c.step=5;c.oninput=()=>setOpt(k,+c.value)}else if(t==='switch'){c=el('button','sw');c.setAttribute('role','switch');c.onclick=()=>setOpt(k,!opt[k])}else{c=el('div','seg');list.forEach((x,i)=>{const b=el('button','',x);b.onclick=()=>setOpt(k,i);c.append(b)})}
     c.dataset.set=k;c.setAttribute('aria-label',n);l.append(a,c);s.append(l)}$('setBody').append(s)}
 {const s=el('section'),g=el('div','keys');g.append(el('span','h','動作'),el('span','h','鍵盤'),el('span','h','手把'));KEYS.forEach(([a,b,c])=>g.append(el('span','',a),el('b','',b),el('b','',c)));s.append(el('h3','','按鍵'),g);$('setBody').append(s);
- const z=el('section'),b=el('button','btn','清除所有紀錄');let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent='再按一次確定清除，無法復原';return}sure=false;opt.best={};save();b.textContent='已清除';refresh()};$('settings').addEventListener('close',()=>{sure=false;b.textContent='清除所有紀錄'});z.append(el('h3','','資料'),el('p','','成績與設定存在這台裝置的瀏覽器裡。'),b);b.style.marginTop='10px';$('setBody').append(z)}
+ const z=el('section'),b=el('button','btn','清除所有紀錄');let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent='再按一次確定清除，無法復原';return}sure=false;opt.best={};save();b.textContent='已清除';refresh()};$('settings').addEventListener('close',()=>{sure=false;b.textContent='清除所有紀錄'});const lb=el('button','btn','清除對手學到的跑法');lb.onclick=()=>{LRN.clear();lb.textContent='已清除，對手回到預設跑法'};z.append(el('h3','','資料'),el('p','','成績與設定存在這台裝置的瀏覽器裡。'),b,lb);lb.style.marginTop='10px';b.style.marginTop='10px';$('setBody').append(z)}
 
 /* 賽道頁：每張卡附路線縮圖，顏色取自該賽道的天空 */
 const ROADTAG={dawn:'高低落差大，急彎連續',sakura:'湖畔緩彎，遠望富士山',sea:'白屋藍頂的沿海長彎',maple:'雪山下的溪谷彎道',snow:'9 個髮夾彎，遠望尖峰',night:'高架快速道路，高速',tea:'茶園間的迴頭彎',canyon:'穿越紅色岩拱與孤峰',lava:'15 個髮夾彎繞行岩漿湖',dune:'最快的一條，長直線',bamboo:'短彎密集，技巧賽道',aurora:'極光下的大弧度長彎',flower:'風車與花田的連彎',fair:'大笨鐘、塔橋與摩天輪',paris:'鐵塔、凱旋門，林蔭大道',wall:'長城下的髮夾彎山路',iroha:'21 個髮夾彎，一路下坡',stelvio:'18 個髮夾彎的高山公路',monaco:'狹窄街道與隧道',suzuka:'立體交叉的技術賽道',spa:'森林中的長距離高低起伏',monza:'長直線，比極速',silver:'高速連續彎',inter:'逆時針，起伏多變'};
