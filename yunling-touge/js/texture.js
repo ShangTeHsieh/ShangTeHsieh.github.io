@@ -36,7 +36,19 @@ const PAINT_TREE={
 const sprites=new Map();
 function spriteMat(kind,A=0,B=0){const k=kind+A+'-'+B;if(sprites.has(k))return sprites.get(k);const[c,x]=cnv(512);PAINT_TREE[kind](x,A,B);/* 透明處填入鄰近顏色，避免邊緣發白 */
   const[c2,y]=cnv(512);y.fillStyle=kind==='people'?'#3a3a3a':css(A,.6);y.globalAlpha=.012;y.fillRect(0,0,512,512);y.globalAlpha=1;y.drawImage(c,0,0);const t=texOf(c2,0);t.generateMipmaps=true;
-  const m=new T.MeshLambertMaterial({map:t,alphaTest:.42,side:T.DoubleSide});/* 兩面都用朝上的法線，背光面才不會變黑 */m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};m.userData.keep=true;sprites.set(k,m);return m}
+  const m=new T.MeshLambertMaterial({map:t,alphaTest:.42,side:T.DoubleSide});/* 兩面都用朝上的法線，背光面才不會變黑 */m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};m.userData.keep=true;sprites.set(k,m);SPR.push({kind,A,B,y,t});if(BT[kind]?.ok)blTree(SPR.at(-1));return m}
+/* ── Blender 算圖的樹：models/tree_*.png（光影）與 mask_*.png（紅＝葉、綠＝葉片編號）。
+   載入後依各賽道的葉色重新著色；載入前沿用手繪的樹 ── */
+const SPR=[],BT={};
+function blTree(e){const b=BT[e.kind],N=512,[c,x]=cnv(N);x.drawImage(b.img,0,0,N,N);const d=x.getImageData(0,0,N,N),D=d.data;let M=null;
+  if(b.mask){const[c2,x2]=cnv(N);x2.imageSmoothingEnabled=false;x2.drawImage(b.mask,0,0,N,N);M=x2.getImageData(0,0,N,N).data}
+  const a=rgb(e.A),bb=rgb(e.B);
+  for(let i=0;i<N*N;i++){const o=i*4;if(D[o+3]<8)continue;
+    if(M&&M[o]>110){const g=M[o+1]/255,l=Math.min(1.6,(D[o]*.3+D[o+1]*.55+D[o+2]*.15)/150);for(let k=0;k<3;k++)D[o+k]=Math.min(255,(a[k]+(bb[k]-a[k])*g)*l)}
+    else if(e.kind==='dead'){const l=(D[o]*.3+D[o+1]*.55+D[o+2]*.15)/105;for(let k=0;k<3;k++)D[o+k]=Math.min(255,a[k]*l)}}
+  x.putImageData(d,0,0);e.y.clearRect(0,0,N,N);e.y.drawImage(c,0,0);e.t.needsUpdate=true}
+for(const k of['round','pine','palm','dead']){const img=new Image(),b=BT[k]={img};let n=k==='dead'?1:2;const go=()=>{if(--n)return;b.ok=1;for(const e of SPR)if(e.kind===k)blTree(e)};
+  img.onload=go;img.src='models/tree_'+k+'.png';if(k!=='dead'){b.mask=new Image();b.mask.onload=go;b.mask.src='models/mask_'+k+'.png'}}
 /* 建築立面：依風格畫出樓層與窗戶 */
 const FACADE={
  paris:['#d9cdb6',6,7,(x,w,h,i,j)=>{x.fillStyle='#b8ab92';x.fillRect(-3,-4,w+6,h+8);x.fillStyle=hsh(i,j)>.75?'#8f8570':'#39434c';x.fillRect(0,0,w,h);x.fillStyle='#e8e2d4';x.fillRect(w/2-1,0,2,h);x.fillRect(0,h*.4,w,2);x.fillStyle='#24282b';for(let k=0;k<=w;k+=5)x.fillRect(k-2,h*.66,1.4,h*.34+2);x.fillRect(-4,h*.64,w+8,2)}],
