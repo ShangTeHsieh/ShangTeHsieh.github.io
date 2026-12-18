@@ -53,17 +53,17 @@ body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
   <div class="row"><button class="k" id="close">完成</button></div></div>
 <div id="rot">請把手機轉成橫向<br><small>像握方向盤一樣拿著</small></div>
 <div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手按油門、左手按煞車。</p><button id="start">開始</button></div>
-<script src="lib/mqtt.min.js"></script>
+<script src="lib/mqtt.min.js?v=13"></script>
 <script>
 /* 手機方向盤：讀重力感測當方向，按鈕當油門煞車，送到電腦上的遊戲。
    先透過公開 MQTT 中繼配對，再嘗試 WebRTC 直連；直連不成就繼續走中繼。只送操作，不送個人資料。 */
 const $=id=>document.getElementById(id);
-const RELAYS=window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],RBASE='yunling-touge-k7q3/v3/';
+const RELAYS=window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public:public@public.cloud.shiftr.io'],RBASE='yunling-touge-k7q3/v3/';
 const code=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
 const me=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x&31]).join('');
 let cfg={c:0,inv:false,rng:38};try{cfg={...cfg,...JSON.parse(localStorage.getItem('yl-pad')||'{}')}}catch{}
 const keep=()=>{try{localStorage.setItem('yl-pad',JSON.stringify(cfg))}catch{}};
-const held=new Set();let ang=0,raw=0,sensor=false,seq=0,pc=null,dc=null,linked=false,lastS=0,cs=[];
+const held=new Set();let lastOffer='',ang=0,raw=0,sensor=false,seq=0,pc=null,dc=null,linked=false,lastS=0,cs=[];
 /* 多指觸控：每個按鈕各自追蹤按下與放開 */
 for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
@@ -83,7 +83,7 @@ const T=RBASE+'pad/'+code+'/';
 function send(m){const s=JSON.stringify({id:me,...m});for(const c of cs)if(c.connected)c.publish(T+'p',s,{qos:0})}
 function recv(txt){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)return;
   if(m.t==='ok'){linked=true}
-  else if(m.t==='o'&&window.RTCPeerConnection){try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  else if(m.t==='o'&&window.RTCPeerConnection&&m.sdp?.sdp!==lastOffer){lastOffer=m.sdp?.sdp;try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
     p.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>{dc=ch};ch.onclose=()=>{if(dc===ch)dc=null};ch.onmessage=x=>{try{fb(JSON.parse(x.data))}catch{}}};
     p.onicecandidate=e=>{if(e.candidate&&pc===p)send({t:'i',c:e.candidate})};
     p.setRemoteDescription(m.sdp).then(()=>p.createAnswer()).then(a=>p.setLocalDescription(a)).then(()=>send({t:'a',sdp:p.localDescription})).catch(()=>{})}
@@ -103,7 +103,7 @@ function tick(){const t=performance.now(),v=steer(),H=k=>held.has(k)&&$('set').h
   const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];sentAt[seq&255]=t;
   if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f})}
 function loop(){requestAnimationFrame(loop);$('wheel').style.transform='rotate('+(ang*120)+'deg)';const t=performance.now();
-  if(t<noteT)st(note,'ok');else if(!linked)st('正在連線電腦…');else if(t-lastS>2500)st('電腦沒有回應：請確認電腦上的遊戲畫面開著','bad');
+  if(t<noteT)st(note,'ok');else if(!linked){const n=cs.filter(c=>c.connected).length;st(!cs.length?'準備中…':n?'已連上中繼站 '+n+'/'+cs.length+'，等待電腦回應…（請確認電腦上的配對碼是 '+code.toUpperCase()+'）':'正在連線中繼站…（若一直停在這裡，可能是網路擋住了，試試切換 Wi‑Fi／行動數據）','bad')}else if(t-lastS>2500)st('電腦沒有回應：請確認電腦上的遊戲畫面開著','bad');
   else st('已連線（'+(dc&&dc.readyState==='open'?'直連':'中繼')+'）・延遲 '+Math.round(rtt)+' 毫秒',rtt>250?'bad':'ok')}
 $('start').onclick=async()=>{
   try{if(typeof DeviceMotionEvent?.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}

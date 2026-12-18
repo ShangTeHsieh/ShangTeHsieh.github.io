@@ -4,6 +4,7 @@
    只傳操作與車速，不傳個人資料。 */
 var RPAD={mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
 const PADL={code:null,st:'off',via:'',last:0,seq:0,peer:null,pc:null,dc:null,cs:[],fb:0,hitV:0,drift:false,timer:0};
+function PAD_RELAYS(){return window.RELAY_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://public:public@public.cloud.shiftr.io']}
 function padLive(){return PADL.st==='on'&&performance.now()-PADL.last<600}
 /* 手機送來 [序號, 方向, 油門, 煞車, 按鈕位元] */
 function padFrame(f){if(!Array.isArray(f)||f.length<5||!(f[0]>PADL.seq))return;PADL.seq=f[0];
@@ -29,7 +30,7 @@ function padLost(){const was=PADL.st==='on';PADL.st='wait';padDraw();$('padBadge
   if(was&&(state==='race'||state==='count')&&opt.mode!=='net'&&!auto){pause();const t=$('pTitle'),x=$('pText');if($('panel').open){t.textContent='手機斷線了';if(x)x.textContent='重新打開手機上的方向盤頁面就會自動連回；也可以直接用鍵盤繼續。'}}}
 function padHost(){if(PADL.code||!window.mqtt)return padDraw();
   PADL.code=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');PADL.st='wait';
-  const T=RBASE+'pad/'+PADL.code+'/p';PADL.cs=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'yp'+PADL.code+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
+  const T=RBASE+'pad/'+PADL.code+'/p';PADL.cs=PAD_RELAYS().map(u=>{const c=mqtt.connect(u,{clientId:'yp'+PADL.code+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
     c.on('connect',()=>{c.subscribe(T,{qos:0});padDraw()});c.on('message',(t,b)=>{try{padRecv(b.toString())}catch{}});c.on('error',()=>{});return c});
   /* 回傳車速與撞擊、甩尾，讓手機顯示並震動 */
   PADL.timer=setInterval(()=>{if(!PADL.peer)return;
@@ -41,10 +42,10 @@ function padHost(){if(PADL.code||!window.mqtt)return padDraw();
     $('padBadge').hidden=!(phoneOn&&run)},100);
   padDraw()}
 function padStop(){for(const c of PADL.cs)try{c.end(true)}catch{}try{PADL.pc?.close()}catch{}clearInterval(PADL.timer);Object.assign(PADL,{code:null,st:'off',via:'',peer:null,pc:null,dc:null,cs:[]});padDraw()}
-function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code}
+function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code+'&v=13'}
 function padDraw(){const box=$('padQR');padToast();if(!box)return;
   if(!window.mqtt){$('padSt').textContent='這個版本無法配對手機，請從公開網址開啟遊戲。';box.replaceChildren();return}
   if(PADL.code&&box.dataset.c!==PADL.code&&window.qrcode){const q=qrcode(0,'M');q.addData(padURL());q.make();const n=q.getModuleCount(),k=Math.max(4,Math.floor(232/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#0a1a1b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*k,(r+4)*k,k,k);box.replaceChildren(cv);box.dataset.c=PADL.code}
   $('padCode').textContent=PADL.code?PADL.code.toUpperCase():'—';$('padUrl').textContent=PADL.code?padURL():'';
-  const up=PADL.cs.some(c=>c.connected);$('padSt').textContent=PADL.st==='on'?'已連線（'+(PADL.via||'中繼')+'）。用手機上的 ▲▼ 和「確定」操作選單，或直接按「出發」。':PADL.peer?'手機已掃描，等待操作訊號…':up?'等待手機掃描…':'正在連線中繼站…';
+  const up=PADL.cs.some(c=>c.connected),relay=' 中繼站 '+PADL.cs.map(c=>c.connected?'●':'○').join('');$('padSt').textContent=PADL.st==='on'?'已連線（'+(PADL.via||'中繼')+'）。用手機上的 ▲▼ 和「確定」操作選單，或直接按「出發」。':PADL.peer?'手機已掃描，等待操作訊號…':up?'等待手機掃描…'+relay:'正在連線中繼站…'+relay+'（若一直連不上，可能是網路擋住了）';
   $('padSt').className=PADL.st==='on'?'ok':'';$('padOff').hidden=!PADL.code}
