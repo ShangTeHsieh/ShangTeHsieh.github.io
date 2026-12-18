@@ -53,6 +53,10 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
   const sh=new T.Mesh(new T.PlaneGeometry(2.3,4.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;sh.userData.live=1;g.add(sh);bake(g);scene.add(g);
   const L={m:lampM},me0={g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live),kind:null,mdl:[],liv:liv||{}};CARS.push(me0);setKind(me0,kind||'fr');
   return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.scale.set(1,1,c.on?1+Math.random()*.6:.45)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
+    /* 車身動態：加速抬頭、煞車點頭、過彎往外側傾（只動車身，輪子留在地上） */
+    if(dt>0){const B=me0.mdl[0],hd=r.a+c.h,acc=(c.v-(c._pv??c.v))/dt,yr=((hd-(c._ph??hd)+Math.PI)%(2*Math.PI)-Math.PI)/dt,k=1-Math.exp(-7*dt);c._pv=c.v;c._ph=hd;
+      c._pt=(c._pt||0)+(clamp(-acc*.0042,-.05,.055)-(c._pt||0))*k;c._rl=(c._rl||0)+(clamp(-c.v*yr*.0035,-.06,.06)-(c._rl||0))*k;
+      if(B){B.rotation.set(c._pt,0,c._rl);B.position.y=Math.abs(c._rl)*.35+Math.max(0,-c._pt)*.6}}
     for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(f)p.rotation.y=-(c.st||0)*.4+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
     L.m.emissiveIntensity=c.brk?3.2:.55;return g}}
 /* ── Blender 模型：每種車一個檔 models/car_<車種>.glb，用到才載入；載入前沿用程式拼出的車 ── */
