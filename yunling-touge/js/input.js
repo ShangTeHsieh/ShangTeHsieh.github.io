@@ -13,7 +13,7 @@ const TLAP=2;   /* 計時挑戰在賽車場跑兩圈 */
 const bk=()=>opt.mode==='net'?'線上':opt.mode==='gp'?'大獎賽':recKey(scn,opt.mode==='race'?'race':'time');
 const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
 const keys=new Set(),tch={x:0,gas:0,brk:0,hb:0,nos:0};let inp={x:0,gas:0,brk:0,hb:false,nos:false},padBtn={};
-function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard')||(typeof padLive==='function'&&padLive()?RPAD:null);phoneOn=p===RPAD;let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;
+function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard')||(typeof padLive==='function'&&padLive()?RPAD:null);phoneOn=!!p&&p===window.RPAD;let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;
   if(p){ax=Math.abs(p.axes[0])>.12?p.axes[0]:0;if(p.buttons[14].pressed)ax=-1;if(p.buttons[15].pressed)ax=1;g=p.buttons[7].value;b=p.buttons[6].value;h=p.buttons[0].pressed;n=p.buttons[2].pressed||p.buttons[5].pressed;
     const hit=i=>{const d=p.buttons[i].pressed,r=d&&!padBtn[i];padBtn[i]=d;return r};const A=hit(0),S=hit(9),Y=hit(3);
     if(S){if(state==='race'||state==='count')pause();else if($('panel').open)$('pBtns').firstChild.click()}if(Y&&state!=='menu'&&state!=='watch')view();const U=hit(12),D=hit(13),B=hit(1);if(uiActive()){if(U)moveFocus(-1);if(D)moveFocus(1);if(A){const f=document.activeElement;if(f&&f!==document.body&&f.closest('dialog[open],#nav'))f.click();else(openDlg()?.querySelector('footer .primary')||$('go')).click()}if(B)document.querySelector('.sheet[open]')?.close()}}
