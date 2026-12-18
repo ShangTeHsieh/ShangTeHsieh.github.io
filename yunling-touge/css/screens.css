@@ -67,3 +67,4 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 /* 手機方向盤配對 */
 #padQR{display:flex;justify-content:center;margin:14px 0 6px}#padQR canvas{width:232px;height:232px;image-rendering:pixelated;border-radius:6px}
 #padSt{text-align:center;font-weight:600}#padSt.ok{color:#7ee0a8}#padUrl{font-size:12px;opacity:.6;word-break:break-all;text-align:center}
+@media (max-width:600px){#garage{top:auto;bottom:0;height:62dvh;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0006}body:has(#garage[open]) #menu{visibility:hidden}}

@@ -27,8 +27,16 @@ for(const[k,b,o]of[
  ['spa','maple',{p:'比利時',course:'spa',n:'斯帕森林賽道',mh:.3,sn:0,cov:.62,h:0xdce4e8,m:0xa4b8c8,z:0x5c80a4,b:0xc4d0d4,low:0x7c9474,land:[0x486030,0x547038,0x648044,0x789050],vale:[0x789050,0x608040,0x507034,0x40582a],tree:[0x24462c,0x3c5c38],gr:[0x6c8c3c,0x8ca44c],drop:null}],
  ['monza','dawn',{p:'義大利',course:'monza',n:'蒙札高速賽道',cs:0,mh:.22,cov:.35,h:0xf8dcb0,m:0xb4c0cc,z:0x5084b4,g:0xb08048,d:[-.6,.38,.75],b:0xe0d0b4,r:[0xb4b4ac,0x94a08c,0x748464],low:0x9cae74,hemi:[0xf6f0e4,0x7c8450,2],sun:[0xffe0a8,4.1],land:[0x587834,0x64843a,0x729044,0x84a050],vale:[0x84a050,0x6e8c42,0x5e7e38,0x50702f],tree:[0x3a6a2c,0x6c8c3c],gr:[0x789c3c,0x98b04c]}],
  ['silver','flower',{p:'英國',course:'silver',n:'銀石賽道',cov:.7,h:0xe4e8ec,m:0xb4c4d0,z:0x6c90b4,b:0xd0d8dc,low:0x94ac7c,drop:null,sun:[0xfff6ea,3]}],
- ['inter','canyon',{p:'巴西',course:'inter',n:'英特拉格斯賽道',mh:.16,cov:.55,h:0xe8ecec,m:0x9cc0dc,z:0x3c78b4,b:0xd4dcdc,r:[0xa4b4b0,0x84988c,0x64806c],low:0x90a868,hemi:[0xf6faff,0x80803c,2],sun:[0xfff0d4,4.2],land:[0x5c7430,0x6c8238,0x7c9044,0x949c54],vale:[0x949c54,0x788c40,0x647c36,0x546c2e],rk:0x9c6444,tree:[0x2f6428,0x548434],gr:[0x7c9c3c,0xa0ac4c]}]])SCENES[k]={...SCENES[b],...o};
-const CIRCS=Object.keys(SCENES).filter(k=>COURSES[SCENES[k].course].circuit),isCir=k=>CIRCS.includes(k);
+ ['inter','canyon',{p:'巴西',course:'inter',n:'英特拉格斯賽道',mh:.16,cov:.55,h:0xe8ecec,m:0x9cc0dc,z:0x3c78b4,b:0xd4dcdc,r:[0xa4b4b0,0x84988c,0x64806c],low:0x90a868,hemi:[0xf6faff,0x80803c,2],sun:[0xfff0d4,4.2],land:[0x5c7430,0x6c8238,0x7c9044,0x949c54],vale:[0x949c54,0x788c40,0x647c36,0x546c2e],rk:0x9c6444,tree:[0x2f6428,0x548434],gr:[0x7c9c3c,0xa0ac4c]}],
+ ['imola','monza',{p:'義大利',course:'imola',n:'伊莫拉賽道',mh:.4,cov:.45}],
+ ['portimao','sea',{p:'葡萄牙',course:'portimao',n:'波爾蒂芒賽道',mh:.3,cov:.25,land:[0x7c7448,0x887e4e,0x948a58,0xa49862],vale:[0xa49862,0x8c8250,0x7a7246,0x6a643c]}],
+ ['losail','night',{p:'卡達',course:'losail',n:'盧賽爾夜賽',city:.35,mh:.02,cov:.15,land:SCENES.dune.land,vale:SCENES.dune.vale,rk:SCENES.dune.rk,gr:0}],
+ ['lemans','fair',{p:'法國',course:'lemans',n:'利曼 24 小時賽道',city:.12,mh:.05,cov:.45}],
+ ['finland','spa',{p:'芬蘭',course:'finland',n:'芬蘭千湖拉力',mh:.15,cov:.5,water:0x2f5a74}],
+ ['safari','dune',{p:'肯亞',course:'safari',n:'肯亞草原拉力',mh:.35,cov:.35,land:[0x9c7a48,0xa88650,0xb4925a,0xc0a064],vale:[0xc0a064,0xa88a52,0x947846,0x80683c],gr:[0xa49448,0xbcac5c],tree:[0x56702f,0x728c44]}],
+ ['turini','snow',{p:'摩納哥',course:'turini',n:'蒙地卡羅拉力',mh:1.1}],
+ ['corsica','sea',{p:'法國',course:'corsica',n:'科西嘉拉力',mh:.9,cov:.3,land:[0x5c6a3c,0x687644,0x76824c,0x868e56],vale:[0x868e56,0x727e48,0x62703e,0x546234],tree:[0x3c5a2c,0x587438],gr:[0x6c7c3c,0x8c9448]}]])SCENES[k]={...SCENES[b],...o};
+const ENDU=['lemans','losail','imola','portimao'],RALLY=['turini','finland','corsica','safari'],CIRCS=Object.keys(SCENES).filter(k=>COURSES[SCENES[k].course].circuit&&!ENDU.includes(k)),isCir=k=>!!COURSES[SCENES[k]?.course]?.circuit;
 const SK=sky.material;
 SK.uniforms=Object.fromEntries(['h','m','z','g','b','c','low','r0','r1','r2'].map(k=>[k,{value:new T.Vector3()}]));Object.assign(SK.uniforms,{sd:{value:new T.Vector3()},nt:{value:cloudT}});for(const k of['st','city','au','tm','cov','mh','sn','cs'])SK.uniforms[k]={value:0};
 SK.fragmentShader=`varying vec3 d;uniform vec3 h,m,z,g,b,c,low,r0,r1,r2,sd;uniform float st,city,au,tm,cov,mh,sn,cs;uniform sampler2D nt;

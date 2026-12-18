@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，14 條風景賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=21">
-<link rel="stylesheet" href="css/screens.css?v=21">
-<link rel="stylesheet" href="css/hud.css?v=21">
+<link rel="stylesheet" href="css/base.css?v=22">
+<link rel="stylesheet" href="css/screens.css?v=22">
+<link rel="stylesheet" href="css/hud.css?v=22">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -39,6 +39,7 @@
     <section id="optGp" hidden><p id="gpNow"></p></section>
     <section id="optLaps" hidden><h3>賽車場圈數</h3><div class="seg" id="lapSeg"></div></section>
     <section id="optRace"><h3>對手強度</h3><div class="seg" id="levels"></div></section>
+    <section id="optEndu" hidden><p>仿利曼 24 小時耐力賽的玩法：不比圈數，比在限定時間內誰跑得最遠。適合利曼、盧賽爾等耐久賽場；選山路時會自動改在利曼比。</p><h3>比賽時間</h3><div class="seg" id="enduSeg"></div></section>
     <section id="optNet"><p>和朋友同時起跑，最多 6 人。需要登入 Claude 並受邀才能連線。</p></section>
     <section id="optTime"><p>過檢查點會加時，時間歸零就結束。完賽後可以產生挑戰碼，傳給朋友和您的影子車比賽。</p></section>
     <section id="optGhost"><h3>朋友的挑戰碼</h3><p id="ghostNow"></p><textarea id="codeIn" aria-label="朋友的挑戰碼" placeholder="貼上朋友傳來的整段訊息"></textarea><p id="codeMsg" class="err" role="alert"></p></section>
@@ -169,24 +170,24 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=21"></script>
+<script src="js/relay.js?v=22"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=21"></script>
-<script src="js/circuits.js?v=21"></script>
-<script src="js/track.js?v=21"></script>
-<script src="js/physics.js?v=21"></script>
-<script src="js/audio.js?v=21"></script>
-<script src="js/texture.js?v=21"></script>
-<script src="js/scene.js?v=21"></script>
-<script src="js/builder.js?v=21"></script>
-<script src="js/world.js?v=21"></script>
-<script src="js/input.js?v=21"></script>
-<script src="js/race.js?v=21"></script>
-<script src="js/render.js?v=21"></script>
-<script src="js/watch.js?v=21"></script>
-<script src="js/ui.js?v=21"></script>
-<script src="js/net.js?v=21"></script>
+<script src="js/core.js?v=22"></script>
+<script src="js/circuits.js?v=22"></script>
+<script src="js/track.js?v=22"></script>
+<script src="js/physics.js?v=22"></script>
+<script src="js/audio.js?v=22"></script>
+<script src="js/texture.js?v=22"></script>
+<script src="js/scene.js?v=22"></script>
+<script src="js/builder.js?v=22"></script>
+<script src="js/world.js?v=22"></script>
+<script src="js/input.js?v=22"></script>
+<script src="js/race.js?v=22"></script>
+<script src="js/render.js?v=22"></script>
+<script src="js/watch.js?v=22"></script>
+<script src="js/ui.js?v=22"></script>
+<script src="js/net.js?v=22"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=21"></script>
+<script src="js/padlink.js?v=22"></script>
 </body>
 </html>

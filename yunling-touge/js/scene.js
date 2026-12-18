@@ -130,8 +130,8 @@ function spark(side){const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%P
 const SN=70,sP=new Float32Array(SN*6),sD=Array.from({length:SN},()=>[Math.random()*6.3,3.2+Math.random()*7,-Math.random()*70]),sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sP,3));
 const sL=new T.LineSegments(sG,new T.LineBasicMaterial({color:0xfff6ea,transparent:true,opacity:0,fog:false,depthWrite:false}));sL.frustumCulled=false;cam.add(sL);scene.add(cam);
 function streaks(dt){const k=clamp((me.v-38)/34,0,1)+(me.on?.5:0);sL.material.opacity=still||state!=='race'?0:k*.42;if(!k)return;sD.forEach((d,i)=>{d[2]+=me.v*1.5*dt;if(d[2]>-2){d[2]=-70;d[0]=Math.random()*6.3}const x=Math.cos(d[0])*d[1],y=Math.sin(d[0])*d[1]*.7+1,l=2+me.v*.07;sP.set([x,y,d[2],x,y,d[2]-l],i*6)});sG.attributes.position.needsUpdate=true}
-const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.set(0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
-function effects(g,dt){ const on=Math.abs(me.slip)>.14&&me.v>8;
+const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.set(COURSES[CK]?.gravel?(COURSES[CK].road||0xb08a5c):0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
+let gdT=0;function effects(g,dt){ const on=Math.abs(me.slip)>.14&&me.v>8;if(COURSES[CK]?.gravel&&me.v>12&&!on&&(gdT+=dt)>.09){gdT=0;puffAt(g)}
   if(on){const now=[];for(const m of[-1,1])for(const o of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*o,.045,-1.2)));
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;

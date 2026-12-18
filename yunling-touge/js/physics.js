@@ -12,7 +12,7 @@ function drive(c,inp,dt,tune,assist){
   /* 側向抓地：手煞車或帶油門滑行時下降 */
   const sl=c.h-c.d,sliding=clamp(Math.abs(sl)/.3,0,1);
   if(inp.brk&&Math.abs(c.st)>.5&&v>18)inp={...inp,gas:0};
-  const cap=LATG*gr*(1-.2*dr*(inp.brk&&Math.abs(c.st)>.5&&v>18?1:0))*(inp.hb?1-.68*Math.min(dr,1.2):1-.42*dr*sliding*inp.gas)*(1-.12*inp.brk);
+  const cap=LATG*SURF*gr*(1-.2*dr*(inp.brk&&Math.abs(c.st)>.5&&v>18?1:0))*(inp.hb?1-.68*Math.min(dr,1.2):1-.42*dr*sliding*inp.gas)*(1-.12*inp.brk);
   /* 甩尾狀態：按住方向再點手煞車進入。放開方向、反打、踩煞車、收油門，或彎道結束，都會立刻進入回正 */
   if(!inp.hb)c.lock=false;
   if(!c.dm&&!c.lock&&inp.hb&&Math.abs(c.st)>.3&&v>15&&!c.hit){c.dm=Math.sign(c.st);c.rel=c.str=0;c.rec=0;c.lock=true;c.trail=inp.brk>.3}
@@ -26,7 +26,7 @@ function drive(c,inp,dt,tune,assist){
   let turn=clamp(sl*7.5,-cap/Math.max(v,3),cap/Math.max(v,3));
   /* 甩尾路線：方向打越多越靠彎道內側，少打就放到外側；超過抓地力時用輪胎磨掉車速，而不是滑出去 */
   let scrub=0;
-  if(c.dm){const g=LATG*gr,aim=c.dm*clamp(-4.4+9*q,-4.2,4),want=clamp((aim-c.w)*(assist?1.25:.9),-9,9),need=r.k*v+(Math.atan2(want,Math.max(v,8))-c.d)*(assist?4.5:3.2)*(.85+.15*sn);
+  if(c.dm){const g=LATG*SURF*gr,aim=c.dm*clamp(-4.4+9*q,-4.2,4),want=clamp((aim-c.w)*(assist?1.25:.9),-9,9),need=r.k*v+(Math.atan2(want,Math.max(v,8))-c.d)*(assist?4.5:3.2)*(.85+.15*sn);
     const lim=g*(assist?1.7:1.45)/Math.max(v,3);turn=clamp(need,-lim,lim);scrub=clamp((Math.max(Math.abs(need),Math.abs(at(c.s+v*.4).k*v))*v-g*1.12)*1.5,0,27);
     yaw=turn+(c.dm*(clamp(.2+.26*q,.06,.5)*(.6+.4*dr)+(inp.hb?.1:0))-sl)*5}
   /* 回正：車頭快速收回行進方向，期間減弱轉向，避免反向甩動 */
@@ -51,7 +51,7 @@ function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at
    不再把全部對手拉到玩家身邊；只有前兩名的車手會在玩家領先時加把勁追上來 */
 /* 名字、車色、飾條色、實力（彎道速度差）、攻擊性 */
 /* 名字、車色、飾條、實力、侵略性、甩尾風格（1＝見彎就甩，0＝抓地跑法） */
-const FOES=[['阿嶺',0xf2eee4,0x0f6b6b,.03,1,.9,'fr'],['白霧',0x2f7fb8,0xf4efe6,.014,.8,.25,'gt'],['老鷹',0xf2b632,0x1b2324,-.002,1,.7,'muscle'],['小檜',0x3c9a63,0xf4efe6,-.02,.5,.15,'hatch'],['山貓',0x7a4a9c,0xf2b632,-.04,.9,.55,'roadster']];
+const FOES=[['彎道阿嬤',0xf2eee4,0x0f6b6b,.03,1,.9,'fr'],['熬夜阿凱',0x2f7fb8,0xf4efe6,.014,.8,.25,'gt'],['黑輪老闆',0xf2b632,0x1b2324,-.002,1,.7,'muscle'],['外送小王',0x3c9a63,0xf4efe6,-.02,.5,.15,'hatch'],['半糖去冰',0x7a4a9c,0xf2b632,-.04,.9,.55,'roadster']];
 /* 車種：t＝對馬力、抓地、轉向、甩尾的倍率（乘在車庫調校上）；s＝畫面上的四項能力（1～5） */
 const CARTYPES={fr:{n:'山道跑車',d:'前置後驅，均衡好甩，山道入門首選',t:[1,1,1,1.08],s:[3,3,3,4]},
   hatch:{n:'掀背鋼砲',d:'前輪驅動，出彎快、轉向利，但不好甩尾',t:[.94,1.07,1.12,.62],s:[2,4,4,2]},

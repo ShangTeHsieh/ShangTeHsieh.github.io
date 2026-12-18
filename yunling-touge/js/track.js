@@ -39,26 +39,35 @@ const COURSES={
   g:[.07,.012],wall:1.6,land:1,vale:1,trees:['round',.8,.7],crowd:1,feats:[['torii',60,20],['fall',400,0],['house',4720,0]]},
  stelvio:{plan:[[200,0],[165,30],[170,0],[72,-95],[185,0],[98,165],[120,0],[94,-170],[115,0],[104,170],[170,0],[104,-170],[125,0],[96,165],[175,0],[102,-170],[215,0],[98,175],[125,0],[94,-165],[195,0],[88,155],[120,0],[106,-175],[110,0],[98,180],[155,0],[104,-175],[155,0],[96,165],[205,0],[100,-165],[160,0],[100,160],[160,0],[100,-180],[135,0],[94,175],[130,0],[102,-165],[260,0]],
   g:[.07,.01],wall:1.4,land:1.1,vale:1,trees:['pine',.16,.12],crowd:1,far:['horn',820,900],feats:[['chalet',60,0],['cable',250,0],['chalet',5180,0]]},
+ /* 拉力賽段：碎石路面抓地較低（grip），路面顏色 road，gravel 揚起塵土、不畫車道線 */
+ finland:{plan:[[220,0],[158,23],[51,0],[122,-32],[137,0],[148,36],[62,0],[153,26],[122,0],[252,57],[140,0],[113,65],[64,0],[105,71],[75,0],[150,-58],[157,0],[102,-86],[68,0],[149,29],[50,0],[179,-40],[122,0],[239,-61],[68,0],[175,80],[105,0],[245,-77],[101,0],[127,42],[118,0],[135,-30],[43,0],[165,-42],[76,0],[133,-80],[49,0],[116,64],[68,0],[167,-56],[102,0],[300,0]],g:[0,.03],gravel:1,grip:.8,road:0xa88a62,wall:.4,land:.6,vale:.5,water:-9,bc:0x8c7a5c,trees:['pine',1.6,1.5],crowd:1,feats:[['nordic',600,0],['shed',1800,140],['church',3000,-15],['nordic',4200,0],['shed',4900,140]]},
+ safari:{plan:[[220,0],[159,85],[148,0],[273,28],[122,0],[193,64],[87,0],[107,-94],[63,0],[137,105],[95,0],[254,-51],[178,0],[143,91],[72,0],[152,-95],[159,0],[307,59],[249,0],[186,-79],[111,0],[256,58],[214,0],[217,-64],[123,0],[305,51],[295,0],[136,-100],[91,0],[129,-84],[90,0],[142,84],[101,0],[300,0]],g:[0,.012],gravel:1,grip:.78,road:0xa8704a,wall:.15,land:.3,vale:.2,bc:0xb07a50,trees:['round',.07,.06],feats:[['shed',900,150],['mud',2200,0],['shed',3600,150],['mud',4600,0]]},
+ turini:{plan:[[220,0],[94,152],[121,0],[194,-79],[64,0],[183,-70],[125,0],[154,-68],[105,0],[103,164],[97,0],[150,-95],[82,0],[131,48],[82,0],[175,71],[113,0],[173,108],[106,0],[130,-65],[83,0],[107,-158],[123,0],[162,69],[86,0],[198,95],[88,0],[172,50],[99,0],[139,-59],[82,0],[173,92],[99,0],[153,-91],[139,0],[300,0]],g:[.05,.012],grip:.9,wall:1.2,land:1,vale:1,trees:['pine',.6,.5],crowd:1,feats:[['chalet',60,0],['chalet',2300,0],['chalet',4600,0]]},
+ corsica:{plan:[[220,0],[163,55],[46,0],[160,-57],[66,0],[71,81],[28,0],[120,-130],[26,0],[130,128],[22,0],[153,55],[43,0],[135,31],[46,0],[168,-39],[69,0],[71,72],[34,0],[135,31],[49,0],[98,-114],[34,0],[110,72],[30,0],[135,-125],[44,0],[147,41],[33,0],[132,43],[35,0],[88,55],[45,0],[123,-118],[41,0],[77,84],[56,0],[126,-32],[72,0],[132,72],[36,0],[164,-30],[77,0],[177,34],[56,0],[96,-94],[47,0],[76,74],[28,0],[125,-44],[82,0],[139,-42],[83,0],[300,0]],g:[.02,.02],wall:.9,land:.9,vale:1,water:-5,bc:0xb8a888,trees:['round',.35,.3],crowd:1,feats:[['house',300,0],['church',1500,-15],['house',2700,0],['bridge',3500,100],['house',4400,0]]},
  /* 世界賽車場：路線在 circuits.js */
  monaco:{circuit:'monaco',town:'riviera',wall:1,bc:0xb4a88c,trees:['palm',0,0],feats:[['stand',20,-15],['shed',1500,330],['stand',2300,-15]]},
  suzuka:{circuit:'suzuka',wall:.2,land:.16,vale:.14,trees:['round',.5,.5],feats:[['pit',20,18],['stand',30,-15],['ferris',420,70],['stand',640,-15],['bridge',4690,90]]},
  spa:{circuit:'spa',wall:.4,land:.6,vale:.5,trees:['pine',1.5,1.4],feats:[['pit',20,18],['stand',30,-15],['stand',700,-15],['stand',6300,-15]]},
  monza:{circuit:'monza',wall:.2,land:.1,vale:.1,trees:['round',1.3,1.2],feats:[['pit',20,18],['stand',20,-15],['stand',120,-15],['stand',900,-15],['stand',5100,-15]]},
  silver:{circuit:'silver',wall:.2,land:.12,vale:.1,trees:['round',.1,.12],feats:[['pit',5780,18],['stand',5760,-15],['stand',600,-15],['stand',2500,-15],['stand',4300,-15],['stand',5350,-15]]},
+ imola:{circuit:'imola',wall:.3,land:.5,vale:.4,trees:['round',1.1,1],feats:[['pit',20,18],['stand',30,-15],['stand',1300,-15],['stand',3700,-15]]},
+ portimao:{circuit:'portimao',wall:.3,land:.8,vale:.6,trees:['round',.2,.16],feats:[['pit',20,18],['stand',30,-15],['stand',1100,-15],['stand',3300,-15]]},
+ losail:{circuit:'losail',wall:.2,land:.04,vale:.04,bc:0xc9a877,trees:['palm',.03,.03],lamp:34,feats:[['pit',20,18],['stand',30,-15],['stand',2200,-15],['stand',4400,-15]]},
+ lemans:{circuit:'lemans',wall:.25,land:.2,vale:.2,trees:['pine',1.3,1.2],lamp:60,feats:[['pit',20,18],['stand',30,-15],['ferris',560,80],['arch',760,240],['stand',1200,-15],['shed',4200,140],['shed',8300,140],['stand',9700,-15],['stand',12600,-15]]},
  inter:{circuit:'inter',wall:.4,land:.35,vale:.4,trees:['round',.35,.3],feats:[['pit',4180,18],['stand',20,-15],['stand',4160,-15],['stand',1500,-15],['stand',3300,-15]]}};
 const lapOf=k=>COURSES[k].circuit?CIRCUITS[COURSES[k].circuit].L:0,LINE=46;   /* LINE 起終點線位置 */
 const lenOf=(k,n=2)=>lapOf(k)?lapOf(k)*n+LINE:COURSES[k].plan.reduce((a,p)=>a+p[0],0);
-const PRE=40,road=[],bends=[],CPS=[],pace=[],HALF=6.15,LATG=20;let START=66,BONUS=[46,42],PAR0=0,PAR=0;   /* 計時時間依各賽道的理想時間換算 */
+let SURF=1;const PRE=40,road=[],bends=[],CPS=[],pace=[],HALF=6.15,LATG=20;let START=66,BONUS=[46,42],PAR0=0,PAR=0;   /* 計時時間依各賽道的理想時間換算 */
 let LEN=0,CK='',LOOP=0,TURN=0,LAPS=1,limA=[],lap0=[];
 const wr=s=>LOOP?s-Math.floor(s/LOOP)*LOOP:s,dS=d=>LOOP?d-LOOP*Math.round(d/LOOP):d;   /* 換成單圈位置、繞圈後的最短距離 */
-function loadCourse(k){if(k===CK)return;CK=k;const c=COURSES[k];road.length=bends.length=pace.length=0;LEN=LOOP=TURN=0;lap0=[];
+function loadCourse(k){if(k===CK)return;CK=k;const c=COURSES[k];SURF=c.grip||1;road.length=bends.length=pace.length=0;LEN=LOOP=TURN=0;lap0=[];
   if(c.circuit)loadLoop(CIRCUITS[c.circuit]);else{const[g0,g1]=c.g;let x=0,y=0,z=0,a=0,s=0;
   const put=k=>{const g=g0+g1*Math.sin(s*.011)+g1*.5*Math.sin(s*.027);road.push({x,y,z,a,k,g});x-=Math.sin(a+k/2);z+=Math.cos(a+k/2);y-=g;a+=k;s++};
   for(let i=0;i<PRE;i++)put(0);
-  for(const[l,deg]of c.plan){if(deg)bends.push({s:LEN,l,deg});const e=34,K=deg*Math.PI/180/(l-e);for(let i=0;i<l;i++)put(K*Math.min(1,(i+.5)/e,(l-i-.5)/e));LEN+=l}
+  for(const[l,deg]of c.plan){if(deg)bends.push({s:LEN,l,deg});const e=34,K=deg?deg*Math.PI/180/(l-e):0;for(let i=0;i<l;i++)put(K*Math.min(1,(i+.5)/e,(l-i-.5)/e));LEN+=l}
   for(let i=0;i<360;i++)put(0)}
   /* 各點的建議車速：彎道向心力上限，再由後往前扣掉煞車距離；封閉賽道多繞一次讓首尾一致 */
-  for(const p of road)pace.push(Math.min(70,Math.sqrt(LATG*.86/Math.max(Math.abs(p.k),1e-4))));
+  for(const p of road)pace.push(Math.min(70,Math.sqrt(LATG*SURF*.86/Math.max(Math.abs(p.k),1e-4))));
   for(let r=LOOP?2:1;r--;){if(LOOP)pace[LOOP]=pace[0];for(let i=pace.length-2;i>=0;i--)pace[i]=Math.min(pace[i],Math.sqrt(pace[i+1]**2+2*12))}
   for(const b of bends)b.v=bendV(b);
   sideRoom();setLaps(3)}

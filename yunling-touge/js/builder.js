@@ -69,9 +69,9 @@ function buildWorld(key){const S=SCENES[key],c=COURSES[S.course],W0=new T.Group(
     const sblock=(s,w,y,wd,h,d,cc)=>{const p=(i,j,k)=>pos(s+(k?d:0),w+(i?wd/2:-wd/2),y+(j?h:0)),k=.25;stone(p(0,0,0),p(1,0,0),p(1,1,0),p(0,1,0),cc,.9,0,0,wd*k,h*k);stone(p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),cc,.9,0,0,wd*k,h*k);stone(p(0,0,0),p(0,0,1),p(0,1,1),p(0,1,0),cc,.95,0,0,d*k,h*k);stone(p(1,0,0),p(1,0,1),p(1,1,1),p(1,1,0),cc,.95,0,0,d*k,h*k);stone(p(0,1,0),p(1,1,0),p(1,1,1),p(0,1,1),cc,1,0,0,wd*k,d*k)};
     for(let s=b;s<b+100;s+=4){const e=s+4,k=at(s).k,[L0]=profile(s),[L1]=profile(e),shed=inF('shed',s),br=span('bridge',s)>=.99,sh=S.snowy;
       const strip=(w1,h1,w2,h2,cc,l=1,a=s,z=e,f=quad)=>f(pos(a,w1,h1),pos(a,w2,h2),pos(z,w2,h2),pos(z,w1,h1),cc,l);
-      const rl=.82+NN(s*2,7)*.3;tq(RP,RC,RU,pos(s,-8.3),pos(s,8.1),pos(e,8.1),pos(e,-8.3),c.city||c.town?0xa4a6ac:0xb4b4b2,rl,0,s/3.4,1,e/3.4);
-      if(s%12===0)for(const w of[-2.36,2.26])strip(w,.018,w+.1,.018,0xb8b6ae,1,s,s+5);for(const w of[-6.75,6.6])strip(w,.018,w+.13,.018,0xc4c2ba);
-      if(Math.abs(k)>.006&&!c.city)for(const m of[-1,1])strip(m*6.95,.03,m*7.7,.06,(s>>2)%2?(c.circuit?0xc02418:0x9c2a1e):c.circuit?0xf0eee8:0xc8c4ba,.9);
+      const rl=.82+NN(s*2,7)*.3;tq(RP,RC,RU,pos(s,-8.3),pos(s,8.1),pos(e,8.1),pos(e,-8.3),c.road??(c.city||c.town?0xa4a6ac:0xb4b4b2),rl,0,s/3.4,1,e/3.4);
+      if(!c.gravel){if(s%12===0)for(const w of[-2.36,2.26])strip(w,.018,w+.1,.018,0xb8b6ae,1,s,s+5);for(const w of[-6.75,6.6])strip(w,.018,w+.13,.018,0xc4c2ba);}
+      if(Math.abs(k)>.006&&!c.city&&!c.gravel)for(const m of[-1,1])strip(m*6.95,.03,m*7.7,.06,(s>>2)%2?(c.circuit?0xc02418:0x9c2a1e):c.circuit?0xf0eee8:0xc8c4ba,.9);
       /* 賽車場：急彎外側輪胎牆、起跑格、起終點線、兩側護欄 */
       if(c.circuit){if(Math.abs(k)>.016&&span('bridge',s)<.05){const m=k>0?-1:1;for(let y=0;y<3;y++)block(s,m*8.45,y*.34,.7,.32,3.9,(s>>2)%2?0xd8d4cc:0xa82018)}
         if(s===44)for(let i=-8;i<8;i++)for(let j=0;j<2;j++)strip(i,.025,i+1,.025,(i+j)%2?0x16181a:0xf0eee8,1,46+j,47+j);
