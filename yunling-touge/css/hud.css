@@ -72,3 +72,8 @@
 @media (pointer:coarse) and (max-aspect-ratio:3/4){#turn{top:224px}#coach.tip{left:50%;top:auto;bottom:calc(300px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;text-align:center;background:#0a2a2bb8}#msg,#msg.long{font-size:28px}}
 @media (pointer:coarse) and (max-height:480px){#turn{left:100px;top:112px}#coach.tip{left:auto;right:16px;top:74px;max-width:220px;text-align:right;font-size:13px}#msg,#msg.long{font-size:26px}}
 #padBadge{left:50%;top:10px;transform:translateX(-50%);font:600 12px/1 var(--num);padding:5px 10px;border-radius:10px;background:#0a2a2bb0;color:#9fe8c0;letter-spacing:.05em}
+#cockpit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.look{display:grid;gap:10px;margin:4px 0 14px}.look .row{display:flex;align-items:center;gap:12px}.look .row>span{width:3em;opacity:.75;font-size:.9em;flex:none}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff3;padding:0;cursor:pointer}.sw button[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2px #ffd23f}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:6px 12px;border-radius:999px;border:1px solid #fff3;background:#ffffff10;color:inherit;cursor:pointer;font:inherit;font-size:.9em}.seg button[aria-checked=true]{background:#ffd23f;color:#111;border-color:#ffd23f}
+#lkN{width:5em;padding:6px 8px;border-radius:8px;border:1px solid #fff3;background:#ffffff10;color:inherit;font:inherit}

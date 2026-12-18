@@ -102,6 +102,8 @@ function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useMod
     if(!M.car||!M.wheel)return;M.wheelR??=M.wheel;M.wheelRL??=M.wheelL;M.spR??=M.sp;M.calR??=M.cal;try{M.spec=JSON.parse(M.car.userData.spec)}catch{M.spec={wh:[1.3,.335,-1.22,.335,.79]}}
     M.car.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;if(n==='TailLamp')M.tail=m;if(n==='Glass'){m.roughness=.04;m.metalness=.45;m.envMapIntensity=1.6;m.transparent=true;m.opacity=.8}if(n==='HeadLamp')m.emissiveIntensity=1.1;if(n==='Chrome'||n==='Rim')m.envMapIntensity=1.3});
     if(!M.tail)M.tail=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410});MODELS[k]=M;for(const c of CARS)if(c.kind===k)useModel(c)},undefined,()=>{})}
+/* 換塗裝：車色、配色、樣式、車號 */
+function setLook(c,lk){c.paint=parseInt(lk.pc.slice(1),16);c.trim=parseInt(lk.tc.slice(1),16);c.liv={...c.liv,st:lk.st,n:lk.n};if(MODELS[c.kind])useModel(c)}
 function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
   const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone();L.m=tl;
   const Lv=livery(c,M),pmN=liveryMat(pm,Lv,M.car),pmF=liveryMat(pm,Lv,M.carL);

@@ -8,13 +8,16 @@ const filt=(type,f,q=1)=>{const b=ac.createBiquadFilter();b.type=type;b.frequenc
 const chain=(...n)=>{n.reduce((a,b)=>(a.connect(b),b));return n.at(-1)};
 function noiseSrc(){const n=ac.createBufferSource();n.buffer=nBuf;n.loop=true;n.start(0,Math.random()*2);return n}
 /* 一具引擎：四缸點火波形＋失真＋隨油門開合的濾波＋進氣聲，再依鏡頭位置調整左右與遠近 */
+/* 各車種引擎個性：p 音高、lo/hi 轉速範圍、b 亮度、sub 低頻厚度、rb V8 不等間隔的抖動 */
+const ENG={fr:{p:1.06,lo:900,hi:7400,b:1,sub:.3},hatch:{p:1.2,lo:950,hi:6900,b:1.12,sub:.18},roadster:{p:1.12,lo:900,hi:7200,b:1.05,sub:.22},
+  muscle:{p:.66,lo:700,hi:6000,b:.72,sub:.75,rb:23},super:{p:1.38,lo:1000,hi:8400,b:1.4,sub:.25},gt:{p:.9,lo:900,hi:7600,b:1.18,sub:.5,rb:29}};
 function makeVoice(i){const N=33,re=new Float32Array(N),im=new Float32Array(N);let sd=i*7+3;const R=()=>(sd=sd*16807%2147483647)/2147483647;
   for(let k=1;k<N;k++){const a=(k%4===0?1:k%2===0?.42:.2)*Math.pow(k/4+.6,-.95)*(.7+R()*.6),p=R()*6.28;re[k]=a*Math.cos(p);im[k]=a*Math.sin(p)}
   const wave=ac.createPeriodicWave(re,im),o1=ac.createOscillator(),o2=ac.createOscillator(),sub=ac.createOscillator();for(const o of[o1,o2])o.setPeriodicWave(wave);o2.detune.value=9+i*3;sub.type='sine';
   const pre=gain(1.6),sh=ac.createWaveShaper(),c=new Float32Array(1025);for(let k=0;k<1025;k++){const x=k/512-1;c[k]=Math.tanh(x*2.6+.25)-Math.tanh(.25)}sh.curve=c;
   const lp=filt('lowpass',900,.8),res=filt('peaking',240+i*60,1.4),hp=filt('highpass',48),g=gain(),pan=ac.createStereoPanner(),air=filt('bandpass',1500,.8),ag=gain(),sg=gain(.35);res.gain.value=6;
   o1.connect(pre);o2.connect(pre);chain(pre,sh,lp,res,hp,g);chain(sub,sg,g);chain(noiseSrc(),air,ag,g);chain(g,pan,out);for(const o of[o1,o2,sub])o.start();
-  return{o:[o1,o2,sub],pre,lp,res,g,pan,air,ag,car:null,dist:20,dop:1,gas:0,rpm:.3}}
+  return{o:[o1,o2,sub],sg,pre,lp,res,g,pan,air,ag,car:null,dist:20,dop:1,gas:0,rpm:.3}}
 function audioOn(){ if(ac){ac.resume();return} const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   ac=new C({latencyHint:'balanced'});nBuf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=nBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   master=ac.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=10;master.attack.value=.004;master.release.value=.18;master.connect(ac.destination);probe=ac.createAnalyser();probe.fftSize=2048;pBuf=new Float32Array(2048);master.connect(probe);
@@ -93,9 +96,9 @@ function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1)
     if(v.gas>.6&&gas<.15&&q.r>.5&&x.d<26&&!(v.bo>t)){v.bo=t+1.4;burst(3400,t,.28,.2*clamp(8/x.d,.1,1),out,1.2,1500)}if(gas<.1&&q.r>.55&&x.d<22&&Math.random()<dt*7)burst(500+Math.random()*700,t,.06,.5*clamp(8/x.d,.1,1),out,.7);
     v.gas=mix(v.gas,gas,1-Math.exp(-14*dt));v.rpm=mix(v.rpm,clamp(q.r+sl*.45*Math.sin(t*5.7+id)*.5+sl*.3+(c.on?.06:0),.1,1.12),1-Math.exp(-16*dt));
     const jump=Math.abs(x.d-v.dist)>9,vr=jump?0:(x.d-v.dist)/dt;v.dist=x.d;if(!jump)v.dop=mix(v.dop,clamp(1-vr/270,.72,1.35),1-Math.exp(-9*dt));else v.dop=1;
-    const f=(850+v.rpm*6900)/60/2*[1,.93,1.08,.88,1.14,.97,1.04,.9,1.1,.95,1.02][id%11]*v.dop*(1+Math.sin(t*31+id)*.004),near1=clamp(1.25/(1+Math.max(0,x.d-4)/7.5),0,1.1);
+    const K=ENG[mine?opt.car:(c.kind||FOES[id-1]?.[6])]||ENG.fr,f=K.p*(K.lo+v.rpm*K.hi)/60/2*(K.rb?1+Math.sin(t*K.rb+id)*.012*(1-v.rpm):1)*[1,.93,1.08,.88,1.14,.97,1.04,.9,1.1,.95,1.02][id%11]*v.dop*(1+Math.sin(t*31+id)*.004),near1=clamp(1.25/(1+Math.max(0,x.d-4)/7.5),0,1.1);
     SETP(v.o[0].frequency,f,t,.018);SETP(v.o[1].frequency,f,t,.018);SETP(v.o[2].frequency,f*2,t,.018);SETP(v.pre.gain,.7+v.gas*1.7,t,.03);
-    SETP(v.lp.frequency,(320+v.rpm*1500+v.gas*2300)*clamp(1.2-x.d/130,.35,1),t,.035);SETP(v.air.frequency,900+v.rpm*1900,t,.05);SETP(v.ag.gain,.05+v.gas*v.rpm*.3,t,.04);
+    SETP(v.sg.gain,K.sub*(.6+v.gas*.6),t,.04);SETP(v.lp.frequency,K.b*(320+v.rpm*1500+v.gas*2300)*clamp(1.2-x.d/130,.35,1),t,.035);SETP(v.air.frequency,900+v.rpm*1900,t,.05);SETP(v.ag.gain,.05+v.gas*v.rpm*.3,t,.04);
     SETP(v.g.gain,(.1+.17*v.gas+.05*v.rpm)*near1*(i||!mine?.9:1)*(slow?.6:1),t,.035);SETP(v.pan.pan,w||!mine?x.pan:0,t,.05);
     const z=clamp((sl-.1)*5,0,1)*near1*(c.v>7?1:0);if(z>slideG){slideG=z;slideP=x.pan;slideV=c.v}close=Math.max(close,near1*c.v/45)});
   /* 胎聲 */
