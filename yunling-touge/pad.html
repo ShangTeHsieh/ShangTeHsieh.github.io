@@ -27,6 +27,10 @@ html,body{margin:0;height:100%;background:#0a1a1b;color:#e8f1f0;font-family:syst
 #cover h1{margin:0;font-size:24px}#cover p{margin:0;opacity:.8;max-width:30em;line-height:1.6}
 #cover button{border:0;border-radius:12px;padding:16px 34px;font-family:inherit;font-weight:700;font-size:20px;background:#e8b04a;color:#1a1200}
 #rot{display:none}
+#set{position:fixed;inset:0;z-index:7;background:#0a1a1bf5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 8%}#set[hidden]{display:none}
+#set h2{margin:0;font-size:20px}#set p{margin:0;opacity:.7;font-size:14px;line-height:1.5}#set .row{display:flex;gap:10px;align-items:center}#set .row .k{flex:1;height:52px;font-size:17px}#set .row span{width:4em;opacity:.75}
+#set .s.sel{outline:3px solid #e8b04a}#close{background:#2a6b6e}
+body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
 @media (orientation:portrait){#rot{display:flex;position:fixed;inset:0;z-index:8;background:#0a1a1b;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:30px;line-height:1.7}}
 </style>
 </head>
@@ -34,7 +38,7 @@ html,body{margin:0;height:100%;background:#0a1a1b;color:#e8f1f0;font-family:syst
 <div id="app">
   <div class="side"><button class="k" id="nos">氮氣<small>加速</small></button><button class="k" id="brk">煞車<small>倒車</small></button></div>
   <div id="mid">
-    <div id="top"><button class="k" id="pz">暫停</button><button class="k" id="vw">視角</button><button class="k" id="cal">校正</button><button class="k" id="inv">反向</button></div>
+    <div id="top"><button class="k" id="pz">暫停</button><button class="k" id="vw">視角</button><button class="k" id="gear">設定</button></div>
     <div id="wheelBox"><svg id="wheel" viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="#3f6e70" stroke-width="9"/><path d="M-40 4 L-12 6 L-6 30 M40 4 L12 6 L6 30" stroke="#3f6e70" stroke-width="8" fill="none" stroke-linecap="round"/><circle r="11" fill="#3f6e70"/><rect x="-3" y="-49" width="6" height="11" rx="2" fill="#e8b04a"/></svg><div id="spd">0<small>km/h</small></div></div>
     <div id="steerBtns"><button class="k" id="sl">◀</button><button class="k" id="sr">▶</button></div>
     <div id="nav"><button class="k" id="up">▲</button><button class="k" id="dn">▼</button><button class="k" id="ok">確定</button><button class="k" id="bk">返回</button></div>
@@ -42,6 +46,11 @@ html,body{margin:0;height:100%;background:#0a1a1b;color:#e8f1f0;font-family:syst
   </div>
   <div class="side"><button class="k" id="hb">甩尾<small>手煞車</small></button><button class="k" id="gas">油門</button></div>
 </div>
+<div id="set" hidden><h2>方向盤設定</h2>
+  <div class="row"><button class="k" id="cal">校正正中</button><button class="k" id="inv">轉向反向</button></div>
+  <div class="row"><span>靈敏度</span><button class="k s" data-r="26">靈敏</button><button class="k s" data-r="38">標準</button><button class="k s" data-r="52">穩定</button></div>
+  <p>把手機擺正按「校正正中」。往右傾車子卻往左轉，就按「轉向反向」。</p>
+  <div class="row"><button class="k" id="close">完成</button></div></div>
 <div id="rot">請把手機轉成橫向<br><small>像握方向盤一樣拿著</small></div>
 <div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手按油門、左手按煞車。</p><button id="start">開始</button></div>
 <script src="lib/mqtt.min.js"></script>
@@ -56,10 +65,12 @@ let cfg={c:0,inv:false,rng:38};try{cfg={...cfg,...JSON.parse(localStorage.getIte
 const keep=()=>{try{localStorage.setItem('yl-pad',JSON.stringify(cfg))}catch{}};
 const held=new Set();let ang=0,raw=0,sensor=false,seq=0,pc=null,dc=null,linked=false,lastS=0,cs=[];
 /* 多指觸控：每個按鈕各自追蹤按下與放開 */
-for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
+for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
-function tap(id){if(id==='cal'){cfg.c=raw;keep();st('已校正：目前的角度就是正中','ok')}if(id==='inv'){cfg.inv=!cfg.inv;keep();$('inv').textContent=cfg.inv?'反向✓':'反向'}}
-$('inv').textContent=cfg.inv?'反向✓':'反向';
+function tap(id){if(id==='cal'){cfg.c=raw;keep();flash('已校正，現在的角度就是正中')}if(id==='inv'){cfg.inv=!cfg.inv;keep();marks()}if(id==='gear')$('set').hidden=false;if(id==='close')$('set').hidden=true}
+for(const b of document.querySelectorAll('.s'))b.addEventListener('pointerdown',()=>{cfg.rng=+b.dataset.r;keep();marks()});
+function marks(){$('inv').textContent=cfg.inv?'轉向反向 ✓':'轉向反向';for(const b of document.querySelectorAll('.s'))b.classList.toggle('sel',+b.dataset.r===cfg.rng)}marks();
+let note='',noteT=0;function flash(t){note=t;noteT=performance.now()+1800}
 function st(t,c=''){$('st').textContent=t;$('st').className=c}
 /* 重力換算成螢幕座標，算出方向盤轉了幾度 */
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;sensor=true;
@@ -71,31 +82,36 @@ function steer(){let d=raw-cfg.c;d=((d+540)%360)-180;if(cfg.inv)d=-d;d=-d;const 
 const T=RBASE+'pad/'+code+'/';
 function send(m){const s=JSON.stringify({id:me,...m});for(const c of cs)if(c.connected)c.publish(T+'p',s,{qos:0})}
 function recv(txt){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)return;
-  if(m.t==='ok'){if(!linked){linked=true;st('已連線（中繼）','ok')}}
-  else if(m.t==='o'){try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-    p.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>{dc=ch;st('已連線（直連）','ok')};ch.onclose=()=>{if(dc===ch){dc=null;st('已連線（中繼）','ok')}};ch.onmessage=x=>{try{fb(JSON.parse(x.data))}catch{}}};
+  if(m.t==='ok'){linked=true}
+  else if(m.t==='o'&&window.RTCPeerConnection){try{pc?.close()}catch{}const p=pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    p.ondatachannel=e=>{const ch=e.channel;ch.onopen=()=>{dc=ch};ch.onclose=()=>{if(dc===ch)dc=null};ch.onmessage=x=>{try{fb(JSON.parse(x.data))}catch{}}};
     p.onicecandidate=e=>{if(e.candidate&&pc===p)send({t:'i',c:e.candidate})};
     p.setRemoteDescription(m.sdp).then(()=>p.createAnswer()).then(a=>p.setLocalDescription(a)).then(()=>send({t:'a',sdp:p.localDescription})).catch(()=>{})}
   else if(m.t==='i'&&pc&&m.c)pc.addIceCandidate(m.c).catch(()=>{});
   else if(m.t==='s')fb(m)}
 /* 電腦回傳：車速、撞擊、甩尾 → 顯示與震動 */
-function fb(m){lastS=performance.now();if(!linked){linked=true;st('已連線','ok')}$('spd').firstChild.textContent=m.v|0;if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
+let rtt=0,pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;const t0=sentAt[(m.q|0)&255];if(m.q&&t0)rtt=rtt?rtt*.8+(now-t0)*.2:now-t0;
+  if(m.s&&m.s!==pcState){pcState=m.s;document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
 function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 QR Code','bad');return}if(!window.mqtt){st('載入失敗，請重新整理','bad');return}
   cs=RELAYS.map(u=>{const c=mqtt.connect(u,{clientId:'yq'+me,clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
-    c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>recv(b.toString()));c.on('error',()=>{});return c});
+    c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>{try{recv(b.toString())}catch{}});c.on('error',()=>{});return c});
   setInterval(()=>{if(!linked)send({t:'hi'});else if(performance.now()-lastS>3000&&!dc)send({t:'hi'})},1500)}
 /* 每一幀送出操作：直連時 60 次／秒，中繼時 20 次／秒 */
-let lastF=0;function loop(t){requestAnimationFrame(loop);const v=steer();$('wheel').style.transform='rotate('+(v*120)+'deg)';
-  const H=k=>held.has(k),bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0);
-  const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];
-  if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(f))}catch{}}else if(t-lastF>48){lastF=t;send({t:'f',f})}}
+const sentAt=new Array(256);let lastF=0;
+function tick(){const t=performance.now(),v=steer(),H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0);
+  const direct=dc&&dc.readyState==='open';if(!direct&&t-lastF<32)return;lastF=t;
+  const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];sentAt[seq&255]=t;
+  if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f})}
+function loop(){requestAnimationFrame(loop);$('wheel').style.transform='rotate('+(ang*120)+'deg)';const t=performance.now();
+  if(t<noteT)st(note,'ok');else if(!linked)st('正在連線電腦…');else if(t-lastS>2500)st('電腦沒有回應：請確認電腦上的遊戲畫面開著','bad');
+  else st('已連線（'+(dc&&dc.readyState==='open'?'直連':'中繼')+'）・延遲 '+Math.round(rtt)+' 毫秒',rtt>250?'bad':'ok')}
 $('start').onclick=async()=>{
   try{if(typeof DeviceMotionEvent?.requestPermission==='function')await DeviceMotionEvent.requestPermission()}catch{}
   try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'})}catch{}
   try{await screen.orientation?.lock?.('landscape')}catch{}
   try{let w=await navigator.wakeLock?.request('screen');document.addEventListener('visibilitychange',async()=>{if(!document.hidden)try{w=await navigator.wakeLock.request('screen')}catch{}})}catch{}
-  $('cover').style.display='none';connect();requestAnimationFrame(loop);
-  setTimeout(()=>{if(!sensor){$('steerBtns').style.display='flex';$('wheelBox').style.width='min(26vh,100%)';st('這支手機沒有傾斜感測，改用 ◀ ▶ 轉向')}},1500)};
+  $('cover').style.display='none';connect();setInterval(tick,16);requestAnimationFrame(loop);
+  setTimeout(()=>{if(!sensor){$('steerBtns').style.display='flex';$('wheelBox').style.width='min(26vh,100%)';flash('這支手機沒有傾斜感測，改用 ◀ ▶ 轉向')}},1500)};
 addEventListener('pagehide',()=>send({t:'bye'}));
 if(!code)$('cv').textContent='請用手機相機掃描電腦遊戲「手機方向盤」裡的 QR Code。';
 </script>

@@ -71,3 +71,4 @@
 @media (pointer:coarse){#turn{left:14px;top:208px;padding:2px 10px 2px 6px}#turn b{font-size:24px}#turn i{width:26px;height:26px}}
 @media (pointer:coarse) and (max-aspect-ratio:3/4){#turn{top:224px}#coach.tip{left:50%;top:auto;bottom:calc(300px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;text-align:center;background:#0a2a2bb8}#msg,#msg.long{font-size:28px}}
 @media (pointer:coarse) and (max-height:480px){#turn{left:100px;top:112px}#coach.tip{left:auto;right:16px;top:74px;max-width:220px;text-align:right;font-size:13px}#msg,#msg.long{font-size:26px}}
+#padBadge{left:50%;top:10px;transform:translateX(-50%);font:600 12px/1 var(--num);padding:5px 10px;border-radius:10px;background:#0a2a2bb0;color:#9fe8c0;letter-spacing:.05em}

@@ -27,7 +27,7 @@ const CAPS=[['gas','↑','RT','油門'],['brk','↓','LT','煞車'],['x','← �
 CAPS.forEach(([k,,,n])=>{const d=document.createElement('div');d.id='c_'+k;d.append(document.createElement('kbd'),n);$('caps').append(d)});
 const keyName=k=>{const c=CAPS.find(c=>c[0]===k);if(phoneOn)return k==='x'?'傾斜手機':'手機「'+c[3]+'」';return touchOn?(k==='x'?(opt.tsteer?'左下箭頭':'左側拖曳'):'「'+c[3]+'」鈕'):padOn?c[2]:c[1]};
 let want=[];
-function caps(showIt){$('caps').hidden=!showIt;const on={gas:inp.gas>.3,brk:inp.brk>.3,x:Math.abs(inp.x)>.3,hb:inp.hb,nos:inp.nos};
+function caps(showIt){if(phoneOn)showIt=false;$('caps').hidden=!showIt;const on={gas:inp.gas>.3,brk:inp.brk>.3,x:Math.abs(inp.x)>.3,hb:inp.hb,nos:inp.nos};
   if(showIt)for(const[k,a,b]of CAPS){const d=$('c_'+k);d.className=(on[k]?'on ':'')+(want.includes(k)?'want':'');d.hidden=padOn&&!b;const t=padOn?b:a;if(d.firstChild.textContent!==t)d.firstChild.textContent=t}
   for(const[i,k]of[['tGas','gas'],['tBrk','brk'],['tHb','hb'],['tNos','nos'],['wheel','x']])$(i).classList.toggle('want',want.includes(k))}
 function coach(t,d,why){const c=$('coach');c.hidden=!t&&!d;const s=[t,d,why].join('|');if(c.dataset.s===s)return;c.dataset.s=s;c.className=state==='count'?'cnt':opt.mode==='learn'?'':'tip';c.replaceChildren();if(why){const e=document.createElement('em');e.textContent=why;c.append(e)}if(t){const b=document.createElement('b');b.textContent=t;c.append(b)}if(d)c.append(d)}
