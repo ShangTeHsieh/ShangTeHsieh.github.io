@@ -72,7 +72,12 @@ const LRN={B:4,cur:null,key:null,data:(()=>{try{return JSON.parse(localStorage.g
     this.data[this.key]={t:+perLap.toFixed(2),v:c.v.map(x=>Math.round(x*10)/10),w:c.w.map(x=>Math.round(x*10)/10)};try{localStorage.setItem('yl-learn',JSON.stringify(this.data))}catch{}return true},
   get(){return opt.learn&&this.key&&opt.mode!=='net'&&state!=='watch'?this.data[this.key]:null},
   clear(){this.data={};try{localStorage.removeItem('yl-learn')}catch{}}};
-const LFAC=[.9,.955,.99,1.02];
+const LFAC=[.86,.9,.94,.97];
+/* 自動平衡：同一條路、同一難度，連續輸就讓對手慢一點，贏了再慢慢調回來，不會越學越打不贏 */
+const BAL={d:(()=>{try{return JSON.parse(localStorage.getItem('yl-bal')||'{}')}catch{return{}}})(),k(){return LRN.key?LRN.key+'|'+opt.level:null},
+  f(){const k=this.k();return state==='watch'||opt.mode==='net'||!k?1:this.d[k]??1},
+  up(rank){const k=this.k();if(!k)return 0;const o=this.d[k]??1,n=rank===1?Math.min(1.02,o+.008):rank<=3?mix(o,1,.15):Math.max(.9,o-.022);this.d[k]=+n.toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
+  clear(){this.d={};try{localStorage.removeItem('yl-bal')}catch{}}};
 function foeTune(){const t=opt.mode==='net'||state==='watch'||typeof runTune==='undefined'?[1,1,1,1]:runTune;return[clamp(t[0],.5,1.7),1+(Math.sqrt(clamp(t[1],.5,1.7))-1)*.85]}
 /* 名稱、過彎係數、馬力、氮氣力道、玩家領先時的追擊力道 */
 const LEVELS=[['新手',.875,.955,0,.025],['職業',.92,.98,3,.03],['狂熱',.975,1.01,5.5,.035],['傳奇',1.015,1.04,8,.04]];
@@ -83,7 +88,7 @@ function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state=
   const mood=(hsh(o.s/90|0,o.skill*1000|0,o.form|0)-.5)*.05,L=LRN.get(),f=W?.9+o.skill+clamp(gap/150,-.1,.12):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0);
   const cn=o.s/90|0,oops=!W&&hsh(cn,o.form|0,7)<.03+.03*(o.agg??1)&&Math.abs(r.k)>.006;
   let goal=paceAt(o.s+4)*f*tg*(oops?.9:1)*(Math.abs(r.k)>.004?o.cs??1:1)*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)*(oops?-.6:1)+o.off,draft=0;
-  if(L&&!W){const i=LRN.bin(o.s+4),j=LRN.bin(o.s+24),lv2=L.v[i]??L.v.at(-1);if(lv2>4){goal=mix(goal,lv2*LFAC[lv]*(1+o.skill*1.3+mood)*(oops?.9:1)*(o.s>LEN?.5:1),.7)}line=mix(line,(L.w[j]??0)+o.off*.6,.55)}
+  if(L&&!W){const i=LRN.bin(o.s+4),j=LRN.bin(o.s+24),lv2=L.v[i]??L.v.at(-1);if(lv2>4){goal=mix(goal,lv2*LFAC[lv]*(1+o.skill*.8+mood*.5)*(oops?.9:1)*(o.s>LEN?.5:1),.55)}line=mix(line,(L.w[j]??0)+o.off*.6,.55)}
   for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s),dw=Math.abs(q.w-o.w);
     if(d>4&&d<22&&dw<1.6)draft=1;
     if(d>0&&d<9+o.v*.35&&dw<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&dw<1.8)goal=Math.min(goal,q.v)}
@@ -97,7 +102,7 @@ function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state=
   o.nos??=.4;o.nt??=.4+hsh(o.form|0,11,5)*.35;const free=paceAt(o.s+Math.max(40,o.v*1.3))*f>o.v+5,duel=lv>0&&Math.abs(gap)<45&&(gap>0?gap<40:me.v>o.v-1);
   o.on=!W&&nz2>0&&free&&o.v>22&&(o.on?o.nos>0:o.nos>(duel?.25:o.nt));o.nos=clamp(o.nos+(o.on?-.34:.03+.03*(1-o.ds)+(Math.abs(o.slip)>.14?.26:0))*dt,0,1);
   const p=W?1:(pw+o.skill*.6)*tp*(o.ss??1),acc=W?clamp(15-.17*o.v,3.6,14):Math.max(1,ACCEL(o.v)*p+(o.on?nz2:0)+draft*2.4-.35-.00118*o.v*o.v+r.g*9.8);
-  o.v+=clamp(goal-o.v,-18*dt,acc*dt);o.s+=o.v*dt/Math.max(.45,1-r.k*o.w);
+  goal*=BAL.f();o.v+=clamp(goal-o.v,-18*dt,acc*dt);o.s+=o.v*dt/Math.max(.45,1-r.k*o.w);
   const dw=clamp((clamp(line*kW(o.s),-HW(o.s)+.2,HW(o.s)-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12))+o.slip;o.brk=o.v>goal+.6;o.st=Math.atan2(dw,Math.max(o.v,12))*3-o.slip*1.6}
 /* 單獨跑一趟要多久：排位賽用 */
 function soloTime(skill,off,form,lv){const o={...newCar(),s:40,skill,off,form,ref:40};let t=0;while(o.s<LEN&&t<900){o.ref=o.s;driveRival(o,[],1/60,lv);t+=1/60}return t}

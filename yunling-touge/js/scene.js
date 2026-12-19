@@ -84,13 +84,16 @@ function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],H=Math.round(W*
   if(st!=='endurance')roundel(door,(belt+.4)/2,40);
   text('雲嶺疾走',z1-.75,belt-.1,26,st==='split'?'#fff':A2);text('TOUGE RACING',z0+.8,.36,20,'#fff');
   const tx=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};return{side:tx(cs),top:tx(ct),z:new T.Vector2(z0,z1)}}
-function liveryMat(base,L,node){const m=base.clone();const sc=node.scale.x,tr=node.position.clone();
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z}});
+/* 泥巴：uDirt 0~1，越下面越髒，顏色跟著路面 */
+const DIRTC={value:new T.Color(0x6a5238)};
+function liveryMat(base,L,node,D){const m=base.clone();const T0=node.userData.T0??={s:node.scale.x,p:node.position.clone()},sc=T0.s,tr=T0.p;D??={value:0};
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z},uDirt:D,uDC:DIRTC});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uS;uniform vec3 uT;varying vec3 vCP;varying vec3 vCN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCP=position*uS+uT;vCN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uSide;uniform sampler2D uTop;uniform vec2 uZ;varying vec3 vCP;varying vec3 vCN;').replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs3(i),hs3(i+vec3(1,0,0)),f.x),mix(hs3(i+vec3(0,1,0)),hs3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs3(i+vec3(0,0,1)),hs3(i+vec3(1,0,1)),f.x),mix(hs3(i+vec3(0,1,1)),hs3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nuniform float uDirt;uniform vec3 uDC;uniform sampler2D uSide;uniform sampler2D uTop;uniform vec2 uZ;varying vec3 vCP;varying vec3 vCN;').replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 n=normalize(vCN);float zs=(vCP.z-uZ.x)/(uZ.y-uZ.x);float ws=smoothstep(.3,.65,abs(n.x)),wt=smoothstep(.35,.75,n.y);
 vec4 a=texture2D(uSide,vec2(vCP.x<0.?zs:1.-zs,clamp(vCP.y/1.6,0.,1.)));vec4 b=texture2D(uTop,vec2(vCP.x*.5+.5,zs));
-float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));}`)};
+float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));
+if(uDirt>0.){float nz=vn(vCP*vec3(5.,8.,5.))*.6+vn(vCP*vec3(21.,29.,21.))*.4;float h=(1.-smoothstep(.2+.42*uDirt,.5+.5*uDirt,vCP.y+(nz-.5)*.3))*min(1.,uDirt*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,uDC*(.75+.5*nz),clamp(h*(.6+.45*nz),0.,.88));}}`)};
   m.customProgramCacheKey=()=>'livery';return m}
 /* 高速輪框模糊圓盤 */
 const BLUR=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),g=x.createRadialGradient(64,64,6,64,64,62);
@@ -106,7 +109,7 @@ function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useMod
 function setLook(c,lk){c.paint=parseInt(lk.pc.slice(1),16);c.trim=parseInt(lk.tc.slice(1),16);c.liv={...c.liv,st:lk.st,n:lk.n};if(MODELS[c.kind])useModel(c)}
 function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
   const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone();L.m=tl;
-  const Lv=livery(c,M),pmN=liveryMat(pm,Lv,M.car),pmF=liveryMat(pm,Lv,M.carL);
+  const Lv=livery(c,M),pmN=liveryMat(pm,Lv,M.car,c.dU??={value:0}),pmF=liveryMat(pm,Lv,M.carL,c.dU);
   const dress=(o,p2=pm)=>{o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.material=m.material.name==='Paint'?p2:m.material.name==='TailLamp'?tl:m.material});return o};
   const lod=(a,b,d,pa,pb)=>{const l=new T.LOD(),f=dress(b.clone(),pb);f.traverse(m=>{if(m.isMesh)m.castShadow=false});l.addLevel(dress(a.clone(),pa),0);l.addLevel(f,d);return l};
   const body=lod(M.car,M.carL,c===CARS[0]?60:16,pmN,pmF);g.add(body);c.mdl.push(body);
