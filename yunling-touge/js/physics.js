@@ -40,8 +40,8 @@ function drive(c,inp,dt,tune,assist){
   c.v=clamp(v+acc*dt,0,84); c.s+=ds; c.w+=Math.sin(c.d)*v*dt;
   if(Math.abs(c.slip)>.16&&v>9)c.dist+=ds;
   c.max=Math.max(c.max,c.v); c.hit=Math.max(0,c.hit-dt); c.brk=inp.brk||inp.hb; c.hb=inp.hb;
-  if(Math.abs(c.w)>HALF-.12&&c.v>9)c.v-=16*dt;
-  if(Math.abs(c.w)>HALF){const m=Math.sign(c.w);c.w=m*HALF;
+  const hw=HW(c.s);if(Math.abs(c.w)>hw-.12&&c.v>9)c.v-=16*dt;
+  if(Math.abs(c.w)>hw){const m=Math.sign(c.w);c.w=m*hw;
     if(c.d*m>0){const bump=Math.sin(Math.abs(c.d))*c.v;if(bump>1.5&&!c.hit){c.hit=.45;c.v-=bump*2.6;thud(bump);if(c===me)spark(c.w>0?1:-1)}c.d=-m*.02;c.h=c.d+c.slip*.4}}
 }
 /* 示範駕駛：主畫面展示，也用來驗證賽道跑得完 */
@@ -98,9 +98,9 @@ function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state=
   o.on=!W&&nz2>0&&free&&o.v>22&&(o.on?o.nos>0:o.nos>(duel?.25:o.nt));o.nos=clamp(o.nos+(o.on?-.34:.03+.03*(1-o.ds)+(Math.abs(o.slip)>.14?.26:0))*dt,0,1);
   const p=W?1:(pw+o.skill*.6)*tp*(o.ss??1),acc=W?clamp(15-.17*o.v,3.6,14):Math.max(1,ACCEL(o.v)*p+(o.on?nz2:0)+draft*2.4-.35-.00118*o.v*o.v+r.g*9.8);
   o.v+=clamp(goal-o.v,-18*dt,acc*dt);o.s+=o.v*dt/Math.max(.45,1-r.k*o.w);
-  const dw=clamp((clamp(line,-HALF+.2,HALF-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12))+o.slip;o.brk=o.v>goal+.6;o.st=Math.atan2(dw,Math.max(o.v,12))*3-o.slip*1.6}
+  const dw=clamp((clamp(line*kW(o.s),-HW(o.s)+.2,HW(o.s)-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12))+o.slip;o.brk=o.v>goal+.6;o.st=Math.atan2(dw,Math.max(o.v,12))*3-o.slip*1.6}
 /* 單獨跑一趟要多久：排位賽用 */
 function soloTime(skill,off,form,lv){const o={...newCar(),s:40,skill,off,form,ref:40};let t=0;while(o.s<LEN&&t<900){o.ref=o.s;driveRival(o,[],1/60,lv);t+=1/60}return t}
 function hitPair(a,b){const ds=dS(a.s-b.s),dx=a.w-b.w,ox=1.8-Math.abs(dx),os=4.15-Math.abs(ds);if(ox<=0||os<=0)return;const mine=a===me||b===me;
-  if(ox<os*.6){const m=Math.sign(dx)||1;a.w=clamp(a.w+m*ox/2,-HALF,HALF);b.w=clamp(b.w-m*ox/2,-HALF,HALF);if(mine&&time-lastHit>.5){lastHit=time;thud(3);spark(a===me?-m:m);me.hit=Math.max(me.hit,.12)}}
+  if(ox<os*.6){const m=Math.sign(dx)||1;a.w=clamp(a.w+m*ox/2,-HW(a.s),HW(a.s));b.w=clamp(b.w-m*ox/2,-HW(b.s),HW(b.s));if(mine&&time-lastHit>.5){lastHit=time;thud(3);spark(a===me?-m:m);me.hit=Math.max(me.hit,.12)}}
   else{const m=Math.sign(ds)||1,rel=(b.v-a.v)*m;a.s+=m*os/2;b.s-=m*os/2;if(rel>0){a.v+=m*rel*.62;b.v-=m*rel*.62;if(mine&&rel>2){thud(rel);spark(0);me.hit=Math.max(me.hit,.2)}}}}
