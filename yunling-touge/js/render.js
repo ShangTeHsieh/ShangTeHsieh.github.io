@@ -20,7 +20,7 @@ function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&
 /* 後照鏡：朝後方再畫一次到貼圖，左右翻轉後貼回畫面上方 */
 const mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
 mG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mS.add(new T.Mesh(mG,new T.MeshBasicMaterial({map:mRT.texture,fog:false,depthTest:false})));let mN=0;
-function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')return;const r=at(me.s),P=g.position,A=r.a+me.d*.5+me.slip*.3;
+function mirror(g){if(!mirR||qual()===0||state==='end'||state==='menu'||state==='watch')return;const r=at(me.s),P=g.position,A=r.a+me.d*.5+me.slip*.3;
   if(mN++%(opt.gfx?2:4)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);gl.setRenderTarget(mRT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;sL.visible=s}
   gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,innerWidth,innerHeight);gl.autoClear=true}
 let ca=0,fov=60;const look=new T.Vector3();
@@ -42,7 +42,8 @@ let ckL=null,ckW=0;function cockpit(){const on=opt.view===2&&ckW>.92&&(state==='
 let slow=0,fA=0,fN=0,fW=0;
 function qual(){return Math.max(0,opt.gfx-slow)}
 function watchFps(dt,t){if(document.hidden||state==='pause'||dt<=0)return;if(fW<60){fW++;return}fA+=dt;if(++fN<100)return;const a=fA/fN;fA=fN=0;if(a>.0245&&qual()>0&&!window.noAuto){slow++;fW=0;size()}}
-function size(){const Q=qual(),sh=Q>0;if(sun.castShadow!==sh)sun.castShadow=sh;gl.setPixelRatio(Math.min(devicePixelRatio,[1,1.5,2][Q]));gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
+/* 0 極速：解析度降到 6 成、沒有影子和後照鏡；1 省電：原解析度、沒有影子 */
+function size(){const Q=qual(),sh=Q>1;if(sun.castShadow!==sh)sun.castShadow=sh;gl.setPixelRatio(Q?Math.min(devicePixelRatio,[1,1,1.5,2][Q]):.6);gl.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
 let last=performance.now(),acc=0;const H=1/120;
 function loop(t){ requestAnimationFrame(loop);const dt=clamp((t-last)/1000,0,.1);last=t;readInput();netFrame(t);watchFps(dt,t);
   acc+=dt;while(acc>=H){tick(H);acc-=H} frame(state==='pause'?0:dt,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }

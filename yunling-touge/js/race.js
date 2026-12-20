@@ -35,7 +35,7 @@ function lessonTick(dt){const L=lesson,S=L.i>=3&&L.i<6?.72:1;time+=dt;L.t+=dt;co
   else{want=['gas','nos'];coach('7／7　氮氣','剛才甩尾已經存了氮氣。'+(A?'':'踩住油門，')+'按住 '+keyName('nos')+' 衝刺');if(me.on)L.h=(L.h||0)+dt;if(L.h>1.1){state='end2';want=[];coach();caps(false);opt.learned=true;save();beep(1175,.6);
     show({title:'教學完成',text:'甩尾、跟在前車後方和超車都會累積氮氣。',buttons:[['開始比賽',()=>{lesson=null;opt.mode='race';save();runTrack=pickTrack();start()}],['再練甩尾',()=>{lesson=null;startLesson(3)}],['主選單',home]]})}}
 }
-const layout=()=>{touchMode();const on=opt.mir&&(opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'||opt.mode==='net'||opt.mode==='ghost');$('hud').classList.toggle('m',on);for(const i of['tl','tr','bar','map'])$(i).hidden=opt.mode==='learn';const b=$('mir').getBoundingClientRect();mirR=on&&b.width?{x:b.left+4,y:innerHeight-b.bottom+4,w:b.width-8,h:b.height-8}:null};
+const layout=()=>{touchMode();const on=opt.mir&&(typeof qual!=='function'||qual()>0)&&(opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'||opt.mode==='net'||opt.mode==='ghost');$('hud').classList.toggle('m',on);for(const i of['tl','tr','bar','map'])$(i).hidden=opt.mode==='learn';const b=$('mir').getBoundingClientRect();mirR=on&&b.width?{x:b.left+4,y:innerHeight-b.bottom+4,w:b.width-8,h:b.height-8}:null};
 let mirR=null,tipT=0,tipS='';
 function tips(dt){ if(opt.mode==='learn')return;if(auto){caps(false);return coach('','電腦代駕中，按任意方向或踏板接手')}want=[];if(state!=='race'&&state!=='count'||!opt.hint||msgT>0&&state==='race'){coach();caps(opt.hint&&state==='count');return}
   caps(time<14);if(state==='count')return coach('',cnt>1.2?'綠燈亮起前一刻按'+(touchOn&&opt.autoGas?'住 '+keyName('nos'):'住 '+keyName('gas'))+'，可以完美起步':'準備起步');
