@@ -30,8 +30,8 @@ function lessonTick(dt){const L=lesson,S=L.i>=3&&L.i<6?.72:1;time+=dt;L.t+=dt;co
   else if(L.i===2){want=['brk'];coach('3／7　煞車','按住 '+keyName('brk')+'，減到 60 km/h 以下。進急彎前都要先煞車');if(me.v<16.5&&inp.brk)step2(3)}
   else if(L.i===3){const go=me.s>LB.s-14;want=go?['gas','x','hb']:['gas'];coach(go?'就是現在':'4／7　甩出車尾',go?X+'，同時點一下 '+H:'前面是右彎。'+(A?'':'踩住 '+G+'，')+'等提示出現再動作',L.why);
     if(me.dm>0&&me.slip>.2)step2(4);else if(me.dm<0)bad('方向反了，這個彎要往右');else if(me.hit>.2||me.s>LB.s+95)bad(inp.hb||L.t<2?'方向要先按住，再點甩尾鍵':'沒甩出來：方向和甩尾鍵要一起按')}
-  else if(L.i===4){want=['gas','x'];coach('5／7　維持甩尾','放開 '+H+(A?'，左手繼續往右':'，油門和右轉繼續按住'));if(me.dm)L.h=(L.h||0)+dt;if(L.h>1.25){L.h=0;step2(5)}else if(!me.dm){L.h=0;bad(me.hit>.2?'撞到護欄了，甩尾鍵點一下就好，不要一直按':!inp.gas?'油門放掉就會停止甩尾':'方向太早放開了')}}
-  else if(L.i===5){want=['gas'];coach('6／7　回正出彎',(touchOn?'放開左手':padOn?'放開搖桿':'放開方向鍵')+'，車頭馬上回正。踩煞車或往反方向點一下也可以');if(!me.dm&&Math.abs(me.slip)<.08){step2(6)}else if(me.hit>.2||L.t>5)bad('出彎時記得放開方向')}
+  else if(L.i===4){want=['gas','x'];coach('5／7　維持甩尾','放開 '+H+(A?'，左手繼續往右':'，油門和右轉繼續按住')+'。方向打越多越往內切，稍微反打角度會變淺、往外走；太快可以輕踩煞車，不會中斷甩尾');if(me.dm)L.h=(L.h||0)+dt;if(L.h>1.25){L.h=0;step2(5)}else if(!me.dm){L.h=0;bad(me.hit>.2?'撞到護欄了，甩尾鍵點一下就好，不要一直按':!inp.gas?'油門放掉就會停止甩尾':'方向太早放開了')}}
+  else if(L.i===5){want=['gas'];coach('6／7　回正出彎',(touchOn?'放開左手':padOn?'放開搖桿':'放開方向鍵')+'，車頭馬上回正。往反方向持續打一下也可以');if(!me.dm&&Math.abs(me.slip)<.08){step2(6)}else if(me.hit>.2||L.t>5)bad('出彎時記得放開方向')}
   else{want=['gas','nos'];coach('7／7　氮氣','剛才甩尾已經存了氮氣。'+(A?'':'踩住油門，')+'按住 '+keyName('nos')+' 衝刺');if(me.on)L.h=(L.h||0)+dt;if(L.h>1.1){state='end2';want=[];coach();caps(false);opt.learned=true;save();beep(1175,.6);
     show({title:'教學完成',text:'甩尾、跟在前車後方和超車都會累積氮氣。',buttons:[['開始比賽',()=>{lesson=null;opt.mode='race';save();runTrack=pickTrack();start()}],['再練甩尾',()=>{lesson=null;startLesson(3)}],['主選單',home]]})}}
 }

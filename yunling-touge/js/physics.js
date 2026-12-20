@@ -15,22 +15,22 @@ function drive(c,inp,dt,tune,assist){
   const cap=LATG*SURF*gr*(1-.2*dr*(inp.brk&&Math.abs(c.st)>.5&&v>18?1:0))*(inp.hb?1-.68*Math.min(dr,1.2):1-.42*dr*sliding*inp.gas)*(1-.12*inp.brk);
   /* 甩尾狀態：按住方向再點手煞車進入。放開方向、反打、踩煞車、收油門，或彎道結束，都會立刻進入回正 */
   if(!inp.hb)c.lock=false;
-  if(!c.dm&&!c.lock&&inp.hb&&Math.abs(c.st)>.3&&v>15&&!c.hit){c.dm=Math.sign(c.st);c.rel=c.str=0;c.rec=0;c.lock=true;c.trail=inp.brk>.3}
+  if(!c.dm&&!c.lock&&inp.hb&&Math.abs(c.st)>.3&&v>15&&!c.hit){c.dm=Math.sign(c.st);c.rel=c.str=c.cs=0;c.rec=0;c.lock=true;c.trail=inp.brk>.3}
   if(!(inp.brk>.3))c.trail=false;
   const q=c.st*c.dm;
   if(c.dm){const raw=inp.x*c.dm,bend=Math.max(r.k*c.dm,at(c.s+v*.35).k*c.dm)>.0015;
-    c.rel=raw<.12||!inp.gas&&!c.trail?c.rel+dt:0;c.str=bend?0:c.str+dt;
-    if(raw<-.2||c.rel>.16||inp.brk>.3&&!c.trail||c.str>.3||v<11||c.hit>.2){c.dm=0;c.rec=.45}}
+    c.rel=Math.abs(raw)<.12||!inp.gas&&!(inp.brk>.3)?c.rel+dt:0;c.str=bend?0:c.str+dt;c.cs=raw<-.2?(c.cs||0)+dt*(raw<-.75?2:1):0;
+    if(c.cs>.32||c.rel>.22||c.str>.3||v<11||c.hit>.2){c.dm=0;c.rec=.32}}
   let yaw=c.st*sn*v/(4+v*v*.047)*(inp.hb?2.1:1)-sl*(inp.hb?.9:1.35);
   if(assist)yaw+=(.4*r.k*v-c.h*.6)*clamp(v/12,0,1);
   let turn=clamp(sl*7.5,-cap/Math.max(v,3),cap/Math.max(v,3));
   /* 甩尾路線：方向打越多越靠彎道內側，少打就放到外側；超過抓地力時用輪胎磨掉車速，而不是滑出去 */
   let scrub=0;
   if(c.dm){const g=LATG*SURF*gr,aim=c.dm*clamp(-4.4+9*q,-4.2,4),want=clamp((aim-c.w)*(assist?1.25:.9),-9,9),need=r.k*v+(Math.atan2(want,Math.max(v,8))-c.d)*(assist?4.5:3.2)*(.85+.15*sn);
-    const lim=g*(assist?1.7:1.45)/Math.max(v,3);turn=clamp(need,-lim,lim);scrub=clamp((Math.max(Math.abs(need),Math.abs(at(c.s+v*.4).k*v))*v-g*1.12)*1.5,0,27);
+    const lim=g*(assist?1.95:1.75)*(1+.25*Math.max(0,q))/Math.max(v,3);turn=clamp(need,-lim,lim);scrub=clamp((Math.max(Math.abs(need),Math.abs(at(c.s+v*.4).k*v))*v-g*1.05)*2.1,0,36);
     yaw=turn+(c.dm*(clamp(.2+.26*q,.06,.5)*(.6+.4*dr)+(inp.hb?.1:0))-sl)*5}
   /* 回正：車頭快速收回行進方向，期間減弱轉向，避免反向甩動 */
-  else if(c.rec>0){c.rec-=dt;const mx=cap/Math.max(v,3);turn=clamp((assist?r.k*v-c.d*1.6:0)+c.st*.3*sn,-mx,mx);yaw=turn-sl*10}
+  else if(c.rec>0){c.rec-=dt;const mx=cap*1.1/Math.max(v,3),st=c.st*sn*v/(4+v*v*.047);turn=clamp((assist?(r.k*v-c.d*1.2)*.6:0)+sl*5+st*.8,-mx,mx);yaw=st-sl*5}
   const ds=v*Math.cos(c.d)*dt/Math.max(.45,1+(-r.k*c.w));
   c.h+=yaw*dt-r.k*ds; c.d+=turn*dt-r.k*ds;
   c.h=c.d+clamp(c.h-c.d,-.85,.85); c.slip=c.h-c.d;
