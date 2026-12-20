@@ -12,7 +12,7 @@ const wipe=()=>{mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;f
 
 /* 把車隊放到指定位置 */
 function wPlace(s){const p=opt.w.play,v=p==='cruise'?16:Math.min(paceAt(s)*.8,45);me=newCar();me.s=s;me.v=v;me.w=p==='cruise'?4.3:0;me.gear=4;foes=[];
-  const n=p==='race'?5:p==='pack'?(opt.gfx?9:6):p==='cruise'?6:0;needCars(n);
+  const n=p==='race'?5:p==='pack'?(opt.gfx>1?9:6):p==='cruise'?6:0;needCars(n);
   for(let i=0;i<n;i++){const o={...newCar(),...(p==='pack'?{}:PERS[i%5]),name:FOES[i%5][0],skill:(FOES[i%5][3])*(p==='pack'?.6:1),off:[.6,-1,1.2,-.5,.2,1.6,-1.6,.9,-.2][i],form:Math.random()*1e4|0,v};
     if(p==='cruise'){o.way=i<4?-1:1;o.s=o.way<0?s+90+i*110:s+(i===4?70:-60);o.w=o.way*4.3;o.v=o.way<0?15+i:15.5}
     else{const k=i<Math.ceil(n/2)?i+1:-(i-Math.ceil(n/2)+1);o.s=Math.max(5,s+k*(p==='pack'?6.5:11));o.w=p==='pack'?[-4,0,4][(i+2)%3]:i%2?2.4:-2.4}

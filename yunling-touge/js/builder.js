@@ -217,7 +217,7 @@ const roofs=c=>{let m=stdC.get('r'+c);if(!m){m=new T.MeshLambertMaterial({color:
 /* 只保留目前這一條賽道，避免記憶體越用越多 */
 let world=null,wTime=0;
 function showWorld(k){wKey=k;if(world){wGroup.remove(world);world.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();for(const m of o.material?[o.material]:[])if(!m.userData.keep){m.map?.dispose();m.normalMap?.dispose();m.dispose()}})}world=buildWorld(k);wGroup.add(world)}
-function worldTick(dt){wTime+=dt;if(!world)return;const far=[420,700,900][qual()],gd=[0,130,200][qual()];for(const[m,s]of world.userData.chunks)m.visible=Math.abs(dS(s-me.s))<(m.userData.grass?gd:far);for(const f of world.userData.live)f(dt,wTime)}
+function worldTick(dt){wTime+=dt;if(!world)return;const far=[330,420,700,900][qual()]??700,gd=[0,0,130,200][qual()]??130;for(const[m,s]of world.userData.chunks)m.visible=Math.abs(dS(s-me.s))<(m.userData.grass?gd:far);for(const f of world.userData.live)f(dt,wTime)}
 
 /* Blender 地標模型：載入後若目前場景用到地標，就重建一次 */
 let LMK=null,FARM=null,lmUsed=0,wKey=null;

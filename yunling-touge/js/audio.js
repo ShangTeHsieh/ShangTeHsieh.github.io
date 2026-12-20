@@ -22,7 +22,7 @@ function audioOn(){ if(ac){ac.resume();return} const C=window.AudioContext||wind
   ac=new C({latencyHint:'balanced'});nBuf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=nBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   master=ac.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=10;master.attack.value=.004;master.release.value=.18;master.connect(ac.destination);probe=ac.createAnalyser();probe.fftSize=2048;pBuf=new Float32Array(2048);master.connect(probe);
   out=gain();musG=gain();amb=gain();for(const b of[out,musG,amb])b.connect(master);
-  voices=(opt.gfx?[0,1,2]:[0,1]).map(makeVoice);
+  voices=(opt.gfx>1?[0,1,2]:[0,1]).map(makeVoice);
   /* 胎聲：低沉摩擦＋兩道帶抖動的尖嘯 */
   const body=gain(),sq=gain(),tp=ac.createStereoPanner();tp.connect(out);chain(noiseSrc(),filt('bandpass',520,.9),body,tp);const b1=filt('bandpass',980,16),b2=filt('bandpass',1430,20),n=noiseSrc(),o=ac.createOscillator(),og=gain(.1);o.type='sawtooth';o.frequency.value=880;o.start();chain(n,b1,sq);chain(n,b2,sq);chain(o,og,filt('bandpass',1150,3),sq);sq.connect(tp);b1.frequency.automationRate=b2.frequency.automationRate='k-rate';const jit=gain(70);chain(noiseSrc(),filt('lowpass',22),jit);const jb=gain(9);jit.connect(jb);for(const x of[b1.frequency,b2.frequency,o.frequency])jb.connect(x);
   tyre={body,sq,b1,b2,o,pan:tp,v:0};
