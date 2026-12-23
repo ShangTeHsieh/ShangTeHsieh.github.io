@@ -117,4 +117,4 @@ requestAnimationFrame(loop);
 
 /* 朋友的車種與塗裝：只接受合法的值 */
 function remoteLook(o,q){const i=foes.indexOf(o),c=CARS[1+i];if(!c||i<0)return;const k=CARTYPES[q.k]?q.k:'fr',l=q.l||{},hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);o.kind=k;setKind(c,k);c._rl=1;
-  if(hx(l.pc)&&hx(l.tc))setLook(c,{pc:l.pc,tc:l.tc,st:['swoosh','endurance','stripes','split','checker'].includes(l.st)?l.st:'swoosh',n:Math.max(0,Math.min(99,Math.round(+l.n||0)))})}
+  if(hx(l.pc)&&hx(l.tc))setLook(c,{pc:l.pc,tc:l.tc,st:['swoosh','endurance','stripes','split','checker','retro','tech','plain'].includes(l.st)?l.st:'swoosh',n:Math.max(0,Math.min(99,Math.round(+l.n||0)))})}

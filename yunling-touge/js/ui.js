@@ -46,11 +46,30 @@ for(const[k,n,d]of MODES){const c=el('button','card');c.setAttribute('role','rad
 LEVELS.forEach(([n],i)=>{const b=el('button','',n);b.onclick=()=>setOpt('level',i);$('levels').append(b)});
 for(const n of[5,10,20,30]){const b=el('button','',n+' 分鐘');b.dataset.v=n;b.onclick=()=>setOpt('endT',n);$('enduSeg').append(b)}
 for(const n of[1,2,3]){const b=el('button','',n+' 圈');b.dataset.v=n;b.onclick=()=>setOpt('laps',n);$('lapSeg').append(b)}
-{const box=$('carList');for(const[h,ks]of[['超級跑車',['super','wedge','hyper','volt','speedster']],['賽道廠車',['gt','proto','rally','drift']],['街道跑車',['fr','grand','muscle','hatch','roadster']]]){box.append(el('h3','',h));for(const k of ks){const T0=CARTYPES[k],c=el('button','',T0.n);c.dataset.k=k;c.setAttribute('role','radio');c.onclick=()=>{setOpt('car',k);setKind(CARS[0],k)};box.append(c)}}}
+let carLook=()=>{};
+{const box=$('carList');for(const[h,ks]of[['超級跑車',['super','wedge','hyper','volt','speedster']],['賽道廠車',['gt','proto','rally','drift']],['街道跑車',['fr','grand','muscle','hatch','roadster']]]){box.append(el('h3','',h));for(const k of ks){const T0=CARTYPES[k],c=el('button','',T0.n);c.dataset.k=k;c.setAttribute('role','radio');c.onclick=()=>{setOpt('car',k);setKind(CARS[0],k);carLook(k)};box.append(c)}}}
 setKind(CARS[0],opt.car);
-{const PC=['#a00c06','#0d2f6b','#f4f1ea','#111214','#f2b632','#1c6b3a','#e85d10','#6c6f75','#3aa0e8','#7a1f8c'],TC=['#f2b632','#f4f1ea','#111214','#e8402a','#3aa0e8','#3ddc84'],ST={swoosh:'弧線',endurance:'耐久賽',stripes:'雙條紋',split:'雙色',checker:'方格'};
-  const lk=()=>({...{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7},...opt.look}),put=p=>{setOpt('look',{...lk(),...p});setLook(CARS[0],lk());mark()};
-  const mark=()=>{const L=lk();[...$('lkPaint').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.pc));[...$('lkTrim').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.tc));[...$('lkSt').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.st));$('lkN').value=L.n};
+/* 原廠配色：每台三種 [名稱, 車色, 配色, 樣式, 車號]；第一次選這台車就用第一種 */
+const FACT={super:[['烈日黃','#f2b632','#111214','plain',10],['競速紅','#a00c06','#f4f1ea','stripes',61],['海灣藍','#1a5cb0','#e85d10','split',23]],
+ wedge:[['熔岩橘','#e85d10','#111214','plain',12],['毒液綠','#5cae1c','#111214','swoosh',71],['午夜紫','#34145c','#f2b632','tech',12]],
+ hyper:[['皇家藍','#123a94','#e8e6e0','stripes',10],['消光黑','#111214','#d8202a','plain',10],['冠軍白','#f4f1ea','#1a5cb0','endurance',1]],
+ volt:[['極光黑','#15181d','#20d0f0','tech',1],['冰川白','#dfe6ea','#10b0d8','plain',1],['霓虹紫','#4a1c9c','#40ffc0','tech',88]],
+ speedster:[['液態銀','#a9aeb4','#e07010','plain',55],['賽車綠','#0c3c2c','#f2b632','stripes',5],['酒紅','#5c0c18','#e8d8b8','swoosh',55]],
+ gt:[['森林綠','#1c7a48','#f2d020','endurance',9],['耐久白','#f4f1ea','#c81c1c','retro',38],['曜石黑','#111214','#e8402a','checker',9]],
+ proto:[['烈焰紅','#b01420','#f4f1ea','endurance',24],['海藍橘','#6cb8dc','#e86a10','retro',24],['銀箭','#b8bcc2','#c81c1c','swoosh',7]],
+ rally:[['山海藍','#1a3c9c','#f2c020','swoosh',33],['雪地白','#f4f1ea','#1c7a48','retro',4],['沙漠黃','#d89a20','#111214','checker',12]],
+ drift:[['霓紫粉','#6a24b0','#ff3c9c','tech',86],['珍珠白','#eceae6','#e01c5c','split',86],['夜行黑','#111214','#3ddc84','swoosh',13]],
+ fr:[['山道紅','#a00c06','#f2b632','swoosh',7],['豆腐白','#f4f1ea','#111214','split',86],['深海藍','#0d2f6b','#d8b468','stripes',22]],
+ grand:[['鑑賞綠','#0c3c2c','#c8a860','plain',12],['午夜藍','#0c1c3c','#b8bcc2','plain',12],['古銅','#6c4020','#e8d8b8','stripes',8]],
+ muscle:[['日落橘','#d8400c','#111214','stripes',44],['午夜黑','#111214','#e8402a','stripes',70],['復古藍','#2c78b8','#f4f1ea','retro',69]],
+ hatch:[['冠軍白','#eceae6','#c01818','split',21],['草原綠','#3c9a63','#f4f1ea','checker',16],['檸檬黃','#e8d020','#111214','swoosh',5]],
+ roadster:[['天空藍','#1c5cb8','#f4efe6','swoosh',5],['經典紅','#a81410','#e8d8b8','plain',5],['奶油白','#ece0c4','#7a3c1a','stripes',11]]};
+{const PC=['#a00c06','#0d2f6b','#f4f1ea','#111214','#f2b632','#1c6b3a','#e85d10','#6c6f75','#3aa0e8','#7a1f8c'],TC=['#f2b632','#f4f1ea','#111214','#e8402a','#3aa0e8','#3ddc84'],ST={swoosh:'弧線',endurance:'耐久賽',stripes:'雙條紋',split:'雙色',checker:'方格',retro:'復古',tech:'科技線路',plain:'素面'};
+  const lk=()=>({...{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7},...opt.look}),put=p=>{setOpt('look',{...lk(),...p});opt.looks={...opt.looks,[opt.car]:lk()};save();setLook(CARS[0],lk());mark()};
+  /* 每台車各自記住塗裝；第一次選用原廠配色 */
+  const facOf=k=>{const[,pc,tc,st,n]=FACT[k][0];return{pc,tc,st,n}};if(!opt.looks)opt.looks={[opt.car]:lk()};carLook=k=>put(opt.looks[k]||facOf(k));
+  const facs=()=>{const L=lk();$('lkFac').replaceChildren(...(FACT[opt.car]||FACT.fr).map(([nm,pc,tc,st,n])=>{const b=el('button','',nm),i=el('i');i.style.background='linear-gradient(120deg,'+pc+' 62%,'+tc+' 62%)';b.prepend(i);b.setAttribute('role','radio');b.setAttribute('aria-checked',L.pc===pc&&L.tc===tc&&L.st===st);b.onclick=()=>put({pc,tc,st,n});return b}))};
+  const mark=()=>{const L=lk();facs();[...$('lkPaint').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.pc));[...$('lkTrim').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.tc));[...$('lkSt').children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===L.st));$('lkN').value=L.n};
   for(const[id,list,key]of[['lkPaint',PC,'pc'],['lkTrim',TC,'tc']])for(const v of list){const b=el('button');b.dataset.v=v;b.style.background=v;b.setAttribute('role','radio');b.setAttribute('aria-label',v);b.onclick=()=>put({[key]:v});$(id).append(b)}
   for(const k in ST){const b=el('button','',ST[k]);b.dataset.v=k;b.setAttribute('role','radio');b.onclick=()=>put({st:k});$('lkSt').append(b)}
   $('lkN').onchange=()=>{const n=Math.max(0,Math.min(99,Math.round(+$('lkN').value||0)));put({n})};setLook(CARS[0],lk());mark()}

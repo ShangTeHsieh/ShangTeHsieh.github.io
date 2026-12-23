@@ -96,3 +96,5 @@
 #poi{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 25vh);transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none;color:#fff3e6;background:linear-gradient(90deg,#0a2a2b00,#0a2a2bc8 18%,#0a2a2bc8 82%,#0a2a2b00);padding:7px 44px;white-space:nowrap;animation:poi .35s ease-out}
 #poi[hidden]{display:none}#poi b{font:800 clamp(17px,2.4vw,24px)/1.2 var(--ui)}#poi span{font:700 13px/1 var(--ui);color:var(--gold)}
 @keyframes poi{from{opacity:0;transform:translate(-50%,-8px)}}@media(prefers-reduced-motion:reduce){#poi{animation:none}}
+#hud.cab #mir{visibility:hidden}
+/* 立體駕駛艙：儀表已在車內，右下只留車速數字 */#hud.cabin #gauge svg,#hud.cabin #gear{display:none}#hud.cabin #gauge{width:auto;aspect-ratio:auto}#hud.cabin #gauge .big{position:static}

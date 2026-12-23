@@ -48,7 +48,7 @@ const POST=(()=>{
   function draw(dt,vis){alloc();gl.setRenderTarget(A);gl.render(scene,cam);
     U.tC.value=A.texture;U.tD.value=A.depthTexture;U.P.value.copy(cam.projectionMatrix);U.iP.value.copy(cam.projectionMatrixInverse);U.iV.value.copy(cam.matrixWorld);U.px.value.set(1/w,1/h);U.tm.value=(U.tm.value+dt)%60;U.night.value=nightLit();
     vpm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!had||lastP.distanceTo(cam.position)>9)U.pVP.value.copy(vpm);U.mb.value=dt>0&&!still&&fxs().mb?clamp(1/60/Math.max(dt,.004),.3,1)*(.2+.2*clamp((me.v-20)/40,0,1)):0;
-    U.near.value=state==='watch'?14:8.4;const r=at(me.s);U.up.value.set(Math.sin(r.a)*-r.g,1,Math.cos(r.a)*-r.g).normalize();
+    U.near.value=state==='watch'?14:CBN.on?3.2:8.4;const r=at(me.s);U.up.value.set(Math.sin(r.a)*-r.g,1,Math.cos(r.a)*-r.g).normalize();
     sp.set(sunDir.x,Math.max(.12,sunDir.y),sunDir.z).multiplyScalar(900).add(cam.position);cam.getWorldDirection(cd);const f=cd.dot(sunDir);sp.project(cam);U.sun.value.set(sp.x*.5+.5,sp.y*.5+.5,f>0&&!(SCENES[scn].st>0)?clamp(f*1.6-.5,0,1)*(1-ENV.rain)*(1-ENV.night):0);U.sunC.value.copy(sun.color).multiplyScalar(1.5);
     U.stp.value=fxs().st;U.gro.value={30:1.17,24:1.22,18:1.32,14:1.45}[fxs().st];if(fxs().ao){run(mAO,ao[0]);U.tA.value=ao[0].texture;run(mAB,ao[1]);U.tA.value=ao[1].texture}else U.tA.value=whiteT;run(mBr,b1[1]);{const q=b1[1];mBl.uniforms.tB.value=q.texture;mBl.uniforms.dir.value.set(1.2/b1[0].width,0);run(mBl,b1[0]);mBl.uniforms.tB.value=b1[0].texture;mBl.uniforms.dir.value.set(0,1.2/b1[0].height);run(mBl,b1[1])}U.tB.value=b1[1].texture;U.tG.value=blur(b1[1],b2,2).texture;
     run(mF,null);U.pVP.value.copy(vpm);lastP.copy(cam.position);had=true}
