@@ -4,7 +4,7 @@ const PINFO={街道:'反應均衡，適合熟悉賽道',甩尾:'車尾容易滑�
 const SETTINGS=[['聲音',[['range','mus','音樂'],['range','sfx','音效']]],
  ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['pick','gfx','畫質','不順時會自動降低；電腦跑不動選「極速」',['極速','省電','標準','精細']]]],
  ...(touchOn?[['手機操作',[['switch','autoGas','自動油門','不用一直按住油門'],['pick','tsteer','轉向方式','',['拖曳','箭頭']]]]]:[]),
- ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機']]],
+ ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機'],['switch','nav','領航員報路','拉力賽段用語音和文字提前報彎']]],
  ['對手',[['switch','learn','對手學我的跑法','用你在這條路最快的一趟訓練對手：你越快，他們越強']]]];
 const KEYS=[['油門、煞車','↑ ↓','RT LT'],['轉向','← →','左搖桿'],['甩尾','方向＋空白鍵','A'],['氮氣','Shift','X'],['視角','C','Y'],['後照鏡','V',''],['暫停','P','Menu'],['重新開始','R',''],['觀賞：換風景','N',''],['觀賞：全螢幕','F','']];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -26,9 +26,9 @@ function refresh(){
   const M=MODES.find(m=>m[0]===opt.mode)||MODES[0];const tn=opt.track==='random'?'隨機賽道':SCENES[opt.track].n;$('trSub').textContent=$('trNow').textContent=tn;$('trackList').querySelectorAll('.track').forEach(c=>c.setAttribute('aria-checked',c.dataset.k===(N.room?N.cfg.t:opt.track)));$('optTrack').hidden=opt.mode==='ghost'||opt.mode==='net'||opt.mode==='gp';$('optLaps').hidden=!(opt.mode==='gp'||opt.mode==='race'&&(isCir(opt.track)||opt.track==='random'));[...$('lapSeg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===opt.laps));$('optGp').hidden=opt.mode!=='gp';$('gpNow').textContent=opt.gp&&opt.gp.r?'進行中：第 '+(opt.gp.r+1)+' 站，目前 '+opt.gp.pts['您']+' 分。':'每站先跑一圈排位賽，決定正賽的起跑位置。前六名得 10、8、6、4、2、1 分。';
   $('goSub').textContent=M[1]+(opt.mode==='endu'?'・'+opt.endT+' 分鐘・'+LEVELS[opt.level][0]:opt.mode==='race'||opt.mode==='gp'?'・'+LEVELS[opt.level][0]:opt.mode==='ghost'&&ghost?'・'+ghost.name:'');
   [...$('modeList').children].forEach((c,i)=>{const k=MODES[i][0];c.setAttribute('aria-checked',k===opt.mode);const rt=opt.track==='random'?'dawn':opt.track,b=opt.track==='random'?null:k==='race'||k==='time'?opt.best[recKey(rt,k)]:null;c.querySelector('i').textContent=b?(b.p?'第 '+b.p+' 名　':'')+fmt(b.t):''});
-  $('optRace').hidden=opt.mode!=='race'&&opt.mode!=='gp'&&opt.mode!=='endu';$('optEndu').hidden=opt.mode!=='endu';[...$('enduSeg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===opt.endT));$('optTime').hidden=opt.mode!=='time';$('optNet').hidden=opt.mode!=='net';$('mGo').textContent=opt.mode==='net'?'進入大廳':'出發';if(document.activeElement!==$('netName'))$('netName').value=opt.name;$('optGhost').hidden=opt.mode!=='ghost';$('ghostNow').textContent=ghost?'目前對手：'+ghost.name+'　'+SCENES[ghost.track].n+'　'+fmt(ghost.t)+'。貼上新的挑戰碼可以更換。':'選這個模式需要朋友的挑戰碼。請他跑完計時挑戰後複製給您。';
+  $('optRace').hidden=opt.mode!=='race'&&opt.mode!=='gp'&&opt.mode!=='endu';$('optEndu').hidden=$('optDn').hidden=opt.mode!=='endu';$('optWx').hidden=opt.mode!=='race'&&opt.mode!=='endu';$('mdSub').textContent=M[1]+(opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'?'・'+LEVELS[opt.level][0]:'');$('carSub').textContent=(CARTYPES[opt.car]||CARTYPES.fr).n;[...$('enduSeg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===opt.endT));$('optTime').hidden=opt.mode!=='time';$('optNet').hidden=opt.mode!=='net';$('mGo').textContent=opt.mode==='net'?'進入大廳':'出發';if(document.activeElement!==$('netName'))$('netName').value=opt.name;$('optGhost').hidden=opt.mode!=='ghost';$('ghostNow').textContent=ghost?'目前對手：'+ghost.name+'　'+SCENES[ghost.track].n+'　'+fmt(ghost.t)+'。貼上新的挑戰碼可以更換。':'選這個模式需要朋友的挑戰碼。請他跑完計時挑戰後複製給您。';
   [...$('levels').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===opt.level));
-  [...$('carList').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===opt.car));const ps=presetOf();[...$('presets').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===ps));$('fine').querySelector('summary').textContent='細部調校'+(ps==='自訂'?'（使用自訂數值）':'');
+  [...$('carList').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===opt.car));{const C=CARTYPES[opt.car]||CARTYPES.fr,s=el('div','stat');['馬力','抓地','轉向','甩尾'].forEach((n,i)=>{const u=el('u');u.style.setProperty('--p',C.s[i]*20+'%');s.append(n,u)});$('carInfo').replaceChildren(el('b','',C.n),el('span','',C.d),s)}const ps=presetOf();[...$('presets').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.k===ps));$('fine').querySelector('summary').textContent='細部調校'+(ps==='自訂'?'（使用自訂數值）':'');
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute(b.className==='card'?'aria-checked':'aria-pressed',String(opt.w[b.dataset.w])===b.dataset.v));$('wGo').textContent=state==='watch'?'完成':'開始觀賞';
   KNOBS.forEach((_,i)=>{$('k'+i).value=opt.tune[i];$('o'+i).textContent=Math.round(opt.tune[i]*100)+'%'});
   document.querySelectorAll('[data-set]').forEach(e=>{const v=opt[e.dataset.set];if(e.type==='range')e.value=v;else if(e.className==='sw')e.setAttribute('aria-checked',!!v);else[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v))}) }
@@ -42,7 +42,7 @@ for(const[k,n,d]of MODES){const c=el('button','card');c.setAttribute('role','rad
 LEVELS.forEach(([n],i)=>{const b=el('button','',n);b.onclick=()=>setOpt('level',i);$('levels').append(b)});
 for(const n of[5,10,20,30]){const b=el('button','',n+' 分鐘');b.dataset.v=n;b.onclick=()=>setOpt('endT',n);$('enduSeg').append(b)}
 for(const n of[1,2,3]){const b=el('button','',n+' 圈');b.dataset.v=n;b.onclick=()=>setOpt('laps',n);$('lapSeg').append(b)}
-{const box=$('carList');for(const k in CARTYPES){const T0=CARTYPES[k],c=el('button','card'),s=el('div','stat');c.dataset.k=k;c.setAttribute('role','radio');['馬力','抓地','轉向','甩尾'].forEach((n,i)=>{const u=el('u');u.style.setProperty('--p',T0.s[i]*20+'%');s.append(n,u)});c.append(el('b','',T0.n),el('i'),el('span','',T0.d),s);c.onclick=()=>{setOpt('car',k);setKind(CARS[0],k)};box.append(c)}}
+{const box=$('carList');for(const k in CARTYPES){const T0=CARTYPES[k],c=el('button','',T0.n);c.dataset.k=k;c.setAttribute('role','radio');c.onclick=()=>{setOpt('car',k);setKind(CARS[0],k)};box.append(c)}}
 setKind(CARS[0],opt.car);
 {const PC=['#a00c06','#0d2f6b','#f4f1ea','#111214','#f2b632','#1c6b3a','#e85d10','#6c6f75','#3aa0e8','#7a1f8c'],TC=['#f2b632','#f4f1ea','#111214','#e8402a','#3aa0e8','#3ddc84'],ST={swoosh:'弧線',endurance:'耐久賽',stripes:'雙條紋',split:'雙色',checker:'方格'};
   const lk=()=>({...{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7},...opt.look}),put=p=>{setOpt('look',{...lk(),...p});setLook(CARS[0],lk());mark()};
@@ -84,3 +84,7 @@ $('go').disabled=false;$('go').firstChild.textContent='開始比賽';if(opt.trac
 /* 手機方向盤：只在電腦上顯示 */
 $('goPad').hidden=touchOn;$('goPad').onclick=()=>{padHost();openSheet('padSheet')};$('padOff').onclick=()=>padStop();
 $('padSheet').addEventListener('close',()=>{if(state==='menu')setTimeout(()=>$('go').focus({preventScroll:true}),0)});
+
+/* 車庫頁籤、耐久賽與天氣選項 */
+{const T0=[...$('gTabs').children],show=i=>{T0.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.setAttribute('aria-selected',k===i)});document.querySelectorAll('#garage [data-g]').forEach(s=>s.hidden=+s.dataset.g!==i)};T0.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+ for(const b of document.querySelectorAll('#optDn .sw'))b.onclick=()=>setOpt(b.dataset.set,!opt[b.dataset.set]);[...document.querySelector('#optWx .seg').children].forEach((b,i)=>b.onclick=()=>setOpt('wx',i))}

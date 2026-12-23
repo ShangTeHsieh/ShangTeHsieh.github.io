@@ -61,11 +61,11 @@ SK.fragmentShader=`varying vec3 d;uniform vec3 h,m,z,g,b,c,low,r0,r1,r2,sd;unifo
  #include <colorspace_fragment>
  }`;SK.needsUpdate=true;
 /* 夜間車燈：只有夜景才加入場景 */
-const beam=new T.SpotLight(0xfff0d8,420,110,.5,.75,1.5);beam.visible=false;scene.add(beam,beam.target);
+const beam=new T.SpotLight(0xfff0d8,75,120,.5,.75,.8);beam.visible=false;scene.add(beam,beam.target);
 /* 花瓣、落葉、雪：在鏡頭周圍循環飄落 */
 const FN=420,FB=44,fP=new Float32Array(FN*3).map(()=>Math.random()*FB),fG=new T.BufferGeometry();fG.setAttribute('position',new T.BufferAttribute(new Float32Array(FN*3),3));
 const fM=new T.Points(fG,new T.PointsMaterial({map:dotT,size:.16,transparent:true,opacity:.9,depthWrite:false}));fM.frustumCulled=false;fM.visible=false;scene.add(fM);let fT=0;
-function weather(dt){const S=SCENES[scn];worldTick(dt);SK.uniforms.tm.value=wTime;followSun({x:drawMe.p.x,y:drawMe.p.y,z:drawMe.p.z},at(me.s).a);if(!S.drop)return;fT+=dt;const a=fG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z];
+function weather(dt){const S=SCENES[scn];worldTick(dt);envFrame(dt);SK.uniforms.tm.value=wTime;followSun({x:drawMe.p.x,y:drawMe.p.y,z:drawMe.p.z},at(me.s).a);if(!S.drop)return;fT+=dt;const a=fG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z];
   for(let i=0;i<FN;i++){fP[i*3+1]-=S.drop[2]*dt*(.7+i%5*.15);fP[i*3]+=Math.sin(fT*1.3+i)*S.drop[3]*dt;for(let k=0;k<3;k++){const v=fP[i*3+k]-c[k];a[i*3+k]=c[k]+((v%FB)+FB)%FB-FB/2}}fG.attributes.position.needsUpdate=true}
 let scn='';
 const vec=(u,c)=>{u.value.set((c>>16)/255,(c>>8&255)/255,(c&255)/255)};
@@ -73,5 +73,5 @@ function setScene(k){if(k===scn||!SCENES[k])return;scn=k;const S=SCENES[k],U=SK.
   for(const x of['h','m','z','g','b','c','low'])vec(U[x],S[x]);S.r.forEach((c,i)=>vec(U['r'+i],c));U.sd.value.set(...S.d);for(const x of['st','city','au','cov','mh','sn','cs'])U[x].value=S[x]||0;
   scene.fog.color.set(S.b);hemi.color.set(S.hemi[0]);hemi.groundColor.set(S.hemi[1]);hemi.intensity=S.hemi[2];sun.color.set(S.sun[0]);sun.intensity=S.sun[1];sunDir.set(S.d[0],Math.max(.42,S.d[1]),S.d[2]).normalize();
   scene.fog.near=S.fog?.[0]??60;scene.fog.far=S.fog?.[1]??620;loadCourse(S.course);showWorld(k);bakeSky();
-  beam.visible=S.st>0;fM.visible=!!S.drop;if(S.drop){fM.material.color.set(S.drop[0]);fM.material.size=S.drop[1]*1.7}}
+  beam.visible=S.st>0;beam.intensity=75;roadM.roughness=.86;roadM.envMapIntensity=.35;roadM.color.setScalar(1);fM.visible=!!S.drop;if(S.drop){fM.material.color.set(S.drop[0]);fM.material.size=S.drop[1]*1.7}}
 setScene('dawn');

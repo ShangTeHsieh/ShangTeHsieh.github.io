@@ -1,5 +1,5 @@
 /* ── 3. 聲音：全部即時合成。匯流排：車聲 out、音樂 musG、環境 amb → 總限幅器 ── */
-let ac,out,musG,amb,master,step=0,nextT=0,nBuf,voices=[],tyre,tyreB,wind,jet,ambT=0,sndT=0;
+let grit,rainB,passB,passP;let ac,out,musG,amb,master,step=0,nextT=0,nBuf,voices=[],tyre,tyreB,wind,jet,ambT=0,sndT=0;
 const near={d:99,v:0},CAR_LV=[0,.4,.75,1.1];
 const applyVol=()=>{if(!ac)return;const t=ac.currentTime,w=state==='watch';setP(out.gain,opt.sfx/100*1.15*(w?CAR_LV[opt.w.car]:.5),.08);setP(musG.gain,opt.mus/100*1.15,.08);setP(amb.gain,w&&opt.w.car?opt.sfx/100*.5:0,.3)};
 const setP=(p,v,tc)=>{if(!Number.isFinite(v)||p._v!==undefined&&Math.abs(v-p._v)<=Math.abs(v)*.003+1e-5)return;p._v=v;p.setTargetAtTime(v,ac.currentTime,tc)};
@@ -7,17 +7,34 @@ const SETP=(p,v,t,tc)=>setP(p,v,tc);
 const filt=(type,f,q=1)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b},gain=(v=0)=>{const g=ac.createGain();g.gain.value=v;return g};
 const chain=(...n)=>{n.reduce((a,b)=>(a.connect(b),b));return n.at(-1)};
 function noiseSrc(){const n=ac.createBufferSource();n.buffer=nBuf;n.loop=true;n.start(0,Math.random()*2);return n}
-/* 一具引擎：四缸點火波形＋失真＋隨油門開合的濾波＋進氣聲，再依鏡頭位置調整左右與遠近 */
-/* 各車種引擎個性：p 音高、lo/hi 轉速範圍、b 亮度、sub 低頻厚度、rb V8 不等間隔的抖動 */
-const ENG={fr:{p:1.06,lo:900,hi:7400,b:1,sub:.3},hatch:{p:1.2,lo:950,hi:6900,b:1.12,sub:.18},roadster:{p:1.12,lo:900,hi:7200,b:1.05,sub:.22},
-  muscle:{p:.66,lo:700,hi:6000,b:.72,sub:.75,rb:23},super:{p:1.38,lo:1000,hi:8400,b:1.4,sub:.25},gt:{p:.9,lo:900,hi:7600,b:1.18,sub:.5,rb:29},rally:{p:1.14,lo:950,hi:7300,b:1.25,sub:.32}};
-function makeVoice(i){const N=33,re=new Float32Array(N),im=new Float32Array(N);let sd=i*7+3;const R=()=>(sd=sd*16807%2147483647)/2147483647;
-  for(let k=1;k<N;k++){const a=(k%4===0?1:k%2===0?.42:.2)*Math.pow(k/4+.6,-.95)*(.7+R()*.6),p=R()*6.28;re[k]=a*Math.cos(p);im[k]=a*Math.sin(p)}
-  const wave=ac.createPeriodicWave(re,im),o1=ac.createOscillator(),o2=ac.createOscillator(),sub=ac.createOscillator();for(const o of[o1,o2])o.setPeriodicWave(wave);o2.detune.value=9+i*3;sub.type='sine';
-  const pre=gain(1.6),sh=ac.createWaveShaper(),c=new Float32Array(1025);for(let k=0;k<1025;k++){const x=k/512-1;c[k]=Math.tanh(x*2.6+.25)-Math.tanh(.25)}sh.curve=c;
-  const lp=filt('lowpass',900,.8),res=filt('peaking',240+i*60,1.4),hp=filt('highpass',48),g=gain(),pan=ac.createStereoPanner(),air=filt('bandpass',1500,.8),ag=gain(),sg=gain(.35);res.gain.value=6;
-  o1.connect(pre);o2.connect(pre);chain(pre,sh,lp,res,hp,g);chain(sub,sg,g);chain(noiseSrc(),air,ag,g);chain(g,pan,out);for(const o of[o1,o2,sub])o.start();
-  return{o:[o1,o2,sub],sg,pre,lp,res,g,pan,air,ag,car:null,dist:20,dop:1,gas:0,rpm:.3}}
+/* ── 引擎聲：照真實的點火順序合成 ──
+   每種引擎依汽缸數、點火間隔、左右排氣歧管的差異，算出一段循環錄音（低、中、高轉各一段），再依轉速交叉淡化、變速播放。
+   n 汽缸數；bank 各缸音量（八缸十字曲軸左右不等，才有「噗嚕」感）；form 排氣管共鳴 [頻率, 衰減秒, 量]；rough 每缸力道的隨機起伏；
+   lo/hi 怠速與紅線範圍；b 亮度；tb 渦輪哨音；wh 直齒變速箱的尖鳴；pop 收油爆音機率 */
+const ENG={
+  fr:{n:6,bank:[1,.92,.97,.94,.98,.9],form:[[135,.028,1],[310,.016,.8],[690,.009,.5],[1500,.004,.28]],rough:.1,lo:900,hi:6900,b:1.02,tb:0,wh:.03,pop:.8},
+  hatch:{n:4,bank:[1,.86,.94,.88],form:[[118,.03,1],[260,.02,.85],[560,.01,.5],[1250,.005,.22]],rough:.14,lo:950,hi:6100,b:.92,tb:.5,wh:0,pop:1.6},
+  roadster:{n:4,bank:[1,.9,.96,.9],form:[[165,.022,1],[380,.014,.9],[880,.008,.55],[1900,.004,.3]],rough:.12,lo:900,hi:6900,b:1.08,tb:0,wh:0,pop:.7},
+  muscle:{n:8,bank:[1,.45,.95,.9,.4,.98,.42,.5],form:[[78,.05,1.2],[155,.035,1],[330,.018,.6],[720,.009,.25]],rough:.2,lo:700,hi:5400,b:.78,tb:0,wh:0,pop:1},
+  super:{n:10,bank:[1,.93,.98,.92,.99,.94,.97,.93,1,.95],form:[[190,.02,.9],[470,.012,1],[1100,.007,.8],[2400,.004,.42]],rough:.07,lo:1000,hi:7700,b:1.35,tb:0,wh:.02,pop:.9},
+  gt:{n:8,bank:[1,.72,1,.72,1,.72,1,.72],form:[[110,.034,1.1],[245,.022,1],[620,.011,.75],[1450,.005,.4]],rough:.13,lo:900,hi:7000,b:1.15,tb:0,wh:.17,pop:1.8},
+  rally:{n:5,bank:[1,.8,.95,.84,.9],form:[[125,.03,1],[285,.019,.95],[640,.01,.6],[1380,.005,.32]],rough:.15,lo:950,hi:6500,b:1.05,tb:.6,wh:.12,pop:2.6}};
+const ANC=[.12,.42,.86],BUFS=new Map(),rpmOf=(K,r)=>K.lo+r*K.hi;
+function engBuf(kind,a){const id=kind+a;if(BUFS.has(id))return BUFS.get(id);const K=ENG[kind],sr=ac.sampleRate,Tc=120/rpmOf(K,ANC[a]),cyc=Math.max(10,Math.round(.75/Tc)),N=Math.round(cyc*Tc*sr),d=new Float32Array(N);let q=kind.length*977+a*131+7;const R=()=>(q=q*16807%2147483647)/2147483647;
+  const iv=Tc*sr/K.n,L=Math.min(N,Math.round(Math.max(iv*3.2,sr*.05))),E=[];
+  for(let v=0;v<3;v++){const e=new Float32Array(L);for(const[f,dc,g]of K.form){const w=2*Math.PI*f*(1+(R()-.5)*.03)/sr,k=1/(dc*sr),ph=R()*.6;for(let i=0;i<L;i++)e[i]+=g*Math.exp(-i*k)*Math.sin(w*i+ph)}
+    /* 排氣脈衝本體與燃燒的氣流聲 */const pw=iv*.42;let lp=0;for(let i=0;i<L;i++){if(i<pw)e[i]+=1.3*Math.sin(Math.PI*i/pw)**2;lp+=(R()*2-1-lp)*.45;e[i]+=lp*.55*Math.exp(-i/(sr*.0045))}for(let i=0;i<24;i++)e[i]*=i/24;for(let i=L-64;i<L;i++)e[i]*=(L-i)/64;E.push(e)}
+  for(let c=0;c<cyc;c++)for(let n=0;n<K.n;n++){const t=((c+n/K.n)*Tc*sr+(R()-.5)*iv*.035+N)%N|0,g=K.bank[n]*(1-K.rough/2+R()*K.rough),e=E[R()*3|0];for(let i=0,p=t;i<L;i++){d[p]+=e[i]*g;if(++p===N)p=0}}
+  let m=0;for(const x of d)m+=x;m/=N;let r=0;for(let i=0;i<N;i++){d[i]-=m;r+=d[i]*d[i]}r=.34/Math.sqrt(r/N);for(let i=0;i<N;i++)d[i]*=r;
+  const b=ac.createBuffer(1,N,sr);b.copyToChannel(d,0);BUFS.set(id,b);return b}
+function setEngine(v,kind){if(v.kind===kind)return;v.kind=kind;const t=ac.currentTime;for(const s of v.src){s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,.015);try{s.n.stop(t+.12)}catch{}}
+  v.src=ANC.map((_,a)=>{const n=ac.createBufferSource(),g=gain(0);n.buffer=engBuf(kind,a);n.loop=true;chain(n,g,v.pre);n.start(0,Math.random()*n.buffer.duration);return{n,g}})}
+/* 殘響：隧道和街道的回聲 */
+let echo=null;function makeEcho(){const n=ac.sampleRate*1.3|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){lp+=((Math.random()*2-1)-lp)*.35;d[i]=lp*Math.exp(-i/(ac.sampleRate*.28))*(i<900?i/900:1)}}const cv=ac.createConvolver();cv.buffer=b;const snd=gain(0);chain(snd,cv,gain(1.5),master);out.connect(snd);echo=snd}
+function makeVoice(i){const pre=gain(1),sh=ac.createWaveShaper(),c=new Float32Array(1025);for(let k=0;k<1025;k++){const x=k/512-1;c[k]=Math.tanh(x*2.1+.18)-Math.tanh(.18)}sh.curve=c;
+  const lp=filt('lowpass',900,.7),res=filt('peaking',240+i*40,1.1),hp=filt('highpass',38),g=gain(),pan=ac.createStereoPanner(),air=filt('bandpass',1500,.8),ag=gain(),wo=ac.createOscillator(),wg=gain(),to=ac.createOscillator(),tg=gain();res.gain.value=3;
+  wo.type='triangle';to.type='sine';chain(pre,sh,lp,res,hp,g);chain(noiseSrc(),air,ag,g);chain(wo,wg,g);chain(to,tg,g);chain(g,pan,out);wo.start();to.start();
+  return{src:[],kind:'',pre,lp,res,g,pan,air,ag,wo,wg,to,tg,sp:0,car:null,dist:20,dop:1,gas:0,rpm:.3}}
 function audioOn(){ if(ac){ac.resume();return} const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   ac=new C({latencyHint:'balanced'});nBuf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=nBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   master=ac.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=10;master.attack.value=.004;master.release.value=.18;master.connect(ac.destination);probe=ac.createAnalyser();probe.fftSize=2048;pBuf=new Float32Array(2048);master.connect(probe);
@@ -26,7 +43,7 @@ function audioOn(){ if(ac){ac.resume();return} const C=window.AudioContext||wind
   /* 胎聲：低沉摩擦＋兩道帶抖動的尖嘯 */
   const body=gain(),sq=gain(),tp=ac.createStereoPanner();tp.connect(out);chain(noiseSrc(),filt('bandpass',520,.9),body,tp);const b1=filt('bandpass',980,16),b2=filt('bandpass',1430,20),n=noiseSrc(),o=ac.createOscillator(),og=gain(.1);o.type='sawtooth';o.frequency.value=880;o.start();chain(n,b1,sq);chain(n,b2,sq);chain(o,og,filt('bandpass',1150,3),sq);sq.connect(tp);b1.frequency.automationRate=b2.frequency.automationRate='k-rate';const jit=gain(70);chain(noiseSrc(),filt('lowpass',22),jit);const jb=gain(9);jit.connect(jb);for(const x of[b1.frequency,b2.frequency,o.frequency])jb.connect(x);
   tyre={body,sq,b1,b2,o,pan:tp,v:0};
-  const bed=(f,q)=>{const g=gain();chain(noiseSrc(),filt('bandpass',f,q),g,out);return g};wind=bed(420,.6);jet=bed(2100,.6);tyreB=bed(190,.8);applyVol() }
+  const bed=(f,q)=>{const g=gain();chain(noiseSrc(),filt('bandpass',f,q),g,out);return g};wind=bed(420,.6);jet=bed(2100,.6);tyreB=bed(190,.8);grit=bed(1300,.5);rainB=bed(5200,.4);passB=gain();passP=ac.createStereoPanner();chain(noiseSrc(),filt('bandpass',620,.5),passB,passP,out);BUFS.clear();makeEcho();applyVol() }
 function tone(f,t,len,type='square',g=.3,to=out,f2){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(to);o.start(t);o.stop(t+len)}
 function burst(f,t,len,g,to=out,q=1,f2){const n=ac.createBufferSource(),b=filt('bandpass',f,q),v=gain();n.buffer=nBuf;if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+len);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+len);chain(n,b,v,to);n.start(t,Math.random()*2);n.stop(t+len)}
 const beep=(f,l=.15)=>{if(ac&&opt.sfx)tone(f,ac.currentTime,l,'square',.22)};
@@ -82,7 +99,7 @@ function ambience(t){if(state!=='watch'||t<ambT)return;const S=scn;if(S==='night
 function revs(c){let g=1;while(g<5&&c.v>GEARS[g]*.96)g++;const lo=GEARS[g-1]*.45;return{g,r:clamp((c.v-lo)/(GEARS[g]-lo),.12,1)}}
 const rv=new T.Vector3();
 function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1);if(t-sndT<.028)return;const w=state==='watch',on=opt.sfx&&(state==='race'||state==='count'||w);sndT=t;applyVol();
-  if(!on){for(const v of voices){SETP(v.g.gain,0,t,.05);v.car=null}for(const g of[tyre.body,tyre.sq,wind,jet,tyreB])SETP(g.gain,0,t,.05);music();return}
+  if(!on){for(const v of voices){SETP(v.g.gain,0,t,.05);v.car=null}for(const g of[tyre.body,tyre.sq,wind,jet,tyreB,grit,rainB,passB])SETP(g.gain,0,t,.05);music();return}
   /* 找出離鏡頭最近的三台車 */
   const cx=cam.position,e=cam.matrixWorld.elements,L=[me,...foes].filter(c=>Math.abs(c.s-me.s)<170).map(c=>{const p=pos(c.s,c.w,.6);rv.set(p[0]-cx.x,p[1]-cx.y,p[2]-cx.z);const d=rv.length();return{c,d:!w&&c===me?5:d,pan:clamp((rv.x*e[0]+rv.y*e[1]+rv.z*e[2])/(d+3),-.85,.85)}}).sort((a,b)=>a.d-b.d).slice(0,3);
   for(const v of voices)if(!L.some(x=>x.c===v.car))v.car=null;
@@ -93,15 +110,25 @@ function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1)
     let gas=mine?(slow?.3:inp.gas):c.brk?0:slow?.3:.9;if(sl>.14)gas=clamp(.62+.5*Math.sin(t*8.3+id)*Math.sin(t*3.1+id*2),.1,1);if(mine&&c.shift)gas=0;
     if(v.gr&&q.g!==v.gr&&!slow){if(q.g>v.gr){v.cut=t+.1;if(x.d<30)burst(900+Math.random()*500,t+.05,.09,.4*clamp(9/x.d,.1,1),out,.8)}}v.gr=q.g;if(v.cut>t)gas=0;
     /* 收油時洩壓聲與排氣爆音 */
-    if(v.gas>.6&&gas<.15&&q.r>.5&&x.d<26&&!(v.bo>t)){v.bo=t+1.4;burst(3400,t,.28,.2*clamp(8/x.d,.1,1),out,1.2,1500)}if(gas<.1&&q.r>.55&&x.d<22&&Math.random()<dt*7)burst(500+Math.random()*700,t,.06,.5*clamp(8/x.d,.1,1),out,.7);
+    if(v.gas>.6&&gas<.15&&q.r>.5&&x.d<26&&!(v.bo>t)){v.bo=t+1.4;if(ENG[mine?opt.car:c.kind]?.tb){burst(4200,t,.26,.3*clamp(8/x.d,.1,1),out,1.1,1500);for(let i=0;i<4;i++)burst(2400-i*260,t+.05+i*.045,.035,.16*clamp(8/x.d,.1,1),out,2)}}if(gas<.1&&q.r>.5&&x.d<30&&Math.random()<dt*6*(ENG[mine?opt.car:c.kind]?.pop??1)){const g=clamp(9/x.d,.1,1)*(.3+Math.random()*.4);tone(95+Math.random()*60,t,.05,'square',g*.5,out,48);burst(380+Math.random()*900,t,.045,g,out,.6);if(c.pop!==undefined)c.pop=Math.max(c.pop,.07)}
     v.gas=mix(v.gas,gas,1-Math.exp(-14*dt));v.rpm=mix(v.rpm,clamp(q.r+sl*.45*Math.sin(t*5.7+id)*.5+sl*.3+(c.on?.06:0),.1,1.12),1-Math.exp(-16*dt));
     const jump=Math.abs(x.d-v.dist)>9,vr=jump?0:(x.d-v.dist)/dt;v.dist=x.d;if(!jump)v.dop=mix(v.dop,clamp(1-vr/270,.72,1.35),1-Math.exp(-9*dt));else v.dop=1;
-    const K=ENG[mine?opt.car:(c.kind||FOES[id-1]?.[6])]||ENG.fr,f=K.p*(K.lo+v.rpm*K.hi)/60/2*(K.rb?1+Math.sin(t*K.rb+id)*.012*(1-v.rpm):1)*[1,.93,1.08,.88,1.14,.97,1.04,.9,1.1,.95,1.02][id%11]*v.dop*(1+Math.sin(t*31+id)*.004),near1=clamp(1.25/(1+Math.max(0,x.d-4)/7.5),0,1.1);
-    SETP(v.o[0].frequency,f,t,.018);SETP(v.o[1].frequency,f,t,.018);SETP(v.o[2].frequency,f*2,t,.018);SETP(v.pre.gain,.7+v.gas*1.7,t,.03);
-    SETP(v.sg.gain,K.sub*(.6+v.gas*.6),t,.04);SETP(v.lp.frequency,K.b*(320+v.rpm*1500+v.gas*2300)*clamp(1.2-x.d/130,.35,1),t,.035);SETP(v.air.frequency,900+v.rpm*1900,t,.05);SETP(v.ag.gain,.05+v.gas*v.rpm*.3,t,.04);
-    SETP(v.g.gain,(.1+.17*v.gas+.05*v.rpm)*near1*(i||!mine?.9:1)*(slow?.6:1),t,.035);SETP(v.pan.pan,w||!mine?x.pan:0,t,.05);
+    const kd=ENG[c.kind]&&!mine?c.kind:mine?(ENG[opt.car]?opt.car:'fr'):ENG[FOES[id-1]?.[6]]?FOES[id-1][6]:'fr',K=ENG[kd];setEngine(v,kd);
+    /* 轉速：怠速時輕微浮動；兩段錄音依轉速交叉淡化 */
+    const rr=clamp(v.rpm+(v.rpm<.2?Math.sin(t*9+id)*.012+Math.sin(t*23.7+id)*.006:0),0,1.15),R0=rpmOf(K,rr),tune=[1,.975,1.02,.96,1.035,.985,1.015,.95,1.045,.97,1.01][id%11],near1=clamp(1.25/(1+Math.max(0,x.d-4)/7.5),0,1.1);
+    ANC.forEach((a,q)=>{const w=q===0?clamp((ANC[1]-rr)/(ANC[1]-ANC[0]),0,1):q===2?clamp((rr-ANC[1])/(ANC[2]-ANC[1]),0,1):rr<ANC[1]?clamp((rr-ANC[0])/(ANC[1]-ANC[0]),0,1):clamp((ANC[2]-rr)/(ANC[2]-ANC[1]),0,1);SETP(v.src[q].g.gain,Math.sin(w*Math.PI/2),t,.02);SETP(v.src[q].n.playbackRate,R0/rpmOf(K,a)*tune*v.dop,t,.016)});
+    /* 油門開：明亮、負載重；收油：悶、只剩排氣聲 */
+    SETP(v.pre.gain,.42+v.gas*.72,t,.03);SETP(v.lp.frequency,Math.min(15000,K.b*(420+rr*1900+v.gas*(1500+rr*3600))*clamp(1.15-x.d/140,.3,1)),t,.035);SETP(v.air.frequency,700+rr*2300,t,.05);SETP(v.ag.gain,.02+v.gas*rr*.2,t,.04);
+    /* 渦輪：轉速有遲滯，收油時洩壓；直齒變速箱：音高跟著車速走 */
+    v.sp=mix(v.sp,K.tb?v.gas*(.25+rr*.75):0,1-Math.exp(-(v.gas>v.sp?1.8:5)*dt));SETP(v.to.frequency,(2600+v.sp*6200)*v.dop,t,.04);SETP(v.tg.gain,K.tb*v.sp*v.sp*.05,t,.04);
+    SETP(v.wo.frequency,(180+c.v*(17+q.g*2.2))*v.dop,t,.03);SETP(v.wg.gain,K.wh*(.25+.75*v.gas)*clamp(c.v/25,0,1)*.32,t,.05);
+    SETP(v.g.gain,(.2+.24*v.gas+.07*rr)*near1*(i||!mine?.95:1)*(slow?.6:1),t,.035);SETP(v.pan.pan,w||!mine?x.pan:0,t,.05);
     const z=clamp((sl-.1)*5,0,1)*near1*(c.v>7?1:0);if(z>slideG){slideG=z;slideP=x.pan;slideV=c.v}close=Math.max(close,near1*c.v/45)});
   /* 胎聲 */
   const wob=.72+.28*Math.sin(t*13)*Math.sin(t*4.7),sp=820+slideV*9;SETP(tyre.sq.gain,slideG*2*wob,t,slideG>tyre.v?.04:.1);SETP(tyre.body.gain,slideG*1,t,.06);tyre.v=slideG;SETP(tyre.b1.frequency,sp,t,.1);SETP(tyre.b2.frequency,sp*1.47,t,.1);SETP(tyre.o.frequency,sp*.98,t,.1);SETP(tyre.pan.pan,w?slideP:0,t,.06);
-  SETP(tyreB.gain,close*.22,t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:1)*me.v*.0032,t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
+  /* 路面：碎石打底盤、雨聲與水花；別的車貼身超過時的風切；隧道與街道回聲 */
+  const gv=COURSES[CK].gravel?1:0,wet=typeof ENV!=='undefined'?ENV.wet:0;SETP(grit.gain,gv*clamp(me.v/40,0,1)*(.16+.1*Math.random())+(me.pg<1?.22:0)*clamp(me.v/25,0,1),t,.04);SETP(rainB.gain,(typeof ENV!=='undefined'?ENV.rain:0)*.13+wet*clamp(me.v/50,0,1)*.12,t,.2);
+  {let b=0,bp=0;for(const x of L){if(x.c===me&&!w)continue;const rv2=Math.abs(x.c.v-(w?0:me.v)),g=clamp(rv2/26,0,1)*clamp(1-(x.d-2)/11,0,1);if(g>b){b=g;bp=x.pan}}SETP(passB.gain,b*.8,t,.05);SETP(passP.pan,bp,t,.05)}
+  SETP(echo.gain,inF('shed',me.s,4)?.62:COURSES[CK].town||COURSES[CK].city?.16:COURSES[CK].gwall||at(me.s).k&&COURSES[CK].wall>1.3?.07:.03,t,.18);
+  SETP(tyreB.gain,close*.22*(gv?.6:1),t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:1)*me.v*.0032,t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
   ambience(t);music() }

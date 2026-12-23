@@ -44,7 +44,7 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
     add(new T.CylinderGeometry(.048,.048,.16,12).rotateX(Math.PI/2),rimM,m*.5,.29,-2.1,0)}
   box(0,.405,2.17,.94,.15,.07,darkM);for(const m of[-1,1])box(m*.62,.36,2.02,.26,.12,.2,darkM);box(0,.7,-2.1,1.3,.15,.06,darkM);for(let i=0;i<3;i++)box(0,.36+i*.045,2.215,.8,.007,.012,rimM);box(0,.22,2.06,1.5,.035,.26,darkM);box(0,.3,-2.06,1.3,.16,.1,darkM);box(0,.5,-2.125,.4,.13,.02,new T.MeshBasicMaterial({color:0xdcdad2}));box(0,.47,2.225,.36,.1,.02,new T.MeshBasicMaterial({color:0xdcdad2}));
   for(const m of[-1,1]){box(m*.58,1.0,-1.82,.035,.2,.14,darkM);box(m*.8,1.13,-1.85,.025,.12,.3,tr)}const wing=box(0,1.12,-1.85,1.6,.03,.28,tr,1);wing.rotation.x=.1;
-  const fg=new T.ConeGeometry(.09,1,8);fg.rotateX(-Math.PI/2);fg.translate(0,0,-.5);const fl=[-1,1].map(m=>{const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.85}));o.position.set(m*.5,.29,-2.16);o.visible=false;o.userData.live=1;g.add(o);return o});
+  const fg=new T.CylinderGeometry(.004,.07,1,14,8,true).rotateX(-Math.PI/2).translate(0,0,-.5);{const p=fg.attributes.position,C=[];for(let i=0;i<p.count;i++){const z=-p.getZ(i),v=Math.pow(1-z,1.6)*1.5,b=1+Math.sin(z*9)*.35;p.setX(i,p.getX(i)*b);p.setY(i,p.getY(i)*b);C.push(v,v,v)}/* 噴口最亮、往外淡出，才像火焰而不是實心錐 */fg.setAttribute('color',new T.Float32BufferAttribute(C,3))}const fl=[-1,1].map(m=>{const o=new T.Mesh(fg,new T.MeshBasicMaterial({color:0x5fb4ff,vertexColors:true,side:T.DoubleSide,fog:false,transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false}));o.position.set(m*.5,.29,-2.16);o.visible=false;o.userData.live=1;g.add(o);return o});
   const lampM=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410,emissiveIntensity:.6,roughness:.2});for(const m of[-1,1]){const l=box(m*.44,.7,-2.125,.38,.085,.04,lampM);l.rotation.y=-m*.04}box(0,.7,-2.135,.5,.015,.015,lampM);
   const wheels=[];for(const z of[1.3,-1.22])for(const m of[-1,1]){const piv=new T.Group(),spin=new T.Group();piv.position.set(m*.79,.333,z);const ty=new T.Mesh(CARG.tyre,tyreM);ty.castShadow=true;spin.add(ty,new T.Mesh(CARG.rim,darkM));const dk=new T.Mesh(new T.CylinderGeometry(.15,.15,.03,18).rotateZ(Math.PI/2),discM);dk.position.x=m*.095;spin.add(dk);
     for(let i=0;i<5;i++)for(const k of[-.13,.13]){const sp=new T.Mesh(new T.BoxGeometry(.022,.2,.032).translate(0,.1,0),rimM);sp.position.x=m*.118;sp.rotation.x=i*1.2566+k;spin.add(sp)}const ring=new T.Mesh(new T.TorusGeometry(.2,.014,6,24).rotateY(Math.PI/2),rimM);ring.position.x=m*.115;const hub=new T.Mesh(new T.CylinderGeometry(.036,.036,.03,10).rotateZ(Math.PI/2),rimM);hub.position.x=m*.12;spin.add(ring,hub);
@@ -52,13 +52,15 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
   const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000000d0');gr.addColorStop(.62,'#00000090');gr.addColorStop(1,'#00000000');x.fillStyle=gr;x.fillRect(0,0,64,64);
   const sh=new T.Mesh(new T.PlaneGeometry(2.3,4.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;sh.userData.live=1;g.add(sh);bake(g);scene.add(g);
   const L={m:lampM},me0={g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live),kind:null,mdl:[],liv:liv||{}};CARS.push(me0);setKind(me0,kind||'fr');
-  return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.scale.set(1,1,c.on?1+Math.random()*.6:.45)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
+  const M0=()=>({drop:{gt:.05,super:.045,fr:.04,muscle:.03,roadster:.03,hatch:.025,rally:.005}[me0.kind]});
+  return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.material.color.set(c.on?0x5fb4ff:0xff7a24);f.scale.set(c.on?1:.7,c.on?1:.7,c.on?.8+Math.random()*.7:.22+Math.random()*.2)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
     /* 車身動態：加速抬頭、煞車點頭、過彎往外側傾（只動車身，輪子留在地上） */
     if(dt>0){const B=me0.mdl[0],hd=r.a+c.h,acc=(c.v-(c._pv??c.v))/dt,yr=((hd-(c._ph??hd)+Math.PI)%(2*Math.PI)-Math.PI)/dt,k=1-Math.exp(-7*dt);c._pv=c.v;c._ph=hd;
-      c._pt=(c._pt||0)+(clamp(-acc*.0042,-.05,.055)-(c._pt||0))*k;c._rl=(c._rl||0)+(clamp(-c.v*yr*.0035,-.06,.06)-(c._rl||0))*k;
-      if(B){B.rotation.set(c._pt,0,c._rl);B.position.y=Math.abs(c._rl)*.35+Math.max(0,-c._pt)*.6}}
-    for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(f)p.rotation.y=-(c.st||0)*.4+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
-    L.m.emissiveIntensity=c.brk?3.2:.55;return g}}
+      c._pt=(c._pt||0)+(clamp(-acc*.0024,-.024,.028)-(c._pt||0))*k;c._rl=(c._rl||0)+(clamp(-c.v*yr*.0026,-.042,.042)-(c._rl||0))*k;
+      /* 懸吊：車速越快，路面細碎起伏傳到車身越明顯；碎石路更大 */const q=(COURSES[CK].gravel?.011:.0035)*clamp(c.v/40,0,1),bp=Math.sin(c.s*1.7+(c.form|0))*.6+Math.sin(c.s*.63)*.4;if(B){B.rotation.set(c._pt+bp*q*.35,0,c._rl);B.position.y=-(M0().drop||.028)+bp*q}}
+    for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(u.disc)u.disc.emissiveIntensity=c._heat=clamp((c._heat||0)+(c.brk&&c.v>12?dt*.9:-dt*.35),0,1.6);if(f)p.rotation.y=-(c.st||0)*.32+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
+    L.m.emissiveIntensity=c.brk?3.2:.55+NLIT*.9;const G=me0.glow;if(G){const on=NLIT>.2;for(const o of G.all)o.visible=on;if(on){G.tm.opacity=(c.brk?.95:.4)*NLIT;G.hm.opacity=.8*NLIT;G.pool.visible=me0!==CARS[0]}}return g}}
+let NLIT=0;
 /* ── Blender 模型：每種車一個檔 models/car_<車種>.glb，用到才載入；載入前沿用程式拼出的車 ── */
 const CARS=[],MODELS={},LOADING={};
 /* ── 賽車塗裝：用車身座標投影兩張畫布（側面、上面），不需要 UV ── */
@@ -82,7 +84,7 @@ function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],H=Math.round(W*
   if(st==='checker'){const q=18;for(let i=0;i*q<X(z0+.9);i++)for(let j=0;j*q<H;j++)if((i+j)%2){x.fillStyle='#111';x.fillRect(i*q,j*q,q,q)}else{x.fillStyle='#f4f2ec';x.fillRect(i*q,j*q,q,q)}
     for(let i=0;i<Math.ceil(TW/18);i++)for(let j=0;j<Math.ceil((W-TZ(z0+.9))/18);j++){y.fillStyle=(i+j)%2?'#111':'#f4f2ec';y.fillRect(i*18+2,TZ(z0+.9)+j*18,18,18)}x.fillStyle=A;x.fillRect(X(z0+.9),Y(.5),W,14)}
   if(st!=='endurance')roundel(door,(belt+.4)/2,40);
-  text('雲嶺疾走',z1-.75,belt-.1,26,st==='split'?'#fff':A2);text('TOUGE RACING',z0+.8,.36,20,'#fff');
+  {const zm=(z0+z1)/2;text('雲嶺疾走',zm-.62,belt-.14,27,st==='split'?'#fff':A2);text('TOUGE RACING',zm,.29,19,'#fff')}
   const tx=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};return{side:tx(cs),top:tx(ct),z:new T.Vector2(z0,z1)}}
 /* 泥巴：uDirt 0~1，越下面越髒，顏色跟著路面 */
 const DIRTC={value:new T.Color(0x6a5238)};
@@ -95,11 +97,22 @@ vec4 a=texture2D(uSide,vec2(vCP.x<0.?zs:1.-zs,clamp(vCP.y/1.6,0.,1.)));vec4 b=te
 float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));
 if(uDirt>0.){float nz=vn(vCP*vec3(5.,8.,5.))*.6+vn(vCP*vec3(21.,29.,21.))*.4;float h=(1.-smoothstep(.2+.42*uDirt,.5+.5*uDirt,vCP.y+(nz-.5)*.3))*min(1.,uDirt*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,uDC*(.75+.5*nz),clamp(h*(.6+.45*nz),0.,.88));}}`)};
   m.customProgramCacheKey=()=>'livery';return m}
+/* 煞車碟盤：打孔、劃線，重煞時燒紅；胎壁：品牌字、尺寸標示（虛構品牌） */
+const ringGeo=(a,b,n=64)=>{const g=new T.RingGeometry(a,b,n,1),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);u.setXY(i,.5+x/(2*b),.5+y/(2*b))}return g.rotateY(Math.PI/2)};
+const wheelTex=(n,fn)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.translate(n/2,n/2);fn(x,n/2);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
+const DISCG=ringGeo(.1,.196),DISCM=(()=>{const paint=(em)=>wheelTex(256,(x,R)=>{x.fillStyle=em?'#ff5a1c':'#8d9196';x.beginPath();x.arc(0,0,R,0,7);x.fill();if(!em)for(let r=R*.52;r<R;r+=1.6){x.strokeStyle=r%5<2?'#a4a8ad':'#777b80';x.lineWidth=.8;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.fillStyle=em?'#a02808':'#2a2c2f';for(let i=0;i<24;i++)for(let k=0;k<3;k++){const a=i/24*6.283+k*.11,r=R*(.62+k*.14);x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,R*.022,0,7);x.fill()}}),a=paint(0),e=paint(1);a.colorSpace=e.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:a,emissiveMap:e,emissive:0xffffff,emissiveIntensity:0,metalness:.85,roughness:.32})})();
+const SIDEG=ringGeo(.262,.312,72),SIDEM=(()=>{const t=wheelTex(512,(x,R)=>{const arc=(s,a0,r,sz,col)=>{x.font='900 '+sz+'px system-ui,sans-serif';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';const st=sz*.68/r;[...s].forEach((ch,i)=>{const a=a0+(i-(s.length-1)/2)*st;x.save();x.rotate(a);x.translate(0,-r);x.fillText(ch,0,0);x.restore()})};const r=R*.922;for(const a of[0,Math.PI]){arc('YUNLING',a,r,33,'#e8e6e0');arc('245/40ZR18',a+Math.PI/2,r,15,'#7c7f84')}x.strokeStyle='#e8c23a';x.lineWidth=3;x.beginPath();x.arc(0,0,R*.862,0,7);x.stroke()});t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,transparent:true,roughness:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})})();
+/* 夜間與雨天的車燈光暈，以及投在路面的燈光 */
+function carGlow(c,[z0,z1]){if(c.ghost)return;if(!c.glow){const mk=(col,o)=>new T.SpriteMaterial({map:dotT2(),color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,opacity:o}),hm=mk(0xfff0d0,.8),tm=mk(0xff2a14,.4),all=[];for(const m of[-1,1]){const h=new T.Sprite(hm),t=new T.Sprite(tm);h.scale.setScalar(1.15);t.scale.setScalar(.62);h.userData.m=t.userData.m=m;h.userData.h=1;all.push(h,t)}
+    const pool=new T.Mesh(new T.PlaneGeometry(5.4,15).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:dotT2(),color:0xffe8c0,transparent:true,opacity:.24,blending:T.AdditiveBlending,depthWrite:false}));all.push(pool);for(const o of all){o.userData.live=1;o.visible=false;c.g.add(o)}c.glow={all,hm,tm,pool}}
+  for(const o of c.glow.all)if(o.isSprite)o.position.set(o.userData.m*.62,o.userData.h?.6:.74,o.userData.h?z1+.12:z0-.12);c.glow.pool.position.set(0,.07,z1+8.2)}
+let _d2;const dotT2=()=>_d2||(_d2=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.18,'#ffffffb0');g.addColorStop(.5,'#ffffff30');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})());
 /* 高速輪框模糊圓盤 */
 const BLUR=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),g=x.createRadialGradient(64,64,6,64,64,62);
   g.addColorStop(0,'#3a1010');g.addColorStop(.12,'#b8bcc2');g.addColorStop(.3,'#8f949b');g.addColorStop(.75,'#a7acb3');g.addColorStop(.86,'#d6d9de');g.addColorStop(.93,'#6a6e74');g.addColorStop(1,'#6a6e7400');
   x.fillStyle=g;x.beginPath();x.arc(64,64,63,0,7);x.fill();for(let r=20;r<56;r+=5){x.strokeStyle='rgba(40,42,46,.18)';x.lineWidth=2;x.beginPath();x.arc(64,64,r,0,7);x.stroke()}
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,transparent:true,metalness:.6,roughness:.35,depthWrite:false})})();
+const BLURK={};
 function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useModel(c);if(LOADING[k]||!window.GLTFLoader)return;LOADING[k]=1;
   new GLTFLoader().load('models/car_'+k+'.glb',f=>{const by=n=>f.scene.getObjectByName(n),M={car:by('Car'),carL:by('CarLOD'),wheel:by('Wheel'),wheelL:by('WheelLOD'),wheelR:by('WheelR'),wheelRL:by('WheelRLOD'),sp:by('Spokes'),spR:by('SpokesR'),cal:by('Caliper'),calR:by('CaliperR')};
     if(!M.car||!M.wheel)return;M.wheelR??=M.wheel;M.wheelRL??=M.wheelL;M.spR??=M.sp;M.calR??=M.cal;try{M.spec=JSON.parse(M.car.userData.spec)}catch{M.spec={wh:[1.3,.335,-1.22,.335,.79]}}
@@ -116,25 +129,29 @@ function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)r
   /* 車輪位置照車種：軸距、輪距、輪徑 */
   const[zF,rF,zR,rR,TR]=M.spec.wh;
   for(const[p,s]of wheels){const f=p.position.z>0,left=p.position.x<0,r=f?rF:rR;p.position.set((left?-1:1)*TR,r,f?zF:zR);s.clear();s.userData={};
-    if(M.sp){const near=new T.Group(),tyre=M[f?'wheel':'wheelR'].clone(),sp=M[f?'sp':'spR'].clone(),bl=new T.Mesh(new T.CircleGeometry(.226*r/.335,32).rotateY(Math.PI/2),BLUR);bl.position.x=.118*r/.335;bl.visible=false;near.add(tyre,sp,bl);
-      const l=new T.LOD();l.addLevel(near,0);l.addLevel(M[f?'wheelL':'wheelRL'].clone(),c===CARS[0]?40:10);if(left)l.rotation.y=Math.PI;s.add(l);s.userData={sp,bl};
+    if(M.sp){const near=new T.Group(),tyre=M[f?'wheel':'wheelR'].clone(),sp=M[f?'sp':'spR'].clone(),bl=new T.Mesh(new T.CircleGeometry(.226*r/.335,32).rotateY(Math.PI/2),BLUR);const hw=M[f?'wheel':'wheelR'].userData?.wd||.112;bl.scale.setScalar(1.06);bl.position.x=hw*.985;bl.visible=false;const dm=c.discM??=DISCM.clone(),dk=new T.Mesh(DISCG,dm),tx=new T.Mesh(SIDEG,SIDEM);dk.scale.setScalar(r/.335);dk.position.x=.045*hw/.112+.0145;tx.scale.set(1,r/.335,r/.335);tx.position.x=hw*1.103;bl.material=BLURK[c.kind]??=(()=>{const m=BLUR.clone();m.color.set({fr:0xd8b468,gt:0x6a6c70,super:0x74767a,muscle:0x74767a,rally:0xf4f0e4}[c.kind]||0xffffff);return m})();near.add(tyre,sp,bl,dk,tx);
+      const l=new T.LOD();l.addLevel(near,0);l.addLevel(M[f?'wheelL':'wheelRL'].clone(),c===CARS[0]?40:10);if(left)l.rotation.y=Math.PI;s.add(l);s.userData={sp,bl,disc:dm};
       const cal=M[f?'cal':'calR'].clone();if(left)cal.rotation.y=Math.PI;p.add(cal);c.mdl.push(cal)}
     else{const w=f?lod(M.wheel,M.wheelL,c===CARS[0]?40:10):lod(M.wheelR,M.wheelRL,c===CARS[0]?40:10);if(left)w.rotation.y=Math.PI;s.add(w)}}
+  carGlow(c,M.spec.len||[-2.1,2.1]);
   if(c.ghost)g.traverse(o=>{if(o.material&&!o.userData.live){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 const drawMe=buildCar(0xa00c06,0xf2b632,'fr',{st:'swoosh',n:7}),drawFoe=FOES.map((f,i)=>buildCar(f[1],f[2],f[6],{st:['swoosh','endurance','stripes','split','checker'][i],n:[11,3,66,22,9][i]})),drawGhost=buildCar(0xbff2ff,0xffffff,'fr');CARS.at(-1).ghost=1;drawMe.p=drawMe(newCar(),0).position;
 {const g=drawGhost(newCar(),0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 /* 輪胎煙與胎痕 */
 const puffC=document.createElement('canvas');puffC.width=puffC.height=128;{const x=puffC.getContext('2d');for(let i=0;i<26;i++){const a=hsh(i,1)*6.283,r=hsh(i,2)*30,q=16+hsh(i,3)*18,X=64+Math.cos(a)*r,Y=64+Math.sin(a)*r,g=x.createRadialGradient(X,Y,0,X,Y,q);g.addColorStop(0,'#f4f2ee30');g.addColorStop(1,'#f4f2ee00');x.fillStyle=g;x.fillRect(0,0,128,128)}}
 const dotC=document.createElement('canvas');dotC.width=dotC.height=32;{const x=dotC.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#ffffffb0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,32,32)}const dotT=new T.CanvasTexture(dotC);
-const PN=90,puffT=new T.CanvasTexture(puffC),puffs=Array.from({length:PN},()=>{const m=new T.Sprite(new T.SpriteMaterial({map:puffT,transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,t:0,v:[0,.7,0],g:3.4}});let pi=0,pt=0;
-const MK=400,mkP=new Float32Array(MK*36),mkG=new T.BufferGeometry();mkG.setAttribute('position',new T.BufferAttribute(mkP,3));const mk=new T.Mesh(mkG,new T.MeshBasicMaterial({color:0x0e1011,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));mk.frustumCulled=false;scene.add(mk);let mi=0,prev=null;
+const PN=130,puffT=new T.CanvasTexture(puffC),puffs=Array.from({length:PN},()=>{const m=new T.Sprite(new T.SpriteMaterial({map:puffT,transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,t:0,v:[0,.7,0],g:3.4}});let pi=0,pt=0;
+const MK=1100,mkP=new Float32Array(MK*36),mkG=new T.BufferGeometry();mkG.setAttribute('position',new T.BufferAttribute(mkP,3));const mk=new T.Mesh(mkG,new T.MeshBasicMaterial({color:0x0e1011,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));mk.frustumCulled=false;scene.add(mk);let mi=0,prev=null;
 function spark(side){const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%PN];p.t=.55+Math.random()*.3;p.g=0;p.m.material.map=dotT;p.m.material.color.set(i%2?0xffd27a:0xff8a3c);p.m.position.set(...pos(me.s+Math.random()*2-1,me.w+side*.95,.5));const a=Math.random()*6.3,q=me.v*.75;p.v=[-Math.sin(r.a)*q+Math.cos(a)*4,1+Math.random()*4,Math.cos(r.a)*q+Math.sin(a)*4]}}
 /* 速度線：固定在鏡頭前方的短線，越快越明顯 */
 const SN=70,sP=new Float32Array(SN*6),sD=Array.from({length:SN},()=>[Math.random()*6.3,3.2+Math.random()*7,-Math.random()*70]),sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sP,3));
 const sL=new T.LineSegments(sG,new T.LineBasicMaterial({color:0xfff6ea,transparent:true,opacity:0,fog:false,depthWrite:false}));sL.frustumCulled=false;cam.add(sL);scene.add(cam);
 function streaks(dt){const k=clamp((me.v-38)/34,0,1)+(me.on?.5:0);sL.material.opacity=still||state!=='race'?0:k*.42;if(!k)return;sD.forEach((d,i)=>{d[2]+=me.v*1.5*dt;if(d[2]>-2){d[2]=-70;d[0]=Math.random()*6.3}const x=Math.cos(d[0])*d[1],y=Math.sin(d[0])*d[1]*.7+1,l=2+me.v*.07;sP.set([x,y,d[2],x,y,d[2]-l],i*6)});sG.attributes.position.needsUpdate=true}
 const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.set(COURSES[CK]?.gravel?(COURSES[CK].road||0xb08a5c):0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
-let gdT=0;function effects(g,dt){ const on=Math.abs(me.slip)>.14&&me.v>8;if(COURSES[CK]?.gravel&&me.v>12&&!on&&(gdT+=dt)>.09){gdT=0;puffAt(g)}
+/* 對手的胎痕 */
+function markFoe(o,g){if(Math.abs(o.slip||0)<.17||o.v<9){o._mk=null;return}const now=[];for(const m of[-1,1])for(const q of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*q,.044,-1.2)));if(o._mk&&o._mk[0].distanceToSquared(now[0])<30){for(const j of[0,2]){[o._mk[j],o._mk[j+1],now[j],o._mk[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}mkG.attributes.position.needsUpdate=true}o._mk=now}
+let wsT=0;function spray(g,v){if(ENV.wet<.35||v<16)return;for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=.42;p.v=[0,1.5,0];p.g=2.6;p.m.material.map=puffT;p.m.material.color.set(0xc8d2da);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.55,-2.3)))}}
+let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const on=Math.abs(me.slip)>.14&&me.v>8;if(COURSES[CK]?.gravel&&me.v>12&&!on&&(gdT+=dt)>.09){gdT=0;puffAt(g)}
   if(on){const now=[];for(const m of[-1,1])for(const o of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*o,.045,-1.2)));
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;

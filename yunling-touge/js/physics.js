@@ -12,7 +12,8 @@ function drive(c,inp,dt,tune,assist){
   /* 側向抓地：手煞車或帶油門滑行時下降 */
   const sl=c.h-c.d,sliding=clamp(Math.abs(sl)/.3,0,1);
   if(inp.brk&&Math.abs(c.st)>.5&&v>18)inp={...inp,gas:0};
-  const cap=LATG*SURF*gr*(1-.2*dr*(inp.brk&&Math.abs(c.st)>.5&&v>18?1:0))*(inp.hb?1-.68*Math.min(dr,1.2):1-.42*dr*sliding*inp.gas)*(1-.12*inp.brk);
+  const PG=c===me&&state!=='menu'?onPatch(c.s,c.w):1,TG=WETG*PG*(c.tw?1-.24*c.tw**1.6:1);c.pg=PG;
+  const cap=LATG*SURF*TG*gr*(1-.2*dr*(inp.brk&&Math.abs(c.st)>.5&&v>18?1:0))*(inp.hb?1-.68*Math.min(dr,1.2):1-.42*dr*sliding*inp.gas)*(1-.12*inp.brk);
   /* 甩尾狀態：按住方向再點手煞車進入。放開方向、反打、踩煞車、收油門，或彎道結束，都會立刻進入回正 */
   if(!inp.hb)c.lock=false;
   if(!c.dm&&!c.lock&&inp.hb&&Math.abs(c.st)>.3&&v>15&&!c.hit){c.dm=Math.sign(c.st);c.rel=c.str=c.cs=0;c.rec=0;c.lock=true;c.trail=inp.brk>.3}
@@ -26,7 +27,7 @@ function drive(c,inp,dt,tune,assist){
   let turn=clamp(sl*7.5,-cap/Math.max(v,3),cap/Math.max(v,3));
   /* 甩尾路線：方向打越多越靠彎道內側，少打就放到外側；超過抓地力時用輪胎磨掉車速，而不是滑出去 */
   let scrub=0;
-  if(c.dm){const g=LATG*SURF*gr,aim=c.dm*clamp(-4.4+9*q,-4.2,4),want=clamp((aim-c.w)*(assist?1.25:.9),-9,9),need=r.k*v+(Math.atan2(want,Math.max(v,8))-c.d)*(assist?4.5:3.2)*(.85+.15*sn);
+  if(c.dm){const g=LATG*SURF*TG*gr,aim=c.dm*clamp(-4.4+9*q,-4.2,4),want=clamp((aim-c.w)*(assist?1.25:.9),-9,9),need=r.k*v+(Math.atan2(want,Math.max(v,8))-c.d)*(assist?4.5:3.2)*(.85+.15*sn);
     const lim=g*(assist?1.95:1.75)*(1+.25*Math.max(0,q))/Math.max(v,3);turn=clamp(need,-lim,lim);scrub=clamp((Math.max(Math.abs(need),Math.abs(at(c.s+v*.4).k*v))*v-g*1.05)*2.1,0,36);
     yaw=turn+(c.dm*(clamp(.2+.26*q,.06,.5)*(.6+.4*dr)+(inp.hb?.1:0))-sl)*5}
   /* 回正：車頭快速收回行進方向，期間減弱轉向，避免反向甩動 */
@@ -90,12 +91,13 @@ function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state=
   const mood=(hsh(o.s/90|0,o.skill*1000|0,o.form|0)-.5)*(o.mz??.05)*(W?.6:1),lt=o.late&&o.s>LEN*.62?o.late:1,L=LRN.get(),f=W?(.9+o.skill*1.5+mood+clamp(gap/(opt.w?.play==='race'?320:150),opt.w?.play==='race'?-.05:-.1,opt.w?.play==='race'?.06:.12))*lt:fc*lt+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0);
   const cn=o.s/90|0,oops=!W&&hsh(cn,o.form|0,7)<.03+.03*(o.agg??1)&&Math.abs(r.k)>.006;
   let goal=paceAt(o.s+4)*f*tg*(oops?.9:1)*(Math.abs(r.k)>.004?o.cs??1:1)*(o.s>LEN?.5:1),line=clamp(at(o.s+24).k*330,-3.6,3.6)*(oops?-.6:1)+o.off,draft=0;
-  if(L&&!W){const i=LRN.bin(o.s+4),j=LRN.bin(o.s+24),lv2=L.v[i]??L.v.at(-1);if(lv2>4){goal=mix(goal,lv2*LFAC[lv]*lt*(1+o.skill*1.2+mood*.7)*(Math.abs(r.k)>.004?o.cs??1:1)*(oops?.9:1)*(o.s>LEN?.5:1),o.lm??.55)}line=mix(line,(L.w[j]??0)+o.off*.7,(o.lm??.55)*.8)}
+  if(L&&!W){const i=LRN.bin(o.s+4),j=LRN.bin(o.s+24),lv2=L.v[i]??L.v.at(-1);if(lv2>4){goal=mix(goal,lv2*WS*LFAC[lv]*lt*(1+o.skill*1.2+mood*.7)*(Math.abs(r.k)>.004?o.cs??1:1)*(oops?.9:1)*(o.s>LEN?.5:1),o.lm??.55)}line=mix(line,(L.w[j]??0)+o.off*.7,(o.lm??.55)*.8)}
   for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s),dw=Math.abs(q.w-o.w);
     if(d>4&&d<22&&dw<1.6)draft=1;
     if(d>0&&d<9+o.v*.35&&dw<2.3&&q.v<o.v+2){line=q.w>0?q.w-3:q.w+3;if(d<6.5&&dw<1.8)goal=Math.min(goal,q.v)}
     else if(Math.abs(d)<5.5&&dw<3)line=q.w+(o.w>q.w?3:-3);
     else if(q===me&&lv>0&&d<-5&&d>-18&&me.v>o.v-2&&(o.agg??1)>.6)line=mix(line,me.w,.6)}
+  if(PATCH.length&&!W){const rs=wr(o.s);for(const h of PATCH)if(rs>h[0]-45&&rs<h[0]+h[1]&&Math.abs(line-h[2])<h[3]+.9){line=h[2]>=0?h[2]-h[3]-1.3:h[2]+h[3]+1.3;break}if(onPatch(o.s,o.w)<1)goal*=.93}
   /* 甩尾：甩尾型對手遇到夠急的彎，會把車尾甩出去（每個彎看心情決定甩不甩）；甩尾會存氮氣 */
   const kk=Math.max(Math.abs(r.k),Math.abs(at(o.s+o.v*.3).k)),sk=Math.sign(r.k||at(o.s+o.v*.3).k),wantD=!W||o.ds>.4?o.ds:0;
   const dz=kk>.0055&&o.v>17&&hsh(cn,o.form|0,3)<.25+wantD*.75&&wantD>.1&&!oops?sk*(.16+.3*wantD)*clamp((kk-.0055)/.009,.35,1):0;
@@ -103,9 +105,13 @@ function driveRival(o,cars,dt,lv=opt.level){const gap=(o.ref??me.s)-o.s,W=state=
   /* 氮氣：直線上使用；用完要時間回充，甩尾回充得快。會挑時機：出彎、要超車或被追的時候 */
   o.nos??=.4;o.nt??=.4+hsh(o.form|0,11,5)*.35;const free=paceAt(o.s+Math.max(40,o.v*1.3))*f>o.v+5,duel=lv>0&&Math.abs(gap)<45&&(gap>0?gap<40:me.v>o.v-1);
   o.on=!W&&nz2>0&&free&&o.v>22&&(o.on?o.nos>0:o.nos>(duel?.25:o.nt));o.nos=clamp(o.nos+(o.on?-.34:.03+.03*(1-o.ds)+(Math.abs(o.slip)>.14?.26:0))*dt,0,1);
-  const p=W?1:(pw+o.skill*.6)*tp*(o.ss??1),acc=W?clamp(15-.17*o.v,3.6,14)*(o.ss??1):Math.max(1,ACCEL(o.v)*p+(o.on?nz2:0)+draft*2.4-.35-.00118*o.v*o.v+r.g*9.8);
+  const p=W?1:(pw+o.skill*.6)*tp*(o.ss??1),sh=(()=>{const g=revs(o).g;if(o.gr&&g>o.gr)o.sh=.12;o.gr=g;o.sh=Math.max(0,(o.sh||0)-dt);return o.sh>0?.15:1})(),acc=W?clamp(15-.17*o.v,3.6,14)*(o.ss??1)*sh:Math.max(1,ACCEL(o.v)*p*sh*1.03+(o.on?nz2:0)+draft*2.4-.35-.00118*o.v*o.v+r.g*9.8);
+  if(o.tw)goal*=1-.09*o.tw**1.6;if(ENV.pit){const[g,l,d]=pitRival(o,goal,line);goal=g;line=l;if(o.pitT>0){o.pitT-=dt;goal=0;if(o.pitT<=0)o.tw=0}else if(d<6&&o.v<4)o.pitT=3+hsh(o.form|0,o.s|0,4)*1.6}
   goal*=BAL.f();o.v+=clamp(goal-o.v,-18*dt,acc*dt);o.s+=o.v*dt/Math.max(.45,1-r.k*o.w);
-  const dw=clamp((clamp(line*kW(o.s),-HW(o.s)+.2,HW(o.s)-.2)-o.w)*1.7,-5.5,5.5);o.w+=dw*dt;o.h=Math.atan2(dw,Math.max(o.v,12))+o.slip;o.brk=o.v>goal+.6;o.st=Math.atan2(dw,Math.max(o.v,12))*3-o.slip*1.6}
+  /* 轉向有慣性：先打方向、車身才慢慢橫移，再收方向；路面滑時橫移更慢，還會輕微修正 */
+  const tw=clamp((clamp(line*kW(o.s),-HW(o.s)+.2,HW(o.s)-.2)-o.w)*1.5,-4.8,4.8)*(W?1:clamp(.75+o.v/90,.75,1.15)),lat=(9.5-5*Math.abs(o.slip))*WETG*SURF;o.vw=(o.vw||0)+clamp((tw-(o.vw||0))*5,-lat,lat)*dt;o.w+=o.vw*dt;
+  if(Math.abs(o.w)>HW(o.s)-.1){o.w=Math.sign(o.w)*(HW(o.s)-.1);o.vw*=-.2}
+  const dw=o.vw,fix=Math.abs(o.slip)>.12?Math.sin(o.s*.21+(o.form|0))*.05:Math.sin(o.s*.09+(o.form|0))*.006;o.h=Math.atan2(dw,Math.max(o.v,12))+o.slip+fix;o.brk=o.v>goal+.6;o.st=clamp(Math.atan2(tw-dw*.4,Math.max(o.v,12))*3+r.k*9-o.slip*1.6+fix*3,-1,1)}
 /* 單獨跑一趟要多久：排位賽用 */
 function soloTime(skill,off,form,lv){const o={...newCar(),s:40,skill,off,form,ref:40};let t=0;while(o.s<LEN&&t<900){o.ref=o.s;driveRival(o,[],1/60,lv);t+=1/60}return t}
 function hitPair(a,b){const ds=dS(a.s-b.s),dx=a.w-b.w,ox=1.8-Math.abs(dx),os=4.15-Math.abs(ds);if(ox<=0||os<=0)return;const mine=a===me||b===me;

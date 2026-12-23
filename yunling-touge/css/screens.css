@@ -1,14 +1,19 @@
 /* 主選單 */
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(20px,5vh,56px) clamp(20px,5vw,72px);background:linear-gradient(90deg,#0a2a2be0,#0a2a2b80 34%,#0a2a2b00 58%);overflow-y:auto;touch-action:pan-y}
 #menu h1{font-size:clamp(44px,8vw,88px);font-weight:900;line-height:1.02;letter-spacing:.02em}
-#nav{display:grid;width:min(340px,100%)}
+#nav{display:grid;gap:10px;width:min(400px,100%)}
+#nav .now{display:grid;background:#0a2a2ba6;border-radius:4px;overflow:hidden}
+#nav .now button{display:grid;grid-template-columns:5em 1fr;align-items:center;gap:10px;min-height:52px;padding:6px 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}#nav .now button:last-child{border:0}
+#nav .now small{color:var(--mute);font-size:15px}#nav .now b{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nav .now button::after{content:none}
+#nav .more{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}#nav .more button{min-height:46px;padding:6px 18px 6px 4px}#nav .more b{font-size:17px}
+#nav .now button:hover small,#nav .now button:focus-visible small{color:inherit}
 #nav button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:54px;padding:8px 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
 #nav b{font-size:21px;font-weight:700}#nav small{font-size:14px}
-#nav button:hover,#nav button:focus-visible{background:var(--fog);color:var(--ink);outline:0}
+#nav button:hover,#nav button:focus-visible{background:var(--fog);color:var(--ink);outline:0}#nav .more button:hover,#nav .more button:focus-visible{padding-left:12px}
 #nav .lead{min-height:72px;align-items:center;background:var(--red);border:0;border-radius:4px;margin-bottom:8px}#nav .lead b{font-size:27px;font-weight:900}
 #nav .lead:hover,#nav .lead:focus-visible{background:#f55540;color:var(--fog);box-shadow:0 0 0 3px #fff}
-@media (max-aspect-ratio:3/4){#menu{background:linear-gradient(#0a2a2bb3,#0a2a2b00 34%,#0a2a2b00 44%,#0a2a2bf2 66%)}#nav{width:100%;grid-template-columns:1fr 1fr;column-gap:12px}#nav .lead{grid-column:1/-1}#nav button:not(.lead){flex-direction:column;justify-content:center;gap:0;min-height:62px;padding:6px 14px}#nav button:not(.lead) b{font-size:19px;line-height:1.25}#nav button:not(.lead) small:empty{display:none}}
-@media (max-height:480px){#menu{padding:14px 28px;gap:8px}#menu h1{font-size:34px}#nav{width:300px}#nav button{min-height:44px;padding:4px 16px}#nav .lead{min-height:54px;margin-bottom:2px}#nav .lead b{font-size:23px}#nav b{font-size:18px}}
+@media (max-aspect-ratio:3/4){#menu{background:linear-gradient(#0a2a2bb3,#0a2a2b00 34%,#0a2a2b00 44%,#0a2a2bf2 66%)}#nav{width:100%}#nav .more small:empty{display:none}}
+@media (max-height:480px){#menu{padding:14px 28px;gap:8px}#menu h1{font-size:34px}#nav .lead{min-height:50px;margin-bottom:0}#nav .lead b{font-size:23px}}
 body:has(.sheet[open]) #menu{visibility:hidden}
 /* 頁面：靠左的側板，右側保留車輛即時畫面 */
 dialog{border:0;color:var(--fog);background:var(--ink);touch-action:pan-y}
@@ -50,7 +55,7 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #wCap{display:grid;text-shadow:0 1px 8px #0a2a2bcc}#wCap b{font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.1}
 #wBar{display:flex;flex-wrap:wrap;background:#0a2a2be0;border-radius:4px;overflow:hidden}#wBar button{min-height:48px;padding:8px 18px;border:0;background:none;font-weight:700}#wBar button:hover,#wBar button:focus-visible{background:var(--fog);color:var(--ink);outline:0}
 #wCap,#wBar{transition:opacity .6s}#watch.quiet{cursor:none}#watch.quiet>*{opacity:0}
-@media (max-height:480px){#nav{width:min(460px,100%);grid-template-columns:1fr 1fr;column-gap:10px}#nav .lead{grid-column:1/-1}#nav button{min-height:44px}#nav small{font-size:13px}}
+@media (max-height:480px){#nav{width:min(560px,62vw);gap:8px}#nav .now{grid-template-columns:1.15fr 1fr 1fr}#nav .now button{grid-template-columns:1fr;gap:0;min-height:54px;padding:5px 12px;border:0;border-right:1px solid var(--line)}#nav .now b{font-size:16px}#nav .now small{font-size:13px}#nav .more{grid-template-columns:repeat(3,1fr)}#nav .more button{min-height:44px}#nav .more b{font-size:16px}}
 @media (max-width:600px){#watch{padding:16px}#wBar{width:100%;display:grid;grid-template-columns:repeat(5,1fr)}#wBar button{padding:8px 2px;font-size:15px;white-space:nowrap}}
 /* 線上對戰 */
 #netList{display:grid;gap:6px;margin-bottom:12px}#netList div{display:flex;justify-content:space-between;padding:12px 14px;background:var(--ink2);border-radius:4px}#netList .me{background:var(--fog);color:var(--ink)}#netTip{margin-bottom:14px}#netHelp .btn{margin-top:12px}#netSt:empty,#netErr:empty{display:none}.btn:disabled,.card:disabled{opacity:.5;cursor:default}
@@ -68,3 +73,11 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #padQR{display:flex;justify-content:center;margin:14px 0 6px}#padQR canvas{width:232px;height:232px;image-rendering:pixelated;border-radius:6px}
 #padSt{text-align:center;font-weight:600}#padSt.ok{color:#7ee0a8}#padUrl{font-size:12px;opacity:.6;word-break:break-all;text-align:center}
 @media (max-width:600px){#garage{top:auto;bottom:0;height:62dvh;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0006}body:has(#garage[open]) #menu{visibility:hidden}}
+
+/* 車庫：上方頁籤，車種用小按鈕選、下方看說明，車子一直看得到 */
+.tabs{position:sticky;top:-8px;z-index:2}#garage [data-g]{display:grid;gap:14px}#garage [data-g][hidden]{display:none}
+.chips.car{grid-template-columns:repeat(2,minmax(0,1fr))}.chips.car button{min-height:52px;font-size:17px;font-weight:900}.chips.car [aria-checked=true]{background:var(--fog);color:var(--ink)}
+#carInfo{display:grid;gap:4px;padding:14px 16px;background:var(--ink2);border-radius:4px}#carInfo b{font-size:21px;font-weight:900}#carInfo span{color:var(--mute);font-size:15px}
+#optDn .set:first-child{border-top:0}
+@media (max-height:480px){.chips.car{grid-template-columns:repeat(4,minmax(0,1fr))}.chips.car button{min-height:44px;font-size:14px}.body{padding-top:4px;gap:12px}#carInfo{padding:8px 14px}.stat{margin-top:0}.stat{grid-template-columns:3.2em 1fr 3.2em 1fr}}
+@media (max-width:600px){.chips.car button{min-height:46px;font-size:16px}}
