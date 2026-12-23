@@ -33,13 +33,13 @@ function driftInput(c,f){const i={...autopilot(c,f),nos:false},b=bends.find(b=>c
   else if(b&&Math.abs(b.deg)>44&&c.s>b.s-4&&c.s<b.s+b.l*.45&&c.v>17){i.x=Math.sign(b.deg);i.hb=true;i.brk=0;i.gas=1}
   else if(Math.abs(at(c.s+90).k)<.002&&Math.abs(at(c.s).k)<.002&&c.nos>.5)i.nos=c.v<58;
   return i}
-function watchTick(dt){time+=dt;W.sceneT+=dt;const p=opt.w.play;near.d=99;
+function watchTick(dt){wKeys();time+=dt;W.sceneT+=dt;const p=opt.w.play;near.d=99;
   if(p==='cruise'){const lead=foes.find(o=>o.way>0&&o.s>me.s&&o.s-me.s<26),go=Math.min(18.5,paceAt(me.s+10)*.62,lead?lead.v:99);me.brk=go<me.v-.6;me.v+=clamp(go-me.v,-4*dt,1.6*dt);me.s+=me.v*dt;me.w=mix(me.w,4.3,dt);me.st=clamp(at(me.s+5).k*28,-1,1);me.slip=me.d=0;me.h=at(me.s+6).k*2;me.rpm=.2+me.v/70;inp.gas=.25;
     for(const o of foes){o.s+=o.way*o.v*dt;o.h=o.way<0?Math.PI:0;if(o.way<0?o.s<me.s-90:Math.abs(o.s-me.s)>220){o.s=o.way<0?me.s+330+Math.random()*140:me.s+(Math.random()<.5?-70:120);o.v=o.way<0?14+Math.random()*6:15+Math.random()*2}if(o.way>0)o.v=mix(o.v,o.s<me.s&&me.s-o.s<16?me.v*.96:16,dt)}}
   else{const avg=foes.length?foes.reduce((x,o)=>x+o.s,0)/foes.length-me.s:0,f=p==='drift'?.86:clamp(.9+avg/260,.8,1.02),i=driftInput(me,f);
     for(const q of foes){const d=q.s-me.s;if(d>0&&d<20&&Math.abs(q.w-me.w)<2.3&&!me.dm){i.x=clamp(i.x+(q.w>0?-.4:.4),-1,1);if(d<6.5&&me.v>q.v)i.gas=.2}}
     inp=i;drive(me,i,dt,p==='drift'?[1.05,1.1,1.05,1.6]:[1.05,1.1,1,1.25],true);
-    const all=[me,...foes];for(const o of foes){driveRival(o,all,dt);const k=at(o.s).k;o.slip=mix(o.slip,Math.abs(k)>.007&&o.v>18?clamp(k*24,-.36,.36):0,1-Math.exp(-4*dt));o.h+=o.slip}
+    const all=[me,...foes];for(const o of foes){driveRival(o,all,dt)}
     for(let x=0;x<all.length;x++)for(let y=x+1;y<all.length;y++)hitPair(all[x],all[y])}
   for(const o of foes){const d=Math.abs(o.s-me.s);if(d<near.d){near.d=d;near.v=o.v}}
   if(!W.busy){if(me.s>LEN-40)wJump(opt.w.scene==='random');else if(opt.w.scene==='random'&&W.sceneT>(p==='cruise'?150:95))wJump(true)}
@@ -51,7 +51,14 @@ function seen(cs,cw,ch,s,w){const A=pos(cs,cw,ch),B=pos(s,w,.8);for(let i=1;i<9;
     const p=at(bs),lw=-((x-p.x)*Math.cos(p.a)+(z-p.z)*Math.sin(p.a)),h=y-p.y;if(lw<-8.1&&h<ground(bs,lw)+.25||lw>8&&h<ground(bs,lw)+(lw>11.5?5:.9))return false}return true}
 /* 試多個路邊位置，選車子經過時看得最清楚的那個 */
 function pickRoad(c){let best=null;const tall=COURSES[CK].city?[1.2,2.6]:[1.2,2.2,3.8,5.4];for(let i=0;i<12;i++){const rs=c.s+38+c.v*.75+Math.random()*38;if(rs>LEN+60)continue;const m=i%2?1:-1,h=inF('shed',rs,6)?1.2:tall[i%tall.length],rw=m*(h>3?7.9:7.3);let v=0;for(const[o,q]of[[-62,1],[-42,1.4],[-24,1.6],[-9,1.6],[14,1],[28,.7]])if(seen(rs,rw,h,rs+o,c.w*.5))v+=q;v=v/7.3-h*.02+Math.random()*.06;if(!best||v>best.v)best={v,rs,rw,h}}return best}
-function cutCam(){const c=opt.w.cam;if(c!=='auto'){W.cam=c;W.camT=1e9;W.tgt=me}else{const L=['chase','chase','side','front','road','road','orbit','air'].filter(x=>x!==W.cam);W.cam=L[Math.random()*L.length|0];W.camT=6+Math.random()*5;W.tgt=foes.length&&opt.w.play!=='cruise'&&Math.random()<.3?foes.filter(o=>Math.abs(o.s-me.s)<40)[0]||me:me}
+/* 指定跟拍的車手（0＝自動） */
+const wDriver=()=>opt.w.play==='race'&&W.pick?W.pick===1?me:foes[W.pick-2]:null;
+const wCar=c=>c===me?'主角車':c.name;
+/* 操作顯示：被拍的那台車，這一刻實際按了哪些鍵 */
+function wKeys(){const c=W.tgt,e=$('wKeys'),on=opt.w.play!=='cruise'&&!!c;e.hidden=!on;if(!on)return;const i=c===me?inp:c.inp||{};$('wWho').textContent=wCar(c)+'　'+Math.round(c.v*3.6)+' km/h　'+(c.gear||1)+' 檔';$('wSt').style.transform='translateX('+(clamp(i.x||0,-1,1)*50)+'%)';
+  for(const[k,v]of[['wG',i.gas],['wB',i.brk],['wH',i.hb||c.dm],['wN',c.on]])$(k).classList.toggle('on',!!(v>.05||v===true))}
+$('wDrv').onclick=()=>{wake();if(opt.w.play!=='race')return setW('play','race');W.pick=((W.pick||0)+1)%(foes.length+2);W.camT=0;W.tgt=null;caption();if(W.pick)$('wSub').textContent='跟拍：'+wCar(wDriver())};
+function cutCam(){const c=opt.w.cam;if(c!=='auto'){W.cam=c;W.camT=1e9;W.tgt=wDriver()||me}else{const L=['chase','chase','side','front','road','road','orbit','air'].filter(x=>x!==W.cam);W.cam=L[Math.random()*L.length|0];W.camT=6+Math.random()*5;W.tgt=wDriver()||(foes.length&&opt.w.play!=='cruise'&&Math.random()<.3?foes.filter(o=>Math.abs(o.s-me.s)<40)[0]||me:me)}
   W.side=Math.random()<.5?-1:1;W.ang=Math.random()*6.3;W.rs=-1;W.camN=(W.camN||0)+1;ca=at(me.s).a}
 function watchCam(dt,g){W.camT-=dt;if(W.camT<=0||!W.tgt)cutCam();if(W.cam==='air'&&(inF('shed',W.tgt.s,34)||inF('bridge',W.tgt.s,20))&&opt.w.cam==='auto')W.cam='front';const c=W.tgt,s=c.s,w=c.w,P=new T.Vector3(...pos(s,w)),r=at(s),tall=innerWidth<innerHeight;let C,f=48,ly=.75;g.visible=!(W.cam==='hood');
   const tw=x=>clamp(x,-7.5,7.2);

@@ -105,7 +105,7 @@ function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1)
   for(const v of voices)if(!L.some(x=>x.c===v.car))v.car=null;
   for(const x of L)if(!voices.some(v=>v.car===x.c)){const v=voices.find(v=>!v.car);if(v){v.car=x.c;v.dist=x.d;v.dop=1;SETP(v.g.gain,0,t,.01);v.gr=0}}
   let slideG=0,slideP=0,slideV=0,close=0;
-  voices.forEach((v,i)=>{const x=L.find(x=>x.c===v.car);if(!x){SETP(v.g.gain,0,t,.06);return}const c=x.c,mine=c===me,slow=w&&opt.w.play==='cruise',q=mine&&!slow?{g:c.gear,r:c.rpm}:slow?{g:3,r:.2+c.v/75}:revs(c),sl=Math.abs(c.slip||0),id=mine?0:foes.indexOf(c)+1;
+  voices.forEach((v,i)=>{const x=L.find(x=>x.c===v.car);if(!x){SETP(v.g.gain,0,t,.06);return}const c=x.c,mine=c===me,slow=w&&opt.w.play==='cruise',q=mine&&!slow?{g:c.gear,r:c.rpm}:slow?{g:3,r:.2+c.v/75}:c.inp?{g:c.gear,r:c.rpm}:revs(c),sl=Math.abs(c.slip||0),id=mine?0:foes.indexOf(c)+1;
     /* 甩尾時油門會開開合合、轉速飄動 */
     let gas=mine?(slow?.3:inp.gas):c.brk?0:slow?.3:.9;if(sl>.14)gas=clamp(.62+.5*Math.sin(t*8.3+id)*Math.sin(t*3.1+id*2),.1,1);if(mine&&c.shift)gas=0;
     if(v.gr&&q.g!==v.gr&&!slow){if(q.g>v.gr){v.cut=t+.1;if(x.d<30)burst(900+Math.random()*500,t+.05,.09,.4*clamp(9/x.d,.1,1),out,.8)}}v.gr=q.g;if(v.cut>t)gas=0;

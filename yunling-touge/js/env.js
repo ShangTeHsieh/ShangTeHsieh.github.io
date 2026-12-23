@@ -19,7 +19,7 @@ function envTick(dt){const E=ENV;while(E.plan.length&&time>E.plan[0][0]){E.tgt=E
   if(E.wx===2){E.rain+=clamp((E.tgt??0)-E.rain,-dt*.09,dt*.09);E.wet=clamp(E.wet+(E.rain>.3?.05:-.022)*dt,0,1);envGrip()}
   if(E.dn){const u=clamp(time/(opt.endT*60),0,1),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};E.night=sm(.1,.34,u)*(1-sm(.68,.92,u))}
   if(E.tyres&&!auto){me.tw=clamp((me.tw||0)+me.v*dt/E.life*(1+3*Math.abs(me.slip))*(1-.35*E.wet),0,1);pitTick(dt)}
-  if(E.tyres)for(const o of foes)o.tw=clamp((o.tw||0)+o.v*dt/E.life*(.92+(o.agg||1)*.14)*(1-.35*E.wet),0,1);
+  if(E.tyres)for(const o of foes)o.tw=clamp((o.tw||0)+o.v*dt/E.life*(1+3*Math.abs(o.slip||0))*(1-.35*E.wet),0,1);
   if(opt.nav&&RALLY.includes(scn))navTick(dt)}
 /* 進站：起終點直線右側的藍框，減速停進去換胎 */
 const inPit=s=>{const p=ENV.pit;return p&&dS(wr(s)-p[0])>=0&&dS(wr(s)-p[0])<p[1]};
@@ -43,7 +43,19 @@ function envPaint(force){const E=ENV,S=E.base;if(!S)return;const N=E.night,Q=E.r
   const step=Math.round((N+Q)*7);if(force||step!==E.baked){E.baked=step;bakeSky()}}
 /* 車燈強度：夜間與下雨時打開 */
 const nightLit=()=>Math.max(SCENES[scn]?.st>0?1:0,ENV.night,ENV.rain*.7);
-function envFrame(dt){if(ENV.base)envPaint();rM.visible=ENV.rain>.04;if(rM.visible){const a=rG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z],k=dt>0?1/Math.max(dt,.008):0,lx=clamp((c[0]-lastCam.x)*k,-90,90)*.011,lz=clamp((c[2]-lastCam.z)*k,-90,90)*.011,n=RN*Math.min(1,ENV.rain+.15)|0;
+/* 天空裡會動的東西：熱氣球沿賽道分布、鳥群跟著飛過；夜間、城市與下雨時收起 */
+const LIFE={ck:null,g:new T.Group(),bal:[],b:null,t:0,o:[0,0]};scene.add(LIFE.g);
+{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(11*18),3));LIFE.b=new T.Mesh(g,new T.MeshBasicMaterial({color:0x20262a,side:T.DoubleSide}));LIFE.b.frustumCulled=false;scene.add(LIFE.b)}
+function lifeInit(){LIFE.ck=scn+CK;for(const m of LIFE.bal){LIFE.g.remove(m);m.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}LIFE.bal=[];const c=COURSES[CK],S=SCENES[scn];LIFE.ok=!c.city&&!(S.st>0)&&!S.au;if(!LIFE.ok)return;
+  const pr=[];for(let i=0;i<=14;i++){const a=i/14*Math.PI;pr.push(new T.Vector2(Math.max(.02,Math.sin(a)*(i<6?3.1+i*.32:5.2)),-Math.cos(a)*6))}
+  const C=[[0xe8402a,0xf6efe2],[0xf2b632,0x0f6b6b],[0x2f7fb8,0xf6efe2],[0x7a4a9c,0xf2b632]],L=LOOP||LEN,n=Math.min(8,Math.max(3,L/900|0));
+  for(let i=0;i<n;i++){const g=new T.Group(),bg=new T.LatheGeometry(pr,24).toNonIndexed(),p=bg.attributes.position,K=[],[a,b]=C[i%4].map(x=>new T.Color(x));for(let v=0;v<p.count;v+=3){const x=p.getX(v)+p.getX(v+1)+p.getX(v+2),z=p.getZ(v)+p.getZ(v+1)+p.getZ(v+2),k=(Math.floor((Math.atan2(x,z)+Math.PI)/(Math.PI/6))%2?a:b);for(let q=0;q<3;q++)K.push(k.r,k.g,k.b)}bg.setAttribute('color',new T.Float32BufferAttribute(K,3));bg.computeVertexNormals();
+    g.add(new T.Mesh(bg,new T.MeshLambertMaterial({vertexColors:true})));const k=new T.Mesh(new T.BoxGeometry(1.5,1.2,1.5),new T.MeshLambertMaterial({color:0x7a5230}));k.position.y=-9;g.add(k);for(const x of[-.65,.65])for(const z of[-.65,.65]){const r=new T.Mesh(new T.CylinderGeometry(.04,.04,3,4),k.material);r.position.set(x,-7.2,z);g.add(r)}
+    const s=L*(i+.5)/n+hsh(i,7,1)*160,w=70+hsh(i,3,2)*80,P=pos(s,w,38+hsh(i,5,3)*34);g.position.set(...P);g.userData={x:P[0],y:P[1],z:P[2],q:i*1.7};LIFE.g.add(g);LIFE.bal.push(g)}}
+function lifeFrame(dt){if(LIFE.ck!==scn+CK)lifeInit();const on=LIFE.ok&&ENV.rain<.3&&ENV.night<.35;LIFE.g.visible=on;LIFE.b.visible=on&&qual()>0;if(!on)return;const t=LIFE.t+=dt;for(const g of LIFE.bal){const u=g.userData;g.position.set(u.x+Math.sin(t*.05+u.q)*14,u.y+Math.sin(t*.23+u.q)*2.4,u.z+Math.cos(t*.04+u.q)*14);g.rotation.y=t*.04+u.q}
+  if(!LIFE.b.visible)return;/* 鳥群：人字形，走完一段就從新位置再飛 */const T0=26,u=t%T0;if(u<LIFE.o[0]||!LIFE.p){const r=at((state==='watch'?W.tgt||me:me).s+150);LIFE.p=[r.x,r.y+30+Math.random()*18,r.z];LIFE.a=Math.random()*6.3}LIFE.o[0]=u;
+  const a=LIFE.b.geometry.attributes.position.array,ca0=Math.cos(LIFE.a),sa=Math.sin(LIFE.a),D=(u-T0/2)*11;for(let i=0;i<11;i++){const k=(i+1>>1),m=i%2?1:-1,f=D-k*1.7,l=m*k*1.5,fl=Math.sin(t*7+i*.9)*.45,q=[[0,0,.35],[0,0,-.3],[1.05,fl,-.15],[0,0,.35],[0,0,-.3],[-1.05,fl,-.15]];q.forEach((v,j)=>{const x=l+v[0],z=f+v[2],o=i*18+j*3;a[o]=LIFE.p[0]+x*ca0+z*sa;a[o+1]=LIFE.p[1]+v[1]+Math.sin(t*.5+i)*.4;a[o+2]=LIFE.p[2]-x*sa+z*ca0})}LIFE.b.geometry.attributes.position.needsUpdate=true}
+function envFrame(dt){lifeFrame(dt);if(ENV.base)envPaint();rM.visible=ENV.rain>.04;if(rM.visible){const a=rG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z],k=dt>0?1/Math.max(dt,.008):0,lx=clamp((c[0]-lastCam.x)*k,-90,90)*.011,lz=clamp((c[2]-lastCam.z)*k,-90,90)*.011,n=RN*Math.min(1,ENV.rain+.15)|0;
     for(let i=0;i<RN;i++){rP[i*3+1]-=24*dt;const p=[0,1,2].map(q=>{const v=rP[i*3+q]-c[q];return c[q]+((v%RB[q])+RB[q])%RB[q]-RB[q]/2});if(i>n)p[1]=-999;a[i*6]=p[0];a[i*6+1]=p[1];a[i*6+2]=p[2];a[i*6+3]=p[0]-lx;a[i*6+4]=p[1]+.55;a[i*6+5]=p[2]-lz}rG.attributes.position.needsUpdate=true}
   lastCam.copy(cam.position)}
 /* 領航員：提前報下一個彎，數字越小越急；兩彎相近會連著報 */

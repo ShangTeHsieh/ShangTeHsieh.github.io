@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，14 條風景賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=31">
-<link rel="stylesheet" href="css/screens.css?v=31">
-<link rel="stylesheet" href="css/hud.css?v=31">
+<link rel="stylesheet" href="css/base.css?v=32">
+<link rel="stylesheet" href="css/screens.css?v=32">
+<link rel="stylesheet" href="css/hud.css?v=32">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -168,7 +168,8 @@
 <div id="fade"></div>
 <section id="watch" hidden>
   <div id="wCap"><b id="wName"></b><span id="wSub"></span></div>
-  <div id="wBar"><button id="wNext">換風景</button><button id="wCam">換鏡頭</button><button id="wOpt">選項</button><button id="wFull">全螢幕</button><button id="wExit">離開</button></div>
+  <div id="wKeys" hidden aria-hidden="true"><b id="wWho"></b><span id="wTr"><i id="wSt"></i></span><i id="wG">油門</i><i id="wB">煞車</i><i id="wH">甩尾</i><i id="wN">氮氣</i></div>
+  <div id="wBar"><button id="wNext">換風景</button><button id="wCam">換鏡頭</button><button id="wDrv">換車手</button><button id="wOpt">選項</button><button id="wFull">全螢幕</button><button id="wExit">離開</button></div>
 </section>
 
 <!-- 暫停、成績、提示共用同一個面板 -->
@@ -181,25 +182,25 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=31"></script>
+<script src="js/relay.js?v=32"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=31"></script>
-<script src="js/circuits.js?v=31"></script>
-<script src="js/track.js?v=31"></script>
-<script src="js/physics.js?v=31"></script>
-<script src="js/audio.js?v=31"></script>
-<script src="js/texture.js?v=31"></script>
-<script src="js/scene.js?v=31"></script>
-<script src="js/builder.js?v=31"></script>
-<script src="js/world.js?v=31"></script>
-<script src="js/env.js?v=31"></script>
-<script src="js/input.js?v=31"></script>
-<script src="js/race.js?v=31"></script>
-<script src="js/render.js?v=31"></script>
-<script src="js/watch.js?v=31"></script>
-<script src="js/ui.js?v=31"></script>
-<script src="js/net.js?v=31"></script>
+<script src="js/core.js?v=32"></script>
+<script src="js/circuits.js?v=32"></script>
+<script src="js/track.js?v=32"></script>
+<script src="js/physics.js?v=32"></script>
+<script src="js/audio.js?v=32"></script>
+<script src="js/texture.js?v=32"></script>
+<script src="js/scene.js?v=32"></script>
+<script src="js/builder.js?v=32"></script>
+<script src="js/world.js?v=32"></script>
+<script src="js/env.js?v=32"></script>
+<script src="js/input.js?v=32"></script>
+<script src="js/race.js?v=32"></script>
+<script src="js/render.js?v=32"></script>
+<script src="js/watch.js?v=32"></script>
+<script src="js/ui.js?v=32"></script>
+<script src="js/net.js?v=32"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=31"></script>
+<script src="js/padlink.js?v=32"></script>
 </body>
 </html>

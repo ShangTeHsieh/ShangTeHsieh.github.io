@@ -45,9 +45,9 @@ function netStart(ids,c){if(state==='watch')return;clearTags();runTrack=c.t;opt.
 function netFrame(now){if(!NET()||!N.room||!['count','race','end'].includes(state))return;const wall=(now-N.c0)/1000-4.2;
   if(state==='race'&&wall>time+.2)time=wall;if(state==='count'&&wall>-cnt+.2)cnt=Math.max(.001,-wall);
   bossPick();const bots=foes.filter(o=>o.ai!=null);
-  if(now-N.sent>66){N.sent=now;N.room.presence({a:N.boss&&bots.length?bots.map(o=>[o.ai,r2(o.s),r2(o.w),r2(o.v),r2(o.h),o.fin?r2(o.fin):0]):null,p:[r2(state==='count'?0:time),r2(me.s),r2(me.w),r2(me.v),r2(me.h),r2(me.slip),(me.on?1:0)|(me.brk?2:0)]}).catch(()=>{})}
+  if(now-N.sent>66){N.sent=now;N.room.presence({a:N.boss&&bots.length?bots.map(o=>[o.ai,r2(o.s),r2(o.w),r2(o.v),r2(o.h),o.fin?r2(o.fin):0,r2(o.slip),(o.on?1:0)|(o.brk?2:0)]):null,p:[r2(state==='count'?0:time),r2(me.s),r2(me.w),r2(me.v),r2(me.h),r2(me.slip),(me.on?1:0)|(me.brk?2:0)]}).catch(()=>{})}
   const L=N.room.peers();if(bots.length){const hs=[me.s,...foes.filter(o=>o.ai==null&&!o.gone&&o.tx).map(o=>o.s)],ref=hs.reduce((a,b)=>a+b,0)/hs.length;for(const o of bots)o.ref=ref}
-  if(!N.boss&&bots.length){const q=L.find(p=>p.peer===N.ids.find(up2))?.presence;if(q&&q.e===N.seen&&Array.isArray(q.a)&&q.a!==N.rawA){N.rawA=q.a;const t=num(q.p?.[0],0,900);for(const a of q.a.slice(0,5)){const o=Array.isArray(a)&&bots.find(o=>o.ai===a[0]);if(!o)continue;o.tx={t,s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:0,f:0};if(num(a[5],0,900)>20)o.fin=a[5]}}}
+  if(!N.boss&&bots.length){const q=L.find(p=>p.peer===N.ids.find(up2))?.presence;if(q&&q.e===N.seen&&Array.isArray(q.a)&&q.a!==N.rawA){N.rawA=q.a;const t=num(q.p?.[0],0,900);for(const a of q.a.slice(0,5)){const o=Array.isArray(a)&&bots.find(o=>o.ai===a[0]);if(!o)continue;o.tx={t,s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:num(a[6]??0,-.9,.9),f:num(a[7]??0,0,3)};if(num(a[5],0,900)>20)o.fin=a[5]}}}
   for(const o of foes){if(o.ai!=null)continue;const p=L.find(p=>p.peer===o.peer);if(!p){if(now-o.seenAt>5000)o.gone=true;continue}o.seenAt=now;const q=p.presence;if(!o.lk&&q.k){o.lk=1;remoteLook(o,q)}o.quit=q.e!==N.seen?time>6:q.p==null&&time>3;if(q.e!==N.seen)continue;
     if(Array.isArray(q.p)&&q.p!==o.raw){o.raw=q.p;const a=q.p;o.tx={t:num(a[0],0,900),s:num(a[1],-5,LEN+400),w:num(a[2],-HALF,HALF),v:num(a[3],0,90),h:num(a[4],-3,3),sl:num(a[5],-1,1),f:num(a[6],0,3)|0}}
     if(typeof q.f==='number'){if(q.f>20)o.fin=q.f;else o.gone=true}}
@@ -60,7 +60,7 @@ function bossPick(){const b=N.ids.find(up2),mine=!foes.some(o=>o.peer===b);if(mi
 function netCars(dt){const all=[me,...foes.filter(o=>!o.gone)];for(const o of foes)if(o.ai!=null&&N.boss){if(time>o.wait)driveRival(o,all,dt,N.lv);if(!o.fin&&o.s>=LEN)o.fin=time}else netMove(o,dt)}
 function netQuit(){N.boss=false;N.room?.presence({p:null,a:null,s:'idle'}).catch(()=>{})}
 function netMove(o,dt){if(o.gone){o.s=-900;return}const x=o.tx;if(!x)return;const run=state==='count'?0:clamp(time-x.t,-1.5,1.2),ts=x.s+x.v*run,e=ts-o.s;o.v=x.v;
-  if(Math.abs(e)>25)o.s=ts;else o.s+=x.v*(state==='count'?0:1)*dt+e*Math.min(1,7*dt);o.w=mix(o.w,x.w,1-Math.exp(-9*dt));o.h=mix(o.h,x.h,1-Math.exp(-10*dt));o.slip=mix(o.slip,x.sl,1-Math.exp(-10*dt));o.on=!!(x.f&1);o.brk=!!(x.f&2);o.st=o.h*2}
+  if(Math.abs(e)>25)o.s=ts;else o.s+=x.v*(state==='count'?0:1)*dt+e*Math.min(1,7*dt);o.w=mix(o.w,x.w,1-Math.exp(-9*dt));o.h=mix(o.h,x.h,1-Math.exp(-10*dt));o.slip=mix(o.slip,x.sl,1-Math.exp(-10*dt));o.on=!!(x.f&1);o.brk=!!(x.f&2);o.st=o.h*2;o.d=o.h-o.slip;o.dm=0;o.inp=null}
 /* 碰撞只推動自己的車，對方由對方的裝置處理 */
 const netHit=()=>{for(let i=0;i<foes.length;i++){const o=foes[i];if(o.gone)continue;const own=o.ai!=null&&N.boss;hitPair(me,own?o:{...o});if(N.boss)for(let j=i+1;j<foes.length;j++){const q=foes[j];if(q.gone||o.ai==null&&q.ai==null)continue;hitPair(own?o:{...o},q.ai!=null?q:{...q})}}};
 function netEnd(ok){N.room?.presence({f:ok?r2(time):-1,s:'idle'}).catch(()=>{})}
