@@ -7,8 +7,8 @@ const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.
 let runTrack='dawn';
 const pickTrack=()=>{const L=Object.keys(SCENES).filter(k=>k!==scn);return opt.track==='random'?L[Math.random()*L.length|0]:opt.track};
 /* 成績分賽道記錄；雲海日出沿用舊紀錄 */
-const NEWROAD={snow:1,lava:1,tea:1,wall:1};   /* 路線改過的賽道另外計成績 */
-const recKey=(k,m)=>(k==='dawn'?'':k+(NEWROAD[k]?'2':'')+'|')+(isCir(k)?(m==='race'?opt.laps:TLAP)+'圈|':'')+(m==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
+const NEWROAD={lemans:2,snow:1,lava:3,tea:3,wall:3,aurora:2,flower:2,paris:2,fair:2,canyon:2,sakura:2};   /* 路線改過的賽道另外計成績 */
+const recKey=(k,m)=>(k==='dawn'?'':k+(NEWROAD[k]?NEWROAD[k]>1?NEWROAD[k]:'2':'')+'|')+(isCir(k)?(m==='race'?opt.laps:TLAP)+'圈|':'')+(m==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
 const TLAP=2;   /* 計時挑戰在賽車場跑兩圈 */
 const bk=()=>opt.mode==='net'?'線上':opt.mode==='gp'?'大獎賽':opt.mode==='endu'?'耐久'+scn+opt.endT:recKey(scn,opt.mode==='race'?'race':'time');
 const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');

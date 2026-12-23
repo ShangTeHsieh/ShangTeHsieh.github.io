@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>雲嶺疾走</title>
-<meta name="description" content="雲嶺疾走：33 條賽道的街機賽車。甩尾、氮氣、六車競速，還能和朋友線上同場對戰，免帳號。">
+<meta name="description" content="雲嶺疾走：38 條賽道的街機賽車。甩尾、氮氣、六車競速，還能和朋友線上同場對戰，免帳號。">
 <meta property="og:title" content="雲嶺疾走">
-<meta property="og:description" content="點開就能玩的山道賽車，33 條賽道，和朋友線上同場對戰。">
+<meta property="og:description" content="點開就能玩的山道賽車，38 條賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=34">
-<link rel="stylesheet" href="css/screens.css?v=34">
-<link rel="stylesheet" href="css/hud.css?v=34">
+<link rel="stylesheet" href="css/base.css?v=35">
+<link rel="stylesheet" href="css/screens.css?v=35">
+<link rel="stylesheet" href="css/hud.css?v=35">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -161,6 +161,7 @@
   <div id="caps" hidden></div>
   <div id="touch"><div id="wheel" aria-label="轉向區"><div id="stick"><i></i></div><div id="arrows"><b>◀</b><b>▶</b></div></div><div id="pads"><button id="tNos">氮氣</button><button id="tBrk">煞車</button><button id="tHb">甩尾</button><button id="tGas">油門</button></div></div>
   <div id="note" role="status" hidden></div>
+  <div id="poi" hidden></div>
   <div id="br"><div class="sm" id="drift"></div><div id="chips"><span id="chT" hidden><i></i><b></b></span><span id="chW" hidden></span></div>
     <div id="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="#0a2a2bb8"/><path class="g0" d="M36.4 163.6A90 90 0 1 1 163.6 163.6"/><path class="g1" id="gRpm" pathLength="100" d="M36.4 163.6A90 90 0 1 1 163.6 163.6"/><path class="g2" pathLength="100" d="M36.4 163.6A90 90 0 1 1 163.6 163.6"/><g id="gTick"></g><path class="n0" d="M58 176A87 87 0 0 0 142 176"/><path class="n1" id="gNos" pathLength="100" d="M58 176A87 87 0 0 0 142 176"/></svg>
       <b id="gear"></b><div class="big"><span id="kmh">0</span><span class="sm"> km/h</span></div></div>
@@ -184,26 +185,27 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=34"></script>
+<script src="js/relay.js?v=35"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=34"></script>
-<script src="js/circuits.js?v=34"></script>
-<script src="js/track.js?v=34"></script>
-<script src="js/physics.js?v=34"></script>
-<script src="js/audio.js?v=34"></script>
-<script src="js/texture.js?v=34"></script>
-<script src="js/scene.js?v=34"></script>
-<script src="js/builder.js?v=34"></script>
-<script src="js/world.js?v=34"></script>
-<script src="js/env.js?v=34"></script>
-<script src="js/input.js?v=34"></script>
-<script src="js/race.js?v=34"></script>
-<script src="js/post.js?v=34"></script>
-<script src="js/render.js?v=34"></script>
-<script src="js/watch.js?v=34"></script>
-<script src="js/ui.js?v=34"></script>
-<script src="js/net.js?v=34"></script>
+<script src="js/core.js?v=35"></script>
+<script src="js/circuits.js?v=35"></script>
+<script src="js/track.js?v=35"></script>
+<script src="js/physics.js?v=35"></script>
+<script src="js/audio.js?v=35"></script>
+<script src="js/texture.js?v=35"></script>
+<script src="js/scene.js?v=35"></script>
+<script src="js/builder.js?v=35"></script>
+<script src="js/tour.js?v=35"></script>
+<script src="js/world.js?v=35"></script>
+<script src="js/env.js?v=35"></script>
+<script src="js/input.js?v=35"></script>
+<script src="js/race.js?v=35"></script>
+<script src="js/post.js?v=35"></script>
+<script src="js/render.js?v=35"></script>
+<script src="js/watch.js?v=35"></script>
+<script src="js/ui.js?v=35"></script>
+<script src="js/net.js?v=35"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=34"></script>
+<script src="js/padlink.js?v=35"></script>
 </body>
 </html>

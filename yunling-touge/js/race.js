@@ -54,7 +54,7 @@ function rearInfo(){let n=null;for(const o of foes){const d=dS(me.s-o.s);if(d>-3
 
 function start(){ if(opt.mode==='learn'&&lesson)return lesson=null,startLesson();
   if(opt.mode!=='net'&&typeof N!=='undefined'&&N.room)leaveRoom();/* 自己另開一場就退出房間 */
-  if(opt.mode!=='learn')lesson=null;if(opt.mode==='ghost')runTrack=ghost.track;if(opt.mode==='endu'&&!isCir(runTrack))runTrack='lemans';setScene(runTrack);setLaps(opt.mode==='endu'?99:opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();LRN.begin(runTrack+(typeof NEWROAD!=='undefined'&&NEWROAD[runTrack]?'2':''));audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
+  if(opt.mode!=='learn')lesson=null;if(opt.mode==='ghost')runTrack=ghost.track;if(opt.mode==='endu'&&!isCir(runTrack))runTrack='lemans';setScene(runTrack);setLaps(opt.mode==='endu'?99:opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();LRN.begin(runTrack+(typeof NEWROAD!=='undefined'&&NEWROAD[runTrack]?NEWROAD[runTrack]>1?'r'+NEWROAD[runTrack]:'2':''));audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
   runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];if(opt.mode!=='net'&&opt.mode!=='ghost')runTune=carTune(opt.car,runTune);setKind(CARS[0],opt.car);setKind(CARS.at(-1),opt.car);runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
   me=newCar();const R=opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'&&!GP.q;me.w=R?2.2:0;enMin=0;
   foes=R?FOES.map((f,i)=>({...newCar(),kind:RALLY.includes(runTrack)&&i%2===0?'rally':f[6],s:(5-i)*8,w:i%2?2.2:-2.2,name:f[0],skill:f[3]+(Math.random()-.5)*.012,agg:f[4],form:Math.random()*1e4|0,...PERS[i],off:PERS[i].lane,wait:[.34,.28,.22,.17,.12][opt.level]+Math.random()*.2,cr:PERS[i].cr*(1+(Math.random()-.5)*.02)})):[];
@@ -88,7 +88,7 @@ function tick(dt){
   if(auto)inp=autoDrive(me);
   me.draft=0;near.d=99;for(const o of foes){const d=dS(o.s-me.s);if(d>4&&d<34&&Math.abs(o.w-me.w)<1.9&&me.v>25)me.draft=1;if(Math.abs(d)<near.d){near.d=Math.abs(d);near.v=o.v}}
   drive(me,inp,dt,runTune,runAssist);
-  if(foes.length){if(opt.mode==='net'){netCars(dt);netHit()}else{const all=[me,...foes];for(const o of foes)if(time>o.wait)driveRival(o,all,dt);for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)hitPair(all[i],all[j]);
+  if(foes.length){if(opt.mode==='net'){netCars(dt);netHit(dt)}else{const all=[me,...foes];for(const o of foes)if(time>o.wait)driveRival(o,all,dt);for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)hitPair(all[i],all[j]);
     for(const o of foes)if(!o.fin&&o.s>=LEN)o.fin=time}
     const n=sortCars();if(opt.mode!=='net')order.forEach((o,i)=>{if(o!==me&&time>3&&o.rk!=null&&i<o.rk)o.nos=Math.min(1,o.nos+.18);o.rk=i});/* 超車存氮氣，對手也有 */if(n!==rank){if(time>3){if(n<rank){me.nos=Math.min(1,me.nos+.18);say(n===1?'奪下第一':'超車　第 '+n+' 名',1);beep(900,.2)}else{say('掉到第 '+n+' 名',1);beep(260,.2)}}rank=n}}
   if(!last500&&me.s>LEN-500){last500=true;say(foes.length?(rank===1?'最後 500 m　守住':'最後 500 m　全力衝刺'):'最後 500 m',1.6);beep(1040,.4)}

@@ -73,7 +73,7 @@ function watchCam(dt,g){W.camT-=dt;if(W.camT<=0||!W.tgt)cutCam();if(W.cam==='air
   /* 近距離鏡位若和其他車重疊，就把鏡頭升高 */
   if('side front orbit chase'.includes(W.cam)){const ds=W.cam==='chase'?-6.2:W.cam==='front'?7.5:W.cam==='side'?2.2+Math.sin(time*.4)*1.6:-Math.cos(W.ang)*7,q=at(s+ds),cw=-(C[0]-q.x)*Math.cos(q.a)-(C[2]-q.z)*Math.sin(q.a);
     const hit=[me,...foes].some(o=>o!==c&&Math.abs(o.s-s-ds)<4.2&&Math.abs(o.w-cw)<2);W.lift=mix(W.lift,hit?1.9:0,W.camT0!==W.camN?1:1-Math.exp(-5*dt));W.camT0=W.camN;C[1]+=W.lift}
-  cam.position.set(...C);look.set(P.x,P.y+ly,P.z);cam.lookAt(look);fov=W.cam==='road'&&!W.snap?mix(fov,f,1-Math.exp(-7*dt)):f;W.snap=0}
+  if('chase side front orbit'.includes(W.cam))camFix(C,s);cam.position.set(...C);look.set(P.x,P.y+ly,P.z);cam.lookAt(look);fov=W.cam==='road'&&!W.snap?mix(fov,f,1-Math.exp(-7*dt)):f;W.snap=0}
 
 /* 控制列 */
 $('wOpt').onclick=()=>openSheet('watchSet');$('wNext').onclick=()=>{wake();if(opt.w.scene!=='random'){const k=Object.keys(SCENES);setW('scene',k[(k.indexOf(opt.w.scene)+1)%k.length])}else wJump(true)};

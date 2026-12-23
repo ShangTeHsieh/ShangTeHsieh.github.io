@@ -131,5 +131,5 @@ function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1)
   const gv=COURSES[CK].gravel?1:0,wet=typeof ENV!=='undefined'?ENV.wet:0;SETP(grit.gain,gv*clamp(me.v/40,0,1)*(.16+.1*Math.random())+(me.pg<1?.22:0)*clamp(me.v/25,0,1),t,.04);SETP(rainB.gain,(typeof ENV!=='undefined'?ENV.rain:0)*.13+wet*clamp(me.v/50,0,1)*.12,t,.2);
   {let b=0,bp=0;for(const x of L){if(x.c===me&&!w)continue;const rv2=Math.abs(x.c.v-(w?0:me.v)),g=clamp(rv2/26,0,1)*clamp(1-(x.d-2)/11,0,1);if(g>b){b=g;bp=x.pan}}SETP(passB.gain,b*.8,t,.05);SETP(passP.pan,bp,t,.05)}
   SETP(echo.gain,inF('shed',me.s,4)?.62:COURSES[CK].town||COURSES[CK].city?.16:COURSES[CK].gwall||at(me.s).k&&COURSES[CK].wall>1.3?.07:.03,t,.18);
-  SETP(tyreB.gain,close*.22*(gv?.6:1),t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:1)*me.v*.0032,t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
+  SETP(tyreB.gain,close*.22*(gv?.6:1),t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:1)*me.v*(.0018+me.v*.00007),t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
   ambience(t);music() }

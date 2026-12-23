@@ -28,7 +28,7 @@ const POST=(()=>{
     void main(){float d=dz(v);vec4 C=texture2D(tC,v);vec3 p=vp(v,d),c=C.rgb;float wet=1.-C.a;
       if(d<.99999){
         /* 動態模糊：依鏡頭前後兩格的位置算出每一點的移動方向；自己的車不模糊 */
-        if(mb>0.&&-p.z>near){vec4 w=iV*vec4(p,1.);vec4 q=pVP*w;vec2 m=(v-(q.xy/q.w*.5+.5))*mb;float L=length(m);if(L>.0008){m*=min(1.,.014/L);vec3 s=c;float n=1.,j=rn(gl_FragCoord.xy)-.5;for(int i=1;i<8;i++){vec2 u=v+m*((float(i)+j)/7.-.5);float dd=dz(u);if(-vp(u,dd).z>near){s+=texture2D(tC,u).rgb;n++;}}c=s/n;}}
+        if(mb>0.&&-p.z>near){vec4 w=iV*vec4(p,1.);vec4 q=pVP*w;vec2 m=(v-(q.xy/q.w*.5+.5))*mb;float L=length(m);if(L>.0008){m*=min(1.,.026/L);vec3 s=c;float n=1.,j=rn(gl_FragCoord.xy)-.5;for(int i=1;i<8;i++){vec2 u=v+m*((float(i)+j)/7.-.5);float dd=dz(u);if(-vp(u,dd).z>near){s+=texture2D(tC,u).rgb;n++;}}c=s/n;}}
         c*=mix(1.,texture2D(tA,v).r,.85);
         if(wet>.02&&-p.z<170.){vec3 wp=(iV*vec4(p,1.)).xyz;vec3 n=normalize(up+(vec3(texture2D(tN,wp.xz*.23).r,texture2D(tN,wp.xz*.61+.3).g,0.)-.5).xzy*vec3(.05,0.,.05)*(1.2-wet));float h;vec3 R=refl(p,normalize((vec4(n,0.)*iV).xyz),h);
           float f=pow(1.-max(0.,dot(-normalize(p),normalize((vec4(up,0.)*iV).xyz))),3.);c=mix(c,R,h*clamp(wet*(.12+.88*f),0.,.92)*smoothstep(170.,90.,-p.z));}}
@@ -47,7 +47,7 @@ const POST=(()=>{
   const vpm=new T.Matrix4(),sp=new T.Vector3(),cd=new T.Vector3(),lastP=new T.Vector3();let had=false;
   function draw(dt,vis){alloc();gl.setRenderTarget(A);gl.render(scene,cam);
     U.tC.value=A.texture;U.tD.value=A.depthTexture;U.P.value.copy(cam.projectionMatrix);U.iP.value.copy(cam.projectionMatrixInverse);U.iV.value.copy(cam.matrixWorld);U.px.value.set(1/w,1/h);U.tm.value=(U.tm.value+dt)%60;U.night.value=nightLit();
-    vpm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!had||lastP.distanceTo(cam.position)>9)U.pVP.value.copy(vpm);U.mb.value=dt>0&&!still&&fxs().mb?clamp(1/60/Math.max(dt,.004),.3,1)*.2:0;
+    vpm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!had||lastP.distanceTo(cam.position)>9)U.pVP.value.copy(vpm);U.mb.value=dt>0&&!still&&fxs().mb?clamp(1/60/Math.max(dt,.004),.3,1)*(.2+.2*clamp((me.v-20)/40,0,1)):0;
     U.near.value=state==='watch'?14:8.4;const r=at(me.s);U.up.value.set(Math.sin(r.a)*-r.g,1,Math.cos(r.a)*-r.g).normalize();
     sp.set(sunDir.x,Math.max(.12,sunDir.y),sunDir.z).multiplyScalar(900).add(cam.position);cam.getWorldDirection(cd);const f=cd.dot(sunDir);sp.project(cam);U.sun.value.set(sp.x*.5+.5,sp.y*.5+.5,f>0&&!(SCENES[scn].st>0)?clamp(f*1.6-.5,0,1)*(1-ENV.rain)*(1-ENV.night):0);U.sunC.value.copy(sun.color).multiplyScalar(1.5);
     U.stp.value=fxs().st;U.gro.value={30:1.17,24:1.22,18:1.32,14:1.45}[fxs().st];if(fxs().ao){run(mAO,ao[0]);U.tA.value=ao[0].texture;run(mAB,ao[1]);U.tA.value=ao[1].texture}else U.tA.value=whiteT;run(mBr,b1[1]);{const q=b1[1];mBl.uniforms.tB.value=q.texture;mBl.uniforms.dir.value.set(1.2/b1[0].width,0);run(mBl,b1[0]);mBl.uniforms.tB.value=b1[0].texture;mBl.uniforms.dir.value.set(0,1.2/b1[0].height);run(mBl,b1[1])}U.tB.value=b1[1].texture;U.tG.value=blur(b1[1],b2,2).texture;
