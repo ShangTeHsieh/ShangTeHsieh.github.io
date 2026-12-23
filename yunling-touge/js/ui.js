@@ -2,8 +2,8 @@
 const MODES=[['race','六車競速','從第六位起跑，搶下第一名'],['gp','世界大獎賽','六座賽車場，排位賽加正賽，累積積分爭總冠軍'],['endu','耐久賽','限時比賽，時間到時跑最遠的人贏'],['time','計時挑戰','和時間賽跑，刷新個人紀錄'],['net','線上對戰','和朋友同時起跑、同場競速'],['ghost','挑戰朋友','和朋友的影子車同場較量']];
 const PINFO={街道:'反應均衡，適合熟悉賽道',甩尾:'車尾容易滑出，氮氣累積快',抓地:'過彎穩、失誤少，適合刷時間'};
 const SETTINGS=[['聲音',[['range','mus','音樂'],['range','sfx','音效']]],
- ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['pick','gfx','畫質','精細有濕路倒影、光束和動態模糊，建議有獨立顯卡；不順會自動降低，跑不動選「極速」',['極速','省電','標準','精細']]]],
- ...(touchOn?[['手機操作',[['switch','autoGas','自動油門','不用一直按住油門'],['pick','tsteer','轉向方式','',['拖曳','箭頭']]]]]:[]),
+ ['畫面',[['pick','view','視角','',['追車','遠景','車內']],['switch','mir','後照鏡','顯示後方對手'],['switch','tag','對手名牌','在前方對手車頂顯示名次、名字和距離'],['pick','gfx','畫質','精細有濕路倒影和光束，選了就會維持，不順時只降解析度；其他畫質不順會自動降一級',['極速','省電','標準','精細']]]],
+ ...(touchOn?[['手機操作',[['pick','eco','耗電','省電會降低解析度和陰影，手機比較不燙；最省再改成每秒 30 格',['一般','省電','最省']],['switch','autoGas','自動油門','不用一直按住油門'],['pick','tsteer','轉向方式','',['拖曳','箭頭']]]]]:[]),
  ['駕駛',[['switch','assist','轉向輔助','過彎時協助修正方向'],['switch','hint','駕駛提示','比賽中提示按鍵與時機'],['switch','nav','領航員報路','拉力賽段用語音和文字提前報彎']]],
  ['對手',[['switch','learn','對手學我的跑法','用你在這條路最快的一趟訓練對手：你越快，他們越強']]]];
 const KEYS=[['油門、煞車','↑ ↓','RT LT'],['轉向','← →','左搖桿'],['甩尾','方向＋空白鍵','A'],['氮氣','Shift','X'],['視角','C','Y'],['後照鏡','V',''],['暫停','P','Menu'],['重新開始','R',''],['觀賞：換風景','N',''],['觀賞：全螢幕','F','']];
@@ -32,7 +32,11 @@ function refresh(){
   document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute(b.className==='card'?'aria-checked':'aria-pressed',String(opt.w[b.dataset.w])===b.dataset.v));$('wGo').textContent=state==='watch'?'完成':'開始觀賞';
   KNOBS.forEach((_,i)=>{$('k'+i).value=opt.tune[i];$('o'+i).textContent=Math.round(opt.tune[i]*100)+'%'});
   document.querySelectorAll('[data-set]').forEach(e=>{const v=opt[e.dataset.set];if(e.type==='range')e.value=v;else if(e.className==='sw')e.setAttribute('aria-checked',!!v);else[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v))}) }
-const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx'){slow=0;size()}if(k==='autoGas'||k==='tsteer')touchMode();if(k==='mir')layout();if(k==='sfx'||k==='mus')applyVol();refresh()};
+/* 畫質底下的即時狀態：看得到現在實際跑哪一級、多少解析度、哪張顯示卡 */
+function gfxNote(){const e=$('gfxNote');if(!e||!e.offsetParent)return;const c=gl.domElement,t=[];t.push('目前：'+['極速','省電','標準','精細'][qual()]+(qual()<opt.gfx?'（自動降低）':'')+'，'+c.width+'×'+c.height+(fpsNow?'，每秒約 '+fpsNow+' 格':''));t.push('顯示卡：'+GPU.n);
+  if(GPU.soft)t.push('請到瀏覽器設定的「系統」開啟「使用圖形加速」，再重新開啟瀏覽器，畫面會順很多。');else if(GPU.igpu&&!touchOn)t.push('現在用的是內建顯示晶片。如果電腦有獨立顯示卡，請到 Windows「設定 → 系統 → 顯示器 → 圖形」把瀏覽器設為「高效能」，再重新開啟瀏覽器。');
+  if(POST.bad)t.push('這台裝置不支援精細特效，已改用標準畫面。');e.replaceChildren(...t.map(x=>el('p','',x)))}setInterval(gfxNote,700);
+const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx'){slow=0;fxi=0;fLock=false;fW=0;fBad=0;fL=[];size()}if(k==='autoGas'||k==='tsteer')touchMode();if(k==='mir')layout();if(k==='sfx'||k==='mus')applyVol();if(k==='eco'){fW=0;size()}if(k==='car')netLook();refresh()};
 
 /* 產生頁面內容 */
 const wPick=(id,list,key,card)=>list.forEach(([v,n,d])=>{const b=el('button',card?'card':'');b.dataset.v=v;if(card){b.setAttribute('role','radio');b.append(el('b','',n));if(d)b.append(el('i'),el('span','',d))}else b.textContent=n;b.onclick=()=>setW(key,v);$(id).append(b);b.dataset.w=key});
@@ -54,7 +58,7 @@ for(const k in PRESETS){const c=el('button','card'),s=el('div','stat');c.dataset
 KNOBS.forEach(([n,d],i)=>{const l=el('label','set'),s=el('span','',n+' '),o=el('output'),r=el('input');o.id='o'+i;r.id='k'+i;r.type='range';r.min=.5;r.max=1.7;r.step=.05;s.append(o,el('small','',d));l.append(s,r);r.oninput=()=>{const t=[...opt.tune];t[i]=+r.value;setOpt('tune',t)};$('sliders').append(l)});
 for(const[h,rows]of SETTINGS){const s=el('section');s.append(el('h3','',h));for(const[t,k,n,d,list]of rows){const l=el(t==='range'?'label':'div','set'),a=el('span','',n);if(d)a.append(el('small','',d));let c;
     if(t==='range'){c=el('input');c.type='range';c.min=0;c.max=100;c.step=5;c.oninput=()=>setOpt(k,+c.value)}else if(t==='switch'){c=el('button','sw');c.setAttribute('role','switch');c.onclick=()=>setOpt(k,!opt[k])}else{c=el('div','seg');list.forEach((x,i)=>{const b=el('button','',x);b.onclick=()=>setOpt(k,i);c.append(b)})}
-    c.dataset.set=k;c.setAttribute('aria-label',n);l.append(a,c);s.append(l)}$('setBody').append(s)}
+    c.dataset.set=k;c.setAttribute('aria-label',n);l.append(a,c);s.append(l);if(k==='gfx'){const q=el('div');q.id='gfxNote';s.append(q)}}$('setBody').append(s)}
 {const s=el('section'),g=el('div','keys');g.append(el('span','h','動作'),el('span','h','鍵盤'),el('span','h','手把'));KEYS.forEach(([a,b,c])=>g.append(el('span','',a),el('b','',b),el('b','',c)));s.append(el('h3','','按鍵'),g);$('setBody').append(s);
  const z=el('section'),b=el('button','btn','清除所有紀錄');let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent='再按一次確定清除，無法復原';return}sure=false;opt.best={};save();b.textContent='已清除';refresh()};$('settings').addEventListener('close',()=>{sure=false;b.textContent='清除所有紀錄'});const lb=el('button','btn','清除對手學到的跑法');lb.onclick=()=>{LRN.clear();BAL.clear();lb.textContent='已清除，對手回到預設跑法'};z.append(el('h3','','資料'),el('p','','成績與設定存在這台裝置的瀏覽器裡。'),b,lb);lb.style.marginTop='10px';b.style.marginTop='10px';$('setBody').append(z)}
 

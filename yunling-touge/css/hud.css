@@ -39,7 +39,12 @@
 #chT i{width:46px;height:7px;background:linear-gradient(90deg,var(--c,#7ee0a8) var(--p,100%),#fff3e633 0)}
 /* 領航員報路 */
 #note{left:50%;top:calc(var(--t0) + 2px);transform:translateX(-50%);background:var(--gold);color:#1a1408;text-shadow:none;font:900 clamp(20px,3vw,30px)/1.25 var(--ui);padding:5px 18px;border-radius:4px;white-space:nowrap}
-#map{left:16px;bottom:16px;width:clamp(96px,16vw,150px);height:clamp(96px,16vw,150px);background:#0a2a2b99;border-radius:50%}
+#map{left:16px;bottom:16px;width:clamp(120px,17vw,210px);height:clamp(120px,17vw,210px);background:#0a2a2bb3;border-radius:50%;box-shadow:0 0 0 3px #fff3e633}
+#omap{left:calc(clamp(120px,17vw,210px) + 30px);bottom:16px;width:clamp(84px,11vw,130px);height:clamp(84px,11vw,130px)}
+/* 對手名牌 */
+#tags{inset:0;overflow:hidden}.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;background:#0a2a2bd9;border-bottom:3px solid var(--c);padding:2px 8px 2px 3px;border-radius:4px;font:700 15px/1.3 var(--ui);white-space:nowrap;text-shadow:none;transform-origin:50% 100%;will-change:transform}.tag[hidden]{display:none}.tag b{background:var(--c);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;min-width:1.4em;text-align:center;border-radius:3px;font-weight:800}.tag i{font-style:normal;opacity:.85;font-variant-numeric:tabular-nums}
+/* 速度壓迫感 */
+#rush{inset:0;opacity:0;transition:opacity .18s;background:radial-gradient(75% 75% at 50% 52%,transparent 55%,#02090acc 130%)}#rush.n{background:radial-gradient(75% 75% at 50% 52%,transparent 50%,#1c7fc088 105%,#7fe0ffaa 140%)}
 /* 彎道提示：縮成左側小牌（箭頭＋建議時速），不放在路面上方 */
 #turn{left:16px;top:128px;display:flex;align-items:center;gap:8px;background:var(--ink);padding:4px 12px 4px 8px;text-shadow:none;border-radius:4px}#turn b{font:italic 800 28px/1.1 var(--num)}
 #turn i{width:30px;height:30px;background:no-repeat center/contain}
@@ -86,3 +91,4 @@
 .lkSw{display:flex;flex-wrap:wrap;gap:10px}.lkSw button{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid #fff3;padding:0;cursor:pointer}.lkSw button[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 3px #ffd23f}
 .lkSeg{display:flex;flex-wrap:wrap;gap:8px}.lkSeg button{flex:none;white-space:nowrap;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #fff3;background:#ffffff10;color:inherit;cursor:pointer;font:inherit;font-size:.92em}.lkSeg button[aria-checked=true]{background:#ffd23f;color:#111;border-color:#ffd23f}
 #lkN{width:6em;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #fff3;background:#ffffff10;color:inherit;font:inherit;font-size:16px}
+@media (max-height:480px),(max-width:700px),(pointer:coarse){#omap{display:none}.tag{font-size:13px}}

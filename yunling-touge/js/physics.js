@@ -43,7 +43,7 @@ function drive(c,inp,dt,tune,assist){
   c.max=Math.max(c.max,c.v); c.hit=Math.max(0,c.hit-dt); c.brk=inp.brk||inp.hb; c.hb=inp.hb;
   const hw=HW(c.s);if(Math.abs(c.w)>hw-.12&&c.v>9)c.v-=16*dt;
   if(Math.abs(c.w)>hw){const m=Math.sign(c.w);c.w=m*hw;
-    if(c.d*m>0){const bump=Math.sin(Math.abs(c.d))*c.v;if(bump>1.5&&!c.hit){c.hit=.45;c.v-=bump*2.6;if(c===me||Math.abs(dS(c.s-me.s))<45)thud(c===me?bump:bump*.35);if(c===me)spark(c.w>0?1:-1)}c.d=-m*.02;c.h=c.d+c.slip*.4}}
+    if(c.d*m>0){const bump=Math.sin(Math.abs(c.d))*c.v;if(bump>1.5&&!c.hit){c.hit=.45;c.v=Math.max(0,c.v-bump*2.6);if(c===me||Math.abs(dS(c.s-me.s))<45)thud(c===me?bump:bump*.35);if(c===me)spark(c.w>0?1:-1)}c.d=-m*.02;c.h=c.d+c.slip*.4}}
 }
 /* 示範駕駛：主畫面展示，也用來驗證賽道跑得完 */
 function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at(c.s+L+8).k*70,-3.4,3.4)*kW(c.s+L);

@@ -82,3 +82,5 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #optDn .set:first-child{border-top:0}
 @media (max-height:480px){.chips.car{grid-template-columns:repeat(4,minmax(0,1fr))}.chips.car button{min-height:44px;font-size:14px}.body{padding-top:4px;gap:12px}#carInfo{padding:8px 14px}.stat{margin-top:0}.stat{grid-template-columns:3.2em 1fr 3.2em 1fr}}
 @media (max-width:600px){.chips.car button{min-height:46px;font-size:16px}}
+#gfxNote{font-size:15px;line-height:1.5;color:var(--mute);margin-top:8px}#gfxNote p{margin:0 0 4px}
+#netList div{align-items:center;gap:10px}#netList small{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;opacity:.8}#netList small i{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff66}#netList span{white-space:nowrap}#netList span.ok::before{content:'✓ '}#netMine small{display:block;color:var(--mute);font-size:14px}#netMine{margin-bottom:14px}

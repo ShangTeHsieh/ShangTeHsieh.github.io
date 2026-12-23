@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，33 條賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=33">
-<link rel="stylesheet" href="css/screens.css?v=33">
-<link rel="stylesheet" href="css/hud.css?v=33">
+<link rel="stylesheet" href="css/base.css?v=34">
+<link rel="stylesheet" href="css/screens.css?v=34">
+<link rel="stylesheet" href="css/hud.css?v=34">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -69,6 +69,7 @@
     <section id="netHelp" hidden><p id="netHelpT">線上對戰需要登入 Claude，並由遊戲擁有者用電子郵件邀請您。只用公開連結開啟時無法連線。</p><button class="btn" id="netAlt">改玩挑戰朋友</button></section>
     <section id="netLobby" hidden><h3>可以加入的房間</h3><div class="cards" id="netRooms"></div><p id="netNone">目前沒有房間。您可以建立一個，朋友打開這一頁就會看到；也可以先加虛擬對手自己跑。</p></section><section id="netOn" hidden><h3>在大廳的人</h3><p id="netWho"></p></section>
     <section id="netRoom" hidden><h3>房間裡的人</h3><div id="netList"></div><p id="netTip"></p>
+      <div class="row" id="netMine"><span><small>您的車</small><b id="netCar"></b></span><button class="btn" id="netCarBtn">更換車輛與塗裝</button></div>
       <div id="netSet"><div class="row"><span><small>賽道</small><b id="netTrack"></b></span><button class="btn" id="netTrBtn">更換</button></div><div class="pick" id="netLapBox"><small>圈數</small><div class="seg" id="netLap"></div></div><div class="pick"><small>虛擬對手</small><div class="seg" id="netFill"></div></div><div class="pick" id="netLvBox"><small>虛擬對手強度</small><div class="seg" id="netLv"></div></div></div><div class="inline"><button class="btn" id="netLink" hidden>複製邀請連結</button><button class="btn" id="netLeave">離開房間</button></div></section>
     <p class="err" id="netErr" role="alert"></p>
   </div>
@@ -145,6 +146,7 @@
       <circle cx="-150" cy="-10" r="20" fill="#e8402a"/><circle cx="150" cy="-10" r="20" fill="#3aa0e8"/>
     </g>
   </svg>
+  <div id="rush"></div><div id="tags" aria-hidden="true"></div>
   <div id="sL" class="side"></div><div id="sR" class="side"></div>
   <div id="tl"><div class="sm" id="lt"></div><div class="big" id="left"></div><div class="sm" id="time"></div></div>
   <div id="mir"></div><div id="rear" class="sm" hidden></div>
@@ -155,7 +157,7 @@
   <div id="lights" hidden><i></i><i></i><i></i></div>
   <div id="coach" role="status" hidden></div>
   <div id="msg" aria-live="assertive"></div>
-  <canvas id="map" width="300" height="300"></canvas>
+  <canvas id="omap" width="300" height="300" aria-hidden="true"></canvas><canvas id="map" width="300" height="300"></canvas>
   <div id="caps" hidden></div>
   <div id="touch"><div id="wheel" aria-label="轉向區"><div id="stick"><i></i></div><div id="arrows"><b>◀</b><b>▶</b></div></div><div id="pads"><button id="tNos">氮氣</button><button id="tBrk">煞車</button><button id="tHb">甩尾</button><button id="tGas">油門</button></div></div>
   <div id="note" role="status" hidden></div>
@@ -182,26 +184,26 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=33"></script>
+<script src="js/relay.js?v=34"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=33"></script>
-<script src="js/circuits.js?v=33"></script>
-<script src="js/track.js?v=33"></script>
-<script src="js/physics.js?v=33"></script>
-<script src="js/audio.js?v=33"></script>
-<script src="js/texture.js?v=33"></script>
-<script src="js/scene.js?v=33"></script>
-<script src="js/builder.js?v=33"></script>
-<script src="js/world.js?v=33"></script>
-<script src="js/env.js?v=33"></script>
-<script src="js/input.js?v=33"></script>
-<script src="js/race.js?v=33"></script>
-<script src="js/post.js?v=33"></script>
-<script src="js/render.js?v=33"></script>
-<script src="js/watch.js?v=33"></script>
-<script src="js/ui.js?v=33"></script>
-<script src="js/net.js?v=33"></script>
+<script src="js/core.js?v=34"></script>
+<script src="js/circuits.js?v=34"></script>
+<script src="js/track.js?v=34"></script>
+<script src="js/physics.js?v=34"></script>
+<script src="js/audio.js?v=34"></script>
+<script src="js/texture.js?v=34"></script>
+<script src="js/scene.js?v=34"></script>
+<script src="js/builder.js?v=34"></script>
+<script src="js/world.js?v=34"></script>
+<script src="js/env.js?v=34"></script>
+<script src="js/input.js?v=34"></script>
+<script src="js/race.js?v=34"></script>
+<script src="js/post.js?v=34"></script>
+<script src="js/render.js?v=34"></script>
+<script src="js/watch.js?v=34"></script>
+<script src="js/ui.js?v=34"></script>
+<script src="js/net.js?v=34"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=33"></script>
+<script src="js/padlink.js?v=34"></script>
 </body>
 </html>

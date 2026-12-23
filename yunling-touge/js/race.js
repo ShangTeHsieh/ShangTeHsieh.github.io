@@ -3,6 +3,10 @@ let enMin=0,state='menu',me=newCar(),foes=[],ghost=null,gs=null,left=0,time=0,cp
 const DT=.8;   /* 影子車每 0.8 秒記一點 */
 const say=(t,d=1.2)=>{$('msg').textContent=t;$('msg').className=t.length>4?'long':'';msgT=d};
 const marks=()=>{$('bar').querySelectorAll('.cp').forEach(e=>e.remove());CPS.slice(0,-1).forEach(s=>{const i=document.createElement('i');i.className='cp';i.style.left=s/LEN*100+'%';$('bar').append(i)})};
+/* 對手名牌：浮在車頂上，看得到誰在哪、差幾公尺 */
+const nmTags=FOES.map(f=>{const e=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span'),d=document.createElement('i');e.className='tag';e.hidden=true;e.style.setProperty('--c','#'+f[1].toString(16).padStart(6,'0'));e.append(b,n,d);$('tags').append(e);return e}),tV=new T.Vector3();
+function nameTags(){const on=opt.tag!==false&&(state==='race'||state==='count')&&opt.mode!=='time'&&opt.mode!=='learn';const used=[];nmTags.map((e,i)=>[e,i,foes[i]?dS(foes[i].s-me.s):1e9]).sort((a,b)=>a[2]-b[2]).forEach(([e,i,d])=>{const o=foes[i];if(!on||!o||o.gone||d<2||d>150){if(!e.hidden)e.hidden=true;return}const g=CARS[i+1].g;tV.copy(g.position);tV.y+=1.95;tV.project(cam);if(tV.z>1||Math.abs(tV.x)>1.05||Math.abs(tV.y)>1.05){e.hidden=true;return}
+  e.hidden=false;const k=clamp(1.08-d/260,.62,1),X=(tV.x*.5+.5)*innerWidth;let Y=(-tV.y*.5+.5)*innerHeight;for(const q of used)if(Math.abs(q[0]-X)<150&&Math.abs(q[1]-Y)<27)Y=q[1]-28;used.push([X,Y]);e.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px) translate(-50%,-100%) scale('+k.toFixed(2)+')';e.style.opacity=clamp((150-d)/40,0,1);const r=order.indexOf(o)+1,x=r+'|'+o.name+'|'+Math.round(d);if(e.dataset.x!==x){e.dataset.x=x;e.children[0].textContent=r;e.children[1].textContent=o.name;e.children[2].textContent=Math.round(d)+' m'}})}
 const dots=FOES.map(f=>{const i=document.createElement('i');i.style.background='#'+f[1].toString(16).padStart(6,'0');$('bar').prepend(i);return i});
 const lights=n=>{$('lights').hidden=n<0;[...$('lights').children].forEach((e,i)=>e.className=n===9?'g':i<n?'r':'')};
 
@@ -35,7 +39,7 @@ function lessonTick(dt){const L=lesson,S=L.i>=3&&L.i<6?.72:1;time+=dt;L.t+=dt;co
   else{want=['gas','nos'];coach('7／7　氮氣','剛才甩尾已經存了氮氣。'+(A?'':'踩住油門，')+'按住 '+keyName('nos')+' 衝刺');if(me.on)L.h=(L.h||0)+dt;if(L.h>1.1){state='end2';want=[];coach();caps(false);opt.learned=true;save();beep(1175,.6);
     show({title:'教學完成',text:'甩尾、跟在前車後方和超車都會累積氮氣。',buttons:[['開始比賽',()=>{lesson=null;opt.mode='race';save();runTrack=pickTrack();start()}],['再練甩尾',()=>{lesson=null;startLesson(3)}],['主選單',home]]})}}
 }
-const layout=()=>{touchMode();const on=opt.mir&&(typeof qual!=='function'||qual()>0)&&(opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'||opt.mode==='net'||opt.mode==='ghost');$('hud').classList.toggle('m',on);for(const i of['tl','tr','bar','map'])$(i).hidden=opt.mode==='learn';const b=$('mir').getBoundingClientRect();mirR=on&&b.width?{x:b.left+4,y:innerHeight-b.bottom+4,w:b.width-8,h:b.height-8}:null};
+const layout=()=>{touchMode();const on=opt.mir&&(opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'||opt.mode==='net'||opt.mode==='ghost');$('hud').classList.toggle('m',on);for(const i of['tl','tr','bar','map'])$(i).hidden=opt.mode==='learn';const b=$('mir').getBoundingClientRect();mirR=on&&b.width?{x:b.left+4,y:innerHeight-b.bottom+4,w:b.width-8,h:b.height-8}:null};
 let mirR=null,tipT=0,tipS='';
 function tips(dt){ if(opt.mode==='learn')return;if(auto){caps(false);return coach('','電腦代駕中，按任意方向或踏板接手')}want=[];if(state!=='race'&&state!=='count'||!opt.hint||msgT>0&&state==='race'){coach();caps(opt.hint&&state==='count');return}
   caps(time<14);if(ENV.tyres&&ENV.pit&&(me.tw||0)>.6&&state==='race'){const d=((ENV.pit[0]-wr(me.s))%LOOP+LOOP)%LOOP;if(d<420||inPit(me.s))return coach('','輪胎剩 '+Math.round(100-me.tw*100)+'%：起終點直線靠右，減速停進藍色 PIT 框換胎')}if(state==='count')return coach('',cnt>1.2?'綠燈亮起前一刻按'+(touchOn&&opt.autoGas?'住 '+keyName('nos'):'住 '+keyName('gas'))+'，可以完美起步':'準備起步');
@@ -49,6 +53,7 @@ function rearInfo(){let n=null;for(const o of foes){const d=dS(me.s-o.s);if(d>-3
   let L=false,Rr=false;if(state==='race')for(const o of foes){const d=dS(me.s-o.s);if(d>-3.5&&d<8&&Math.abs(o.w-me.w)<4.2&&Math.abs(o.w-me.w)>.9){if(o.w<me.w)L=true;else Rr=true}}$('sL').classList.toggle('on',L);$('sR').classList.toggle('on',Rr)}
 
 function start(){ if(opt.mode==='learn'&&lesson)return lesson=null,startLesson();
+  if(opt.mode!=='net'&&typeof N!=='undefined'&&N.room)leaveRoom();/* 自己另開一場就退出房間 */
   if(opt.mode!=='learn')lesson=null;if(opt.mode==='ghost')runTrack=ghost.track;if(opt.mode==='endu'&&!isCir(runTrack))runTrack='lemans';setScene(runTrack);setLaps(opt.mode==='endu'?99:opt.mode==='race'?opt.laps:opt.mode==='net'?N.laps:opt.mode==='gp'?(GP.q?1:opt.laps):TLAP);marks();LRN.begin(runTrack+(typeof NEWROAD!=='undefined'&&NEWROAD[runTrack]?'2':''));audioOn();applyVol();closeAll();$('menu').hidden=true;$('hud').hidden=false;keys.clear();document.activeElement?.blur();
   runTune=opt.mode==='ghost'?ghost.tune:opt.mode==='net'&&presetOf()==='自訂'?[1,1,1,1]:[...opt.tune];if(opt.mode!=='net'&&opt.mode!=='ghost')runTune=carTune(opt.car,runTune);setKind(CARS[0],opt.car);setKind(CARS.at(-1),opt.car);runAssist=opt.mode==='ghost'?ghost.assist:opt.assist;
   me=newCar();const R=opt.mode==='race'||opt.mode==='endu'||opt.mode==='gp'&&!GP.q;me.w=R?2.2:0;enMin=0;
