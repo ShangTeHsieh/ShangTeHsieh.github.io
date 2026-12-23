@@ -39,7 +39,7 @@ function envPaint(force){const E=ENV,S=E.base;if(!S)return;const N=E.night,Q=E.r
   mixC('b',.24);scene.fog.color.setRGB(V3.r,V3.g,V3.b,T.SRGBColorSpace);scene.fog.near=mix(S.fog?.[0]??60,24,Q);scene.fog.far=mix(S.fog?.[1]??620,330,Q);
   sun.color.set(S.sun[0]).lerp(V4.set(DUSK.sun),dk*.7).lerp(V4.set(n.sun[0]),N*N);sun.intensity=mix(S.sun[1],Math.min(S.sun[1],.9),N)*(1-Q*.68);
   hemi.color.set(S.hemi[0]).lerp(V4.set(n.hemi[0]),N);hemi.groundColor.set(S.hemi[1]).lerp(V4.set(n.hemi[1]),N);hemi.intensity=mix(S.hemi[2],Math.min(S.hemi[2],1.75),N)*(1-Q*.12);
-  roadM.roughness=mix(.86,.27,W);roadM.envMapIntensity=mix(.35,.8,W);roadM.color.setScalar(mix(1,.42,W));beam.intensity=80*Math.max(S.st>0?1:0,N,Q*.35);
+  roadM.roughness=mix(.86,.27,W);roadM.envMapIntensity=mix(.35,.8,W);roadM.color.setScalar(mix(1,.68,W));beam.intensity=80*Math.max(S.st>0?1:0,N,Q*.35);
   const step=Math.round((N+Q)*7);if(force||step!==E.baked){E.baked=step;bakeSky()}}
 /* 車燈強度：夜間與下雨時打開 */
 const nightLit=()=>Math.max(SCENES[scn]?.st>0?1:0,ENV.night,ENV.rain*.7);
@@ -55,7 +55,7 @@ function lifeInit(){LIFE.ck=scn+CK;for(const m of LIFE.bal){LIFE.g.remove(m);m.t
 function lifeFrame(dt){if(LIFE.ck!==scn+CK)lifeInit();const on=LIFE.ok&&ENV.rain<.3&&ENV.night<.35;LIFE.g.visible=on;LIFE.b.visible=on&&qual()>0;if(!on)return;const t=LIFE.t+=dt;for(const g of LIFE.bal){const u=g.userData;g.position.set(u.x+Math.sin(t*.05+u.q)*14,u.y+Math.sin(t*.23+u.q)*2.4,u.z+Math.cos(t*.04+u.q)*14);g.rotation.y=t*.04+u.q}
   if(!LIFE.b.visible)return;/* 鳥群：人字形，走完一段就從新位置再飛 */const T0=26,u=t%T0;if(u<LIFE.o[0]||!LIFE.p){const r=at((state==='watch'?W.tgt||me:me).s+150);LIFE.p=[r.x,r.y+30+Math.random()*18,r.z];LIFE.a=Math.random()*6.3}LIFE.o[0]=u;
   const a=LIFE.b.geometry.attributes.position.array,ca0=Math.cos(LIFE.a),sa=Math.sin(LIFE.a),D=(u-T0/2)*11;for(let i=0;i<11;i++){const k=(i+1>>1),m=i%2?1:-1,f=D-k*1.7,l=m*k*1.5,fl=Math.sin(t*7+i*.9)*.45,q=[[0,0,.35],[0,0,-.3],[1.05,fl,-.15],[0,0,.35],[0,0,-.3],[-1.05,fl,-.15]];q.forEach((v,j)=>{const x=l+v[0],z=f+v[2],o=i*18+j*3;a[o]=LIFE.p[0]+x*ca0+z*sa;a[o+1]=LIFE.p[1]+v[1]+Math.sin(t*.5+i)*.4;a[o+2]=LIFE.p[2]-x*sa+z*ca0})}LIFE.b.geometry.attributes.position.needsUpdate=true}
-function envFrame(dt){lifeFrame(dt);if(ENV.base)envPaint();rM.visible=ENV.rain>.04;if(rM.visible){const a=rG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z],k=dt>0?1/Math.max(dt,.008):0,lx=clamp((c[0]-lastCam.x)*k,-90,90)*.011,lz=clamp((c[2]-lastCam.z)*k,-90,90)*.011,n=RN*Math.min(1,ENV.rain+.15)|0;
+function envFrame(dt){lifeFrame(dt);roadU.wet.value=Math.max(ENV.wet,SCENES[scn].wet||0,(SCENES[scn].st>0?.35:0));roadU.fine.value=qual()>0?1:0;if(ENV.base)envPaint();rM.visible=ENV.rain>.04;if(rM.visible){const a=rG.attributes.position.array,c=[cam.position.x,cam.position.y,cam.position.z],k=dt>0?1/Math.max(dt,.008):0,lx=clamp((c[0]-lastCam.x)*k,-90,90)*.011,lz=clamp((c[2]-lastCam.z)*k,-90,90)*.011,n=RN*Math.min(1,ENV.rain+.15)|0;
     for(let i=0;i<RN;i++){rP[i*3+1]-=24*dt;const p=[0,1,2].map(q=>{const v=rP[i*3+q]-c[q];return c[q]+((v%RB[q])+RB[q])%RB[q]-RB[q]/2});if(i>n)p[1]=-999;a[i*6]=p[0];a[i*6+1]=p[1];a[i*6+2]=p[2];a[i*6+3]=p[0]-lx;a[i*6+4]=p[1]+.55;a[i*6+5]=p[2]-lz}rG.attributes.position.needsUpdate=true}
   lastCam.copy(cam.position)}
 /* 領航員：提前報下一個彎，數字越小越急；兩彎相近會連著報 */

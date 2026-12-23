@@ -19,6 +19,7 @@ const ENG={
   super:{n:10,bank:[1,.93,.98,.92,.99,.94,.97,.93,1,.95],form:[[190,.02,.9],[470,.012,1],[1100,.007,.8],[2400,.004,.42]],rough:.07,lo:1000,hi:7700,b:1.35,tb:0,wh:.02,pop:.9},
   gt:{n:8,bank:[1,.72,1,.72,1,.72,1,.72],form:[[110,.034,1.1],[245,.022,1],[620,.011,.75],[1450,.005,.4]],rough:.13,lo:900,hi:7000,b:1.15,tb:0,wh:.17,pop:1.8},
   rally:{n:5,bank:[1,.8,.95,.84,.9],form:[[125,.03,1],[285,.019,.95],[640,.01,.6],[1380,.005,.32]],rough:.15,lo:950,hi:6500,b:1.05,tb:.6,wh:.12,pop:2.6}};
+ENG.hyper={...ENG.super,bank:[1,.86,.97,.9,1,.88,.95,.92,.99,.87],form:[[150,.026,1.05],[390,.015,1],[930,.008,.85],[2100,.0045,.45]],lo:950,hi:7900,b:1.4,pop:1.5};
 const ANC=[.12,.42,.86],BUFS=new Map(),rpmOf=(K,r)=>K.lo+r*K.hi;
 function engBuf(kind,a){const id=kind+a;if(BUFS.has(id))return BUFS.get(id);const K=ENG[kind],sr=ac.sampleRate,Tc=120/rpmOf(K,ANC[a]),cyc=Math.max(10,Math.round(.75/Tc)),N=Math.round(cyc*Tc*sr),d=new Float32Array(N);let q=kind.length*977+a*131+7;const R=()=>(q=q*16807%2147483647)/2147483647;
   const iv=Tc*sr/K.n,L=Math.min(N,Math.round(Math.max(iv*3.2,sr*.05))),E=[];

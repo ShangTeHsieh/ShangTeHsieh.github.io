@@ -39,12 +39,12 @@ function padHost(){if(PADL.code||!window.mqtt)return padDraw();
     /* 斷線保護：手機超過 1 秒沒訊號就暫停比賽（線上對戰不能暫停，只會放開油門），鍵盤隨時可接手 */
     if(PADL.st==='on'&&!padLive())padLost();
     const run=state==='race'||state==='count',hit=me.hit>.15&&PADL.hitV<=.15;PADL.hitV=me.hit;const dr=me.slip>.25;
-    const st={t:'s',v:run?Math.round(me.v*3.6):0,s:run&&!$('panel').open?'race':'menu',q:PADL.seq,h:hit&&run?1:0,d:dr&&run&&!PADL.drift?1:0};PADL.drift=dr;
+    const st={t:'s',v:run?Math.round(me.v*3.6):0,r:run?Math.round((me.rpm||0)*100):0,g:run?me.gear:0,n:run?Math.round((me.nos||0)*100):0,s:run&&!$('panel').open?'race':'menu',q:PADL.seq,h:hit&&run?1:0,d:dr&&run&&!PADL.drift?1:0};PADL.drift=dr;
     if(PADL.dc?.readyState==='open')try{PADL.dc.send(JSON.stringify(st))}catch{}else padSend({...st,to:PADL.peer},PADL.bi??null);
     $('padBadge').hidden=!(phoneOn&&run)},100);
   padDraw()}
 function padStop(){for(const c of PADL.cs)try{c.end(true)}catch{}try{PADL.pc?.close()}catch{}clearInterval(PADL.timer);Object.assign(PADL,{code:null,st:'off',via:'',peer:null,pc:null,dc:null,cs:[]});padDraw()}
-function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code+'&v=16'}
+function padURL(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'pad.html?c='+PADL.code+'&v=33'}
 function padDraw(){const box=$('padQR');padToast();if(!box)return;
   if(!window.mqtt){$('padSt').textContent='這個版本無法配對手機，請從公開網址開啟遊戲。';box.replaceChildren();return}
   if(PADL.code&&box.dataset.c!==PADL.code&&window.qrcode){const q=qrcode(0,'M');q.addData(padURL());q.make();const n=q.getModuleCount(),k=Math.max(4,Math.floor(232/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#0a1a1b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*k,(r+4)*k,k,k);box.replaceChildren(cv);box.dataset.c=PADL.code}

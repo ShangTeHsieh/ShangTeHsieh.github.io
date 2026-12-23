@@ -23,12 +23,22 @@ const ground0=(s,w)=>{s=wr(s);const c=COURSES[CK],[L,V]=profile(s),t=w<0?L:V;let
 /* 地形材質：平緩處是土或草，陡坡露出岩石 */
 const terrM=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});terrM.userData.keep=true;const rkU={value:new T.Color(0x888888)};
 terrM.onBeforeCompile=s=>{s.uniforms.gT={value:grassT};s.uniforms.rT={value:rockT};s.uniforms.rk=rkU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 sl;varying vec3 wP;varying vec2 vSl;').replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;vSl=sl;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gT,rT;uniform vec3 rk;varying vec3 wP;varying vec2 vSl;').replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D gT,rT;uniform vec3 rk;varying vec3 wP;varying vec2 vSl;float tH,tK;').replace('#include <color_fragment>',`#include <color_fragment>
   {float g1=texture2D(gT,wP.xz*.19).r*.6+texture2D(gT,wP.xz*.037).r*.75+texture2D(gT,wP.xz*.72).r*.45;
   vec2 q=vec2((wP.x+wP.z)*.7,wP.y);float r1=texture2D(rT,q*.085).r*.75+texture2D(rT,q*.31).r*.55+texture2D(rT,wP.xz*.021).r*.5;
-  float k=smoothstep(.0,.34,vSl.x+(g1-.4)*.5);vec3 gr=diffuseColor.rgb*(.2+g1*2.1);vec3 ro=rk*(.15+r1*1.95);diffuseColor.rgb=mix(gr,ro,k*vSl.y);}`)};
+  float k=smoothstep(.0,.34,vSl.x+(g1-.4)*.5);tH=mix(g1*.6,r1,k*vSl.y);tK=mix(.05,.16,k*vSl.y)*smoothstep(90.,12.,length(vViewPosition));vec3 gr=diffuseColor.rgb*(.2+g1*2.1);vec3 ro=rk*(.15+r1*1.95);diffuseColor.rgb=mix(gr,ro,k*vSl.y);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*(gl_FrontFacing?1.:-1.);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(tH)*R1+dFdy(tH)*R2)*tK);}`)};
 const lam=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),lit=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),roadM=new T.MeshStandardMaterial({vertexColors:true,map:roadT,roughness:.86,metalness:0,envMapIntensity:.35,side:T.DoubleSide}),stoneM=new T.MeshLambertMaterial({vertexColors:true,map:stoneT,side:T.DoubleSide});
 for(const m of[lam,lit,roadM,stoneM])m.userData.keep=true;
+/* 路面細節：近看有柏油顆粒與凹凸，濕的時候變深、低處積水；濕度存進 alpha，精細畫質用來算倒影 */
+const roadU={wet:{value:0},tN:{value:cloudT},fine:{value:1}};
+roadM.onBeforeCompile=s=>{s.uniforms.uWet=roadU.wet;s.uniforms.tN=roadU.tN;s.uniforms.uFine=roadU.fine;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWet,uFine;uniform sampler2D tN;varying vec3 wP;float gH,gW,gF;').replace('#include <color_fragment>',`#include <color_fragment>
+  {float D=length(vViewPosition);gF=smoothstep(38.,6.,D)*uFine;vec3 a=texture2D(tN,wP.xz*.83).rgb,b=texture2D(tN,wP.xz*.071).rgb,c=texture2D(tN,wP.xz*.017).rgb;
+  gH=texture2D(tN,wP.xz*2.3).b*.6+a.b*.4;diffuseColor.rgb*=mix(1.,.66+gH*.7,gF)*(.84+b.g*.32);
+  float cr=abs(texture2D(tN,wP.xz*.031+.4).g-.5);diffuseColor.rgb*=1.-.4*smoothstep(.011,.002,cr)*smoothstep(.5,.62,c.r)*uFine;
+  gW=uWet*clamp(.5+smoothstep(.46,.6,b.r*.6+c.g*.4)*.62,0.,1.);diffuseColor.rgb*=1.-.55*gW;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,gW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1)*(gl_FrontFacing?1.:-1.);float k=.012*gF*(1.-gW*.9);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(gH)*R1+dFdy(gH)*R2)*k);}`).replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=1.-clamp(gW+.03,0.,1.);')};
 /* 特殊路面的貼圖：不規則邊緣，冰面會反光 */
 const HAZM={};function hazM(t){if(HAZM[t])return HAZM[t];const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d'),C={ice:['#dcecf6','#b9d6e8'],sand:['#c9a874','#b08f5c'],leaf:['#8a4a1c','#c07a24'],ash:['#2a2523','#4a403c'],mud:['#2c1e12','#453020'],water:['#2c363c','#3c4a52']}[t];
   if(t==='leaf'){for(let i=0;i<900;i++){const a=hsh(i,1)*6.28,r=Math.sqrt(hsh(i,2)),X=128+Math.cos(a)*r*118,Y=256+Math.sin(a)*r*244;x.save();x.translate(X,Y);x.rotate(hsh(i,3)*6);x.fillStyle=[C[0],C[1],'#a8341c','#6a3a18'][i%4];x.beginPath();x.ellipse(0,0,9,4.5,0,0,7);x.fill();x.restore()}}
@@ -44,6 +54,19 @@ const boxUV=(w,h,d,k=.16)=>{const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,S
 /* 交叉面片：法線朝上，樹冠受光才會柔和 */
 const crossG=(w,h,n=2,y=0)=>{const P=[],U=[],N=[];for(let i=0;i<n;i++){const a=i*Math.PI/n,x=Math.cos(a)*w/2,z=Math.sin(a)*w/2;for(const[q,v]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){P.push(x*q,y+v*h,z*q);U.push((q+1)/2,v);N.push(x*q*.12,.85,z*q*.12+.3)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.userData.keep=true;return g};
 const TREEG={round:crossG(7.6,8.4,3,-.2),pine:crossG(5.4,11.5,3,-.2),palm:crossG(8,10,2,-.2),bamboo:crossG(6.4,13,2,-.2),dead:crossG(6.4,6.4,2,-.2),cactus:crossG(4.6,5.6,2,-.2)},tuftG=crossG(1.5,.75,2,-.08);
+/* ── 近景植栽：立體樹冠（樹幹＋上百片葉叢）、灌木、蕨類、長苔的岩石，只種在路邊 ── */
+const NEARG=(()=>{const cards=(n,rx,ry,rz,cy,sz,q,up=.25)=>{const P=[],U=[],N=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),nn=new T.Vector3();for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),f=i*2.39996+q,k=.62+hsh(i,q,3)*.42;nn.set(Math.cos(f)*r,y,Math.sin(f)*r);c.set(nn.x*rx*k,cy+nn.y*ry*k,nn.z*rz*k);a.set(hsh(i,q,5)-.5,hsh(i,q,6)-.5,hsh(i,q,7)-.5).normalize();b.crossVectors(a,nn).normalize();a.crossVectors(b,nn).normalize().multiplyScalar(1).addScaledVector(nn,.35).normalize();const s=sz*(.7+hsh(i,q,8)*.6);nn.y+=up;nn.normalize();for(const[u,v]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){P.push(c.x+(a.x*(u-.5)+b.x*(v-.5))*s*2,c.y+(a.y*(u-.5)+b.y*(v-.5))*s*2,c.z+(a.z*(u-.5)+b.z*(v-.5))*s*2);U.push(u,v);N.push(nn.x,nn.y,nn.z)}}return[P,U,N]};
+  const geo=(...L)=>{const g=new T.BufferGeometry();for(const[i,k,z]of[[0,'position',3],[1,'uv',2],[2,'normal',3]])g.setAttribute(k,new T.Float32BufferAttribute(L.flatMap(l=>l[i]),z));g.userData.keep=true;return g};
+  const shift=(L,x,z)=>{for(let i=0;i<L[0].length;i+=3){L[0][i]+=x;L[0][i+2]+=z}return L};
+  const crown=q=>geo(cards(64,2.7,1.9,2.7,7.4,.95,q),shift(cards(30,1.7,1.2,1.7,5.7,.8,q+3),1.9,.5),shift(cards(30,1.7,1.2,1.7,6.2,.8,q+7),-1.7,-.9),shift(cards(22,1.4,1,1.4,9.1,.75,q+11),.3,-.2));
+  const trunk=q=>{const G=[];const seg=(a,b,r0,r1)=>{const d=new T.Vector3(...b).sub(new T.Vector3(...a)),L=d.length(),g=new T.CylinderGeometry(r1,r0,L,9,3).translate(0,L/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())).translate(...a);G.push(g.toNonIndexed())};const k=hsh(q,1)*.5-.25;seg([0,-1,0],[k,4.2,.1],.2,.13);seg([k,4.1,.1],[k*.4,8.4,-.1],.13,.05);seg([k,3.6,.1],[1.9,6,.6],.09,.04);seg([k,4.1,.1],[-1.8,6.5,-.9],.09,.04);seg([k,5,.1],[.6,7.4,1.5],.09,.03);
+    const L=G.map(g=>[[...g.attributes.position.array],[...g.attributes.uv.array].map((v,i)=>i%2?v*1.6:v*1.2),[...g.attributes.normal.array]]);return geo(...L)};
+  const bush=q=>geo(cards(30,1.05,.72,1.05,.5,.5,q,.6));return{crown:[crown(1),crown(22),crown(47)],trunk:[trunk(1),trunk(2),trunk(3)],bush:[bush(5),bush(31)],fern:crossG(1.7,1.05,3,-.05),
+   rock:[1,2,3,4].map(q=>{const g=rockG(1,q*7+3,.72);g.userData.keep=true;return g})}})();
+/* 岩石上緣長青苔 */
+const mossC=new Map(),mossy=(c,g)=>{const k=c+'-'+g;let m=mossC.get(k);if(!m){m=new T.MeshLambertMaterial({color:new T.Color(c).multiplyScalar(1.7),map:rockT});m.onBeforeCompile=s=>{s.uniforms.mo={value:new T.Color(g).multiplyScalar(.8)};s.uniforms.gT={value:grassT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWN,wP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWN=normalize(mat3(instanceMatrix)*normal);wP=(instanceMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 mo;uniform sampler2D gT;varying vec3 vWN,wP;').replace('#include <color_fragment>','#include <color_fragment>\n{float q=texture2D(gT,wP.xz*.55).r;diffuseColor.rgb=mix(diffuseColor.rgb*(.55+texture2D(gT,wP.xy*.9+wP.z).r*.9),mo*(.35+q*1.5),smoothstep(.35,.8,vWN.y+(q-.5)*.8));}')};m.userData.keep=true;mossC.set(k,m)}return m};
+const barkM=new T.MeshLambertMaterial({map:rockT,color:0xb09a80});barkM.userData.keep=true;
 const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#ffffffb0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 const fallT=texOf(px(256,(x,y)=>{const v=190+(NF[((y>>2)&255)*256+((x*4)&255)]-.5)*150;return[v,v+4,v+8]}));
 const lavaT=texOf(px(256,(x,y,i)=>{const k=Math.abs(NF[i]-.5)*2,e=clamp(1-k*9,0,1),w=clamp((NW[i]-.5)*4,0,1),q=Math.max(e,w*.8),n=NG[i]*24;return[34+q*221+n,18+q*q*150+n*.7,14+q*q*q*60+n*.6]}));lavaT.repeat.set(26,26);
@@ -128,11 +151,21 @@ function buildWorld(key){const S=SCENES[key],c=COURSES[S.course],W0=new T.Group(
     if(!c.city&&(!c.town||c.circuit)){terrain(b,LW,PL,true);terrain(b,VW,PV,false)}}
   /* 樹木與草叢：分段建立，遠處整段略過 */
   const[kind,dl,dr]=c.trees,TM=spriteMat(kind,...S.tree),M=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0);
-  const plant=(g,m,sp,b,sh,y=-.25)=>{if(!sp.length)return;const im=new T.InstancedMesh(g,m,sp.length);sp.forEach(([s,w,z],i)=>{M.compose(new T.Vector3(...pos(s,w,ground(s,w)+y)),Q.setFromAxisAngle(Y,s*1.7+w),new T.Vector3(z,z*(.9+nz(s,w)*.25),z));im.setMatrixAt(i,M);const l=.72+nz(s,w+1)*.5;im.setColorAt(i,col.setRGB(l*(.94+nz(w,s)*.16),l,l*(.9+nz(s,7)*.12)))});im.computeBoundingSphere();shade(im,sh);return add(im,b)};
-  for(let b=LOOP?0:-40;b<(LOOP||LEN+300);b+=100){const sp=[],tf=[];for(let s=b;s<b+100;s+=3.2)for(const m of[-1,1]){const arch=(kind==='round'||kind==='bamboo')&&inF('arch',s),thin=wave(s+m*400,130);if(span('bridge',s)>.05)continue;
+  const plant=(g,m,sp,b,sh,y=-.25)=>{if(!sp.length)return;const im=new T.InstancedMesh(g,m,sp.length);sp.forEach(([s,w,z],i)=>{M.compose(new T.Vector3(...posB(s,w,(Math.abs(w)<26?meshY(s,w,w<0?LW:VW,S0):ground(s,w))+y)),Q.setFromAxisAngle(Y,s*1.7+w),new T.Vector3(z,z*(.9+nz(s,w)*.25),z));im.setMatrixAt(i,M);const l=.72+nz(s,w+1)*.5;im.setColorAt(i,col.setRGB(l*(.94+nz(w,s)*.16),l,l*(.9+nz(s,7)*.12)))});im.computeBoundingSphere();shade(im,sh);return add(im,b)};
+  /* 近景：密林賽道每一級畫質都有，其他賽道只在「精細」出現 */
+  const nearPlants=b=>{const F=c.forest,R=[[],[],[],[]],BU=[[],[]],TR=[[],[],[]],FE=[],leafy=kind==='round'||kind==='pine',wet=(s,w)=>c.water!=null&&ground(s,w)<c.water+.5,ok=(s,w)=>Math.abs(w)<room(s,w<0)[0]-1.5&&span('bridge',s)<.03&&!(inF('shed',s,4)&&w<0)&&!wet(s,w)&&!(c.gwall&&w<-15)&&!(c.circuit&&c.feats.some(f=>(f[0]==='pit'||f[0]==='stand')&&s>f[1]-14&&s<f[1]+115));
+    const clear=c.circuit?15:0;for(let s=b;s<b+100;s+=1.5)for(const m of[-1,1]){const n=wave(s+m*77,26),e=m<0?9.3:9.1;
+      if(rnd()<(F?.5:.2)*(.4+n)){const w=m*(e+clear*.4+rnd()*rnd()*(F?9:14)),z=.3+Math.pow(rnd(),3)*(F?1.9:1.3);if(ok(s,w)&&Math.abs(w)-z*1.15>8.7)R[rnd()*4|0].push([s,w,z])}
+      if(leafy&&S.gr&&rnd()<(F?.85:.26)*(.5+n)){const w=m*(e+.4+clear*.5+rnd()*rnd()*11);if(ok(s,w))BU[rnd()*2|0].push([s+rnd(),w,.55+rnd()*(F?1.1:.7)])}
+      if(F)for(let k=0;k<3;k++){const w=m*(8.7+rnd()*rnd()*8);if(ok(s,w))FE.push([s+rnd()*1.5,w,.5+rnd()*.8])}
+      if(F&&rnd()<(m<0?.4:.46)){const w=m*(10.2+rnd()*rnd()*12);if(ok(s,w))TR[rnd()*3|0].push([s+rnd(),w,.95+rnd()*.75])}if(F&&inF('arch',s)&&rnd()<.17)TR[rnd()*3|0].push([s,m*(9.9+rnd()*.8),1.15+rnd()*.35])}
+    const put=(g,m,L,sh,y=-.2)=>{const im=plant(g,m,L,b+50,sh,y);if(im){im.userData.near=F?1:3;im.receiveShadow=true}return im};
+    R.forEach((L,i)=>put(NEARG.rock[i],mossy(S.rk,S.land[1]),L,1,-.12));const A2=S.snowy?[0x5a7a64,0xdfe8ee]:S.bush||S.tree;BU.forEach((L,i)=>put(NEARG.bush[i],spriteMat('leaf',...A2),L,1,-.15));if(FE.length)put(NEARG.fern,spriteMat('fern',...S.gr),FE,0,-.05);
+    TR.forEach((L,i)=>{put(NEARG.trunk[i],barkM,L,1,0);put(NEARG.crown[i],spriteMat('leaf',...S.tree),L,1,0)})};
+  for(let b=LOOP?0:-40;b<(LOOP||LEN+300);b+=100){const sp=[],tf=[];for(let s=b;s<b+100;s+=3.2)for(const m of[-1,1]){const arch=!c.forest&&(kind==='round'||kind==='bamboo')&&inF('arch',s),thin=wave(s+m*400,130);if(span('bridge',s)>.05)continue;
         const rm=room(s,m<0)[0];if(c.town){if(rm>15&&Math.round(s/3.2)%4===0&&(m<0||!c.river||1)&&!inF('triumph',s,24)&&!inF('bigben',s,14))sp.push([s,m*10.4,.74+nz(s,m)*.18]);continue}
         if(arch&&Math.round(s/3.2)%2===0&&rm>13)sp.push([s,m*(m<0?10.6:10.2),1.25]);else{const D=(m<0?dl:dr)*(thin>.6?.5:1.5);for(let k=0;k<(D>1?2:1);k++)if(rnd()<D/(D>1?2:1)){const w=m*((c.circuit?13:11.5)+rnd()*28);if(Math.abs(w)>rm-3||c.circuit&&c.feats.some(f=>(f[0]==='pit'&&m>0||f[0]==='stand'&&m<0)&&s>f[1]-12&&s<f[1]+110)||inF('shed',s)&&w<0||c.water!=null&&ground(s,w)<c.water+1||c.gwall&&w<-17)continue;sp.push([s+rnd()*3,w,(kind==='cactus'?.6:.72)+rnd()*.75])}}}
-    plant(TREEG[kind],TM,sp,b+50,1);
+    plant(TREEG[kind],TM,sp,b+50,1);if(!c.city&&!c.town&&kind!=='cactus')nearPlants(b);
     if(S.gr&&!c.town){for(let s=b;s<b+100;s+=.6)for(const m of[-1,1]){if(span('bridge',s)>.05||inF('shed',s)&&m<0||rnd()>.85)continue;const w=m<0?-8.7-rnd()*rnd()*9:8.4+rnd()*rnd()*9;if(Math.abs(w)>room(s,m<0)[0]-.6)continue;if(c.water!=null&&ground(s,w)<c.water+.4)continue;tf.push([s+rnd(),w,.4+rnd()*.65])}const im=plant(tuftG,spriteMat('grass',...S.gr),tf,b+50,0,0);if(im){im.receiveShadow=true;im.userData.grass=1}}}
   const gate=(s,t,cc)=>{const g=new T.Group(),r=at(s);g.position.set(...pos(s));g.rotation.y=-r.a;const bx=(x)=>{const m=shade(new T.Mesh(new T.BoxGeometry(.3,6.4,.3),std(0x8c9094)));m.position.set(x,3.2,0);g.add(m)};bx(-7.7);bx(7.7);
     for(const z of[-.2,.2]){const p=new T.Mesh(new T.PlaneGeometry(15.4,1.6),new T.MeshBasicMaterial({map:label(t,cc),toneMapped:false}));p.position.set(0,5.9,z);if(z<0)p.rotation.y=Math.PI;g.add(p)}add(g,s)};
@@ -233,7 +266,7 @@ const roofs=c=>{let m=stdC.get('r'+c);if(!m){m=new T.MeshLambertMaterial({color:
 /* 只保留目前這一條賽道，避免記憶體越用越多 */
 let world=null,wTime=0;
 function showWorld(k){wKey=k;if(world){wGroup.remove(world);world.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();for(const m of o.material?[o.material]:[])if(!m.userData.keep){m.map?.dispose();m.normalMap?.dispose();m.dispose()}})}world=buildWorld(k);wGroup.add(world)}
-function worldTick(dt){wTime+=dt;if(!world)return;const far=[330,420,700,900][qual()]??700,gd=[0,0,130,200][qual()]??130;for(const[m,s]of world.userData.chunks)m.visible=Math.abs(dS(s-me.s))<(m.userData.grass?gd:far);for(const f of world.userData.live)f(dt,wTime)}
+function worldTick(dt){wTime+=dt;if(!world)return;const far=[330,420,700,900][qual()]??700,gd=[0,0,130,200][qual()]??130,nd=[90,150,210,260][qual()]??210,Q=qual();for(const[m,s]of world.userData.chunks)m.visible=Math.abs(dS(s-me.s))<(m.userData.near?(Q>=m.userData.near||m.userData.near===1?nd:0):m.userData.grass?gd:far);for(const f of world.userData.live)f(dt,wTime)}
 
 /* Blender 地標模型：載入後若目前場景用到地標，就重建一次 */
 let LMK=null,FARM=null,lmUsed=0,wKey=null;

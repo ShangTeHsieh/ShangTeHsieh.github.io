@@ -3,48 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0a1a1b">
+<meta name="theme-color" content="#0a0805">
 <title>雲嶺疾走・手機方向盤</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
-html,body{margin:0;height:100%;background:#0a1a1b;color:#e8f1f0;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden}
-#app{position:fixed;inset:0;display:grid;grid-template-columns:32% 1fr 32%;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.side{display:grid;grid-template-rows:34% 1fr;gap:8px}
-.k{border:0;border-radius:14px;font-family:inherit;font-weight:700;font-size:22px;line-height:1;color:#e8f1f0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:#183436;box-shadow:inset 0 -4px #0006}
-.k small{font-size:12px;font-weight:500;opacity:.65}
-.k.on{transform:translateY(2px);box-shadow:inset 0 -1px #0006;filter:brightness(1.45)}
-#gas{background:#1f6b45}#brk{background:#7a2a24}#nos{background:#22507a}#hb{background:#7a5a1c}
-#mid{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0}
-#top{display:flex;gap:6px;width:100%}#top .k,#nav .k{flex:1;height:44px;font-size:15px;border-radius:10px}
-#wheelBox{position:relative;width:min(36vh,100%);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
-#wheel{width:100%;height:100%;opacity:.55;transition:transform .03s linear}
-#spd{position:absolute;font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000;text-align:center}#spd small{display:block;font-size:11px;font-weight:500;opacity:.7}
+html,body{margin:0;height:100%;background:#0a0805;color:#f4e6cc;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:29% 1fr 29%;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:radial-gradient(90% 120% at 50% 40%,#1c1408,#0a0805 70%)}
+.side{display:grid;grid-template-rows:27% 1fr;gap:10px;min-height:0}
+.k{border:1px solid #7a5418;border-radius:12px;font-family:inherit;font-weight:700;font-size:20px;line-height:1;color:#ffcf7a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:#20160a}
+.k small{font-size:12px;font-weight:500;opacity:.75}
+.k.on{background:#e8961e;color:#1a1002;border-color:#ffd38a}
+#nos{--n:0%;background:linear-gradient(90deg,#1d4a66 var(--n),#20160a var(--n));color:#bfe6ff;border-color:#2d6a8c}#nos.on{background:#4ab8f0;color:#04202e}
+/* 踏板：越往上按越重 */
+.ped{position:relative;border:0;background:none;touch-action:none;display:grid;grid-template-columns:1fr 14px;gap:10px;padding:0;min-height:0;font-family:inherit;color:#ffcf7a}
+.ped.l{grid-template-columns:14px 1fr}.ped.l .bar{order:-1}
+.plate{position:relative;border:2px solid #b87a20;border-radius:16px 16px 22px 22px;background:repeating-linear-gradient(#e8961e 0 9px,#3a260a 9px 20px);transform-origin:50% 100%;transform:perspective(420px) rotateX(calc(var(--p)*26deg)) scaleY(calc(1 - var(--p)*.05));display:flex;align-items:flex-end;justify-content:center;opacity:calc(.62 + var(--p)*.38)}
+.plate b{font-size:19px;background:#120c04;border-radius:8px;padding:7px 12px;margin-bottom:12px}
+.bar{border-radius:7px;background:#241a0c;overflow:hidden;position:relative}.bar i{position:absolute;inset:auto 0 0 0;height:calc(var(--p)*100%);background:#b6f04a}#brk .bar i{background:#ff6a4a}
+#mid{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:0}
+#top{display:flex;gap:6px;width:100%}#top .k,#nav .k{flex:1;height:42px;font-size:15px;border-radius:10px}
+#wheelBox{position:relative;width:min(44vh,100%);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#rpm{position:absolute;inset:0;width:100%;height:100%}#rpm path{fill:none;stroke-width:3.2;stroke-linecap:round}#rpm .b{stroke:#33240f}#rpm .f{stroke:#e8961e;stroke-dasharray:0 200}#rpm.hot .f{stroke:#ff4a30}
+#wheel{width:84%;height:84%;transition:transform .03s linear}
+#spd{position:absolute;bottom:-3%;font-weight:800;font-size:27px;line-height:1;font-variant-numeric:tabular-nums;text-align:center;color:#ffe2b0;pointer-events:none}#spd small{font-size:13px;font-weight:600;color:#e8961e;margin-left:6px}
 #nav{display:flex;gap:6px;width:100%}
 #st{font-size:13px;opacity:.75;text-align:center;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #st.ok{color:#7ee0a8;opacity:1}#st.bad{color:#ff9a8a;opacity:1}
 #steerBtns{display:none;gap:6px;width:100%}#steerBtns .k{flex:1;height:56px}
-#cover{position:fixed;inset:0;background:#0a1a1bf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:9}
+#cover{position:fixed;inset:0;background:#0a0805f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:9}
 #cover h1{margin:0;font-size:24px}#cover p{margin:0;opacity:.8;max-width:30em;line-height:1.6}
 #cover button{border:0;border-radius:12px;padding:16px 34px;font-family:inherit;font-weight:700;font-size:20px;background:#e8b04a;color:#1a1200}
 #rot{display:none}
-#set{position:fixed;inset:0;z-index:7;background:#0a1a1bf5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 8%}#set[hidden]{display:none}
+#set{position:fixed;inset:0;z-index:7;background:#0a0805f7;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 8%}#set[hidden]{display:none}
 #set h2{margin:0;font-size:20px}#set p{margin:0;opacity:.7;font-size:14px;line-height:1.5}#set .row{display:flex;gap:10px;align-items:center}#set .row .k{flex:1;height:52px;font-size:17px}#set .row span{width:4em;opacity:.75}
-#set .s.sel{outline:3px solid #e8b04a}#close{background:#2a6b6e}
-body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
-@media (orientation:portrait){#rot{display:flex;position:fixed;inset:0;z-index:8;background:#0a1a1b;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:30px;line-height:1.7}}
+#set .s.sel{outline:3px solid #e8b04a}#close{background:#e8961e;color:#1a1002}
+body.race #nav{visibility:hidden}body.race #wheelBox{width:min(56vh,100%)}
+@media (orientation:portrait){#rot{display:flex;position:fixed;inset:0;z-index:8;background:#0a0805;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:30px;line-height:1.7}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="side"><button class="k" id="nos">氮氣<small>加速</small></button><button class="k" id="brk">煞車<small>倒車</small></button></div>
+  <div class="side"><button class="k" id="hb">甩尾<small>入彎按住</small></button><button class="ped l" id="brk" style="--p:0" aria-label="煞車"><span class="plate"><b>煞車</b></span><span class="bar"><i></i></span></button></div>
   <div id="mid">
     <div id="top"><button class="k" id="pz">暫停</button><button class="k" id="vw">視角</button><button class="k" id="gear">設定</button></div>
-    <div id="wheelBox"><svg id="wheel" viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="#3f6e70" stroke-width="9"/><path d="M-40 4 L-12 6 L-6 30 M40 4 L12 6 L6 30" stroke="#3f6e70" stroke-width="8" fill="none" stroke-linecap="round"/><circle r="11" fill="#3f6e70"/><rect x="-3" y="-49" width="6" height="11" rx="2" fill="#e8b04a"/></svg><div id="spd">0<small>km/h</small></div></div>
+    <div id="wheelBox"><svg id="rpm" viewBox="-50 -50 100 100"><path class="b" pathLength="100" d="M-34 34 A48 48 0 1 1 34 34"/><path class="f" pathLength="100" d="M-34 34 A48 48 0 1 1 34 34"/></svg>
+      <svg id="wheel" viewBox="-50 -50 100 100"><path d="M-33 -27 Q-22 -40 0 -40 Q22 -40 33 -27 Q43 -14 43 2 Q43 20 33 30 Q27 35 20 34 L-20 34 Q-27 35 -33 30 Q-43 20 -43 2 Q-43 -14 -33 -27 Z M-27 -21 Q-17 -31 0 -31 Q17 -31 27 -21 L31 -6 L-31 -6 Z M-32 6 L-20 9 L-16 25 L-24 25 Q-31 20 -32 6 Z M32 6 L20 9 L16 25 L24 25 Q31 20 32 6 Z" fill="#e8961e" fill-rule="evenodd"/><path d="M-38 -14 Q-41 -4 -41 4 M38 -14 Q41 -4 41 4" stroke="#7a4c0c" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="-3" y="-41" width="6" height="11" rx="1.5" fill="#fff2d6"/><rect x="-15" y="-4" width="30" height="22" rx="7" fill="#e8961e"/><circle cy="7" r="6" fill="#7a4c0c"/></svg>
+      <div id="spd">0<small id="gr">N</small></div></div>
     <div id="steerBtns"><button class="k" id="sl">◀</button><button class="k" id="sr">▶</button></div>
     <div id="nav"><button class="k" id="up">▲</button><button class="k" id="dn">▼</button><button class="k" id="ok">確定</button><button class="k" id="bk">返回</button></div>
     <div id="st">連線中…</div>
   </div>
-  <div class="side"><button class="k" id="hb">甩尾<small>手煞車</small></button><button class="k" id="gas">油門</button></div>
+  <div class="side"><button class="k" id="nos">氮氣<small>直線加速</small></button><button class="ped" id="gas" style="--p:0" aria-label="油門"><span class="plate"><b>油門</b></span><span class="bar"><i></i></span></button></div>
 </div>
 <div id="set" hidden><h2>方向盤設定</h2>
   <div class="row"><button class="k" id="cal">校正正中</button><button class="k" id="inv">轉向反向</button></div>
@@ -54,7 +63,7 @@ body.race #nav{visibility:hidden}body.race #wheelBox{width:min(46vh,100%)}
   <p>把手機擺正按「校正正中」。往右傾車子卻往左轉，就按「轉向反向」。「預測補償」會依量到的延遲，先把你正在轉的方向往前推一點，抵掉一部分延遲。</p>
   <div class="row"><button class="k" id="close">完成</button></div></div>
 <div id="rot">請把手機轉成橫向<br><small>像握方向盤一樣拿著</small></div>
-<div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手按油門、左手按煞車。</p><button id="start">開始</button></div>
+<div id="cover"><h1>雲嶺疾走・手機方向盤</h1><p id="cv">手機橫拿，左右傾斜就是轉方向。右手油門、左手煞車，手指越往上踩得越重。</p><button id="start">開始</button></div>
 <script src="lib/mqtt.min.js?v=16"></script>
 <script>
 /* 手機方向盤：讀重力感測當方向，按鈕當油門煞車，送到電腦上的遊戲。
@@ -69,6 +78,10 @@ const held=new Set();let lastOffer='',ang=0,raw=0,sensor=false,seq=0,pc=null,dc=
 /* 多指觸控：每個按鈕各自追蹤按下與放開 */
 for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close','pred'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
+/* 類比踏板：手指越往上越重，上面四成就是全踩；滑動可以隨時改變力道 */
+const ped={gas:0,brk:0};for(const id of['gas','brk']){const b=$(id);let on=null;const set=v=>{ped[id]=v;b.style.setProperty('--p',v.toFixed(2))},at=e=>{const r=b.getBoundingClientRect(),u=1-(e.clientY-r.top)/r.height;set(Math.max(.2,Math.min(1,.2+u*1.34)))};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();on=e.pointerId;try{b.setPointerCapture(on)}catch{}at(e);if(navigator.vibrate)navigator.vibrate(8)});b.addEventListener('pointermove',e=>{if(e.pointerId===on)at(e)});
+  const off=e=>{if(e.pointerId===on){on=null;set(0)}};for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
 function tap(id){if(id==='cal'){cfg.c=raw;keep();flash('已校正，現在的角度就是正中')}if(id==='inv'){cfg.inv=!cfg.inv;keep();marks()}if(id==='pred'){cfg.pred=!cfg.pred;keep();marks()}if(id==='gear')$('set').hidden=false;if(id==='close')$('set').hidden=true}
 for(const b of document.querySelectorAll('.s'))b.addEventListener('pointerdown',()=>{cfg.rng=+b.dataset.r;keep();marks()});
 function marks(){$('inv').textContent=cfg.inv?'轉向反向 ✓':'轉向反向';$('pred').textContent=cfg.pred?'預測補償 ✓':'預測補償';for(const b of document.querySelectorAll('.s'))b.classList.toggle('sel',+b.dataset.r===cfg.rng)}marks();
@@ -100,7 +113,7 @@ function recv(txt,k){let m;try{m=JSON.parse(txt)}catch{return}if(!m||m.to!==me)r
   else if(m.t==='s')fb(m)}
 /* 電腦回傳：車速、撞擊、甩尾 → 顯示與震動 */
 let pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;
-  if(m.s&&m.s!==pcState){pcState=m.s;document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
+  if(m.s&&m.s!==pcState){pcState=m.s;document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(m.r!=null){$('gr').textContent=m.g?m.g+' 檔':'N';const q=$('rpm');q.lastElementChild.style.strokeDasharray=Math.max(0,Math.min(100,m.r|0))+' 200';q.classList.toggle('hot',m.r>90);$('nos').style.setProperty('--n',Math.max(0,Math.min(100,m.n|0))+'%')}if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
 function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 QR Code','bad');return}if(!window.mqtt){st('載入失敗，請重新整理','bad');return}
   cs=RELAYS.map((u,k)=>{const c=mqtt.connect(u,{clientId:'yq'+me,clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
     c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>{try{recv(b.toString(),k)}catch{}});c.on('error',()=>{});return c});
@@ -108,8 +121,8 @@ function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 Q
 /* 每一幀送出操作：直連時 60 次／秒，中繼時 20 次／秒 */
 const sentAt=new Array(256);let lastF=0;
 function tick(){const t=performance.now(),v=steer(),H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0);
-  const direct=dc&&dc.readyState==='open',key=[Math.round(v*40),H('gas'),H('brk'),bits].join();if(!direct&&(t-lastF<33||key===lastKey&&t-lastF<150))return;lastF=t;lastKey=key;
-  const f=[++seq,+v.toFixed(3),H('gas')?1:0,H('brk')?1:0,bits];sentAt[seq&255]=t;
+  const direct=dc&&dc.readyState==='open',G=$('set').hidden?ped.gas:0,B=$('set').hidden?ped.brk:0,key=[Math.round(v*40),Math.round(G*20),Math.round(B*20),bits].join();if(!direct&&(t-lastF<33||key===lastKey&&t-lastF<150))return;lastF=t;lastKey=key;
+  const f=[++seq,+v.toFixed(3),+G.toFixed(2),+B.toFixed(2),bits];sentAt[seq&255]=t;
   if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f},best)}
 let lastKey='';
 function latText(){const f=a=>{if(!a||!a.length)return'—';const m=a.reduce((x,y)=>x+y,0)/a.length,j=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length);return'單程約 '+Math.round(m/2)+' 毫秒（來回 '+Math.round(m)+'，抖動 ±'+Math.round(j)+'）'};
