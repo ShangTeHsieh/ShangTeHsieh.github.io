@@ -85,3 +85,4 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #gfxNote{font-size:15px;line-height:1.5;color:var(--mute);margin-top:8px}#gfxNote p{margin:0 0 4px}
 #netList div{align-items:center;gap:10px}#netList small{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;opacity:.8}#netList small i{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff66}#netList span{white-space:nowrap}#netList span.ok::before{content:'✓ '}#netMine small{display:block;color:var(--mute);font-size:14px}#netMine{margin-bottom:14px}
 #netList .kick{font:700 13px/1 var(--ui);color:var(--mute);background:none;border:1px solid var(--mute);border-radius:4px;padding:8px 10px;min-height:36px;cursor:pointer}
+#carList h3{flex-basis:100%;grid-column:1/-1;margin:8px 0 0;font:700 13px/1.2 var(--ui);color:var(--mute)}#carList h3:first-child{margin-top:0}

@@ -51,8 +51,8 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
     bake(spin);piv.add(spin);g.add(piv);wheels.push([piv,spin,z>0]);}
   const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000000d0');gr.addColorStop(.62,'#00000090');gr.addColorStop(1,'#00000000');x.fillStyle=gr;x.fillRect(0,0,64,64);
   const sh=new T.Mesh(new T.PlaneGeometry(2.3,4.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.035;sh.userData.live=1;g.add(sh);bake(g);scene.add(g);
-  const L={m:lampM},me0={g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live),kind:null,mdl:[],liv:liv||{}};CARS.push(me0);setKind(me0,kind||'fr');
-  const M0=()=>({drop:{gt:.05,super:.045,hyper:.045,fr:.04,muscle:.03,roadster:.03,hatch:.025,rally:.005}[me0.kind]});
+  const L={m:lampM},me0={fl,g,paint,trim,L,wheels,old:g.children.filter(o=>o.isMesh&&!o.userData.live),kind:null,mdl:[],liv:liv||{}};CARS.push(me0);setKind(me0,kind||'fr');
+  const M0=()=>({drop:me0.kind==='rally'?.004:.018});
   return(c,dt)=>{const r=at(c.s),burn=c.on||c.pop>0;fl.forEach(f=>{f.visible=burn;f.material.color.set(c.on?0x5fb4ff:0xff7a24);f.scale.set(c.on?1:.7,c.on?1:.7,c.on?.8+Math.random()*.7:.22+Math.random()*.2)});g.position.set(...pos(c.s,c.w));g.rotation.set(Math.atan(r.g)*Math.cos(c.h),-(r.a+c.h),0,'YXZ');
     /* 車身動態：加速抬頭、煞車點頭、過彎往外側傾（只動車身，輪子留在地上） */
     if(dt>0){const B=me0.mdl[0],hd=r.a+c.h,acc=(c.v-(c._pv??c.v))/dt,yr=((hd-(c._ph??hd)+Math.PI)%(2*Math.PI)-Math.PI)/dt,k=1-Math.exp(-7*dt);c._pv=c.v;c._ph=hd;
@@ -121,15 +121,18 @@ function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useMod
 /* 換塗裝：車色、配色、樣式、車號 */
 function setLook(c,lk){c.paint=parseInt(lk.pc.slice(1),16);c.trim=parseInt(lk.tc.slice(1),16);c.liv={...c.liv,st:lk.st,n:lk.n};if(MODELS[c.kind])useModel(c)}
 function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
+  const ac2=new T.MeshStandardMaterial({color:trim,emissive:trim,emissiveIntensity:1.5,roughness:.3});ac2.name='Accent';
   const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone();L.m=tl;
   const Lv=livery(c,M),pmN=liveryMat(pm,Lv,M.car,c.dU??={value:0}),pmF=liveryMat(pm,Lv,M.carL,c.dU);
-  const dress=(o,p2=pm)=>{o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.material=m.material.name==='Paint'?p2:m.material.name==='TailLamp'?tl:m.material});return o};
+  const dress=(o,p2=pm)=>{o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.material=m.material.name==='Paint'?p2:m.material.name==='TailLamp'?tl:m.material.name==='Accent'?ac2:m.material});return o};
+  /* 發光飾線跟著使用者的配色；沒有排氣管的車，火焰改從尾部中央噴出 */
+  c.fl?.forEach((f,i)=>{const e=(M.spec.exh||[])[0],m=i?1:-1;f.position.set(e?m*e[0]:m*.3,e?e[1]:.4,(M.spec.len||[-2.1])[0]-.04);});
   const lod=(a,b,d,pa,pb)=>{const l=new T.LOD(),f=dress(b.clone(),pb);f.traverse(m=>{if(m.isMesh)m.castShadow=false});l.addLevel(dress(a.clone(),pa),0);l.addLevel(f,d);return l};
   const body=lod(M.car,M.carL,c===CARS[0]?60:16,pmN,pmF);g.add(body);c.mdl.push(body);
   /* 車輪位置照車種：軸距、輪距、輪徑 */
   const[zF,rF,zR,rR,TR]=M.spec.wh;
   for(const[p,s]of wheels){const f=p.position.z>0,left=p.position.x<0,r=f?rF:rR;p.position.set((left?-1:1)*TR,r,f?zF:zR);s.clear();s.userData={};
-    if(M.sp){const near=new T.Group(),tyre=M[f?'wheel':'wheelR'].clone(),sp=M[f?'sp':'spR'].clone(),bl=new T.Mesh(new T.CircleGeometry(.226*r/.335,32).rotateY(Math.PI/2),BLUR);const hw=M[f?'wheel':'wheelR'].userData?.wd||.112;bl.scale.setScalar(1.06);bl.position.x=hw*.985;bl.visible=false;const dm=c.discM??=DISCM.clone(),dk=new T.Mesh(DISCG,dm),tx=new T.Mesh(SIDEG,SIDEM);dk.scale.setScalar(r/.335);dk.position.x=.045*hw/.112+.0145;tx.scale.set(1,r/.335,r/.335);tx.position.x=hw*1.103;bl.material=BLURK[c.kind]??=(()=>{const m=BLUR.clone();m.color.set({fr:0xd8b468,gt:0x6a6c70,super:0x74767a,hyper:0x4a4c50,muscle:0x74767a,rally:0xf4f0e4}[c.kind]||0xffffff);return m})();near.add(tyre,sp,bl,dk,tx);
+    if(M.sp){const near=new T.Group(),tyre=M[f?'wheel':'wheelR'].clone(),sp=M[f?'sp':'spR'].clone(),bl=new T.Mesh(new T.CircleGeometry(.226*r/.335,32).rotateY(Math.PI/2),BLUR);const hw=M[f?'wheel':'wheelR'].userData?.wd||.112;bl.scale.setScalar(1.06);bl.position.x=hw*.985;bl.visible=false;const dm=c.discM??=DISCM.clone(),dk=new T.Mesh(DISCG,dm),tx=new T.Mesh(SIDEG,SIDEM);dk.scale.setScalar(r/.335);dk.position.x=.045*hw/.112+.0145;tx.scale.set(1,r/.335,r/.335);tx.position.x=hw*1.103;bl.material=BLURK[c.kind]??=(()=>{const m=BLUR.clone();m.color.set(0xffffff);M.sp.traverse(o=>{if(o.material?.name==='RimDark')m.color.copy(o.material.color).lerp(new T.Color(0xffffff),.16)});return m})();near.add(tyre,sp,bl,dk,tx);
       const l=new T.LOD();l.addLevel(near,0);l.addLevel(M[f?'wheelL':'wheelRL'].clone(),c===CARS[0]?40:10);if(left)l.rotation.y=Math.PI;s.add(l);s.userData={sp,bl,disc:dm};
       const cal=M[f?'cal':'calR'].clone();if(left)cal.rotation.y=Math.PI;p.add(cal);c.mdl.push(cal)}
     else{const w=f?lod(M.wheel,M.wheelL,c===CARS[0]?40:10):lod(M.wheelR,M.wheelRL,c===CARS[0]?40:10);if(left)w.rotation.y=Math.PI;s.add(w)}}

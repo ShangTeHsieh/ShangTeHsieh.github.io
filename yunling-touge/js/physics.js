@@ -6,7 +6,7 @@ const newCar=()=>({s:0,w:0,v:0,h:0,d:0,st:0,slip:0,gear:1,rpm:.15,hit:0,brk:0,hb
 function drive(c,inp,dt,tune,assist){
   const [pw,gr,sn,dr]=tune,r=at(c.s),v=c.v;
   c.st+=(inp.x-c.st)*(1-Math.exp(-(inp.x?7.5:11)*dt));
-  while(c.gear<5&&v>GEARS[c.gear]*.96){c.gear++;c.shift=.11;c.pop=.12} while(c.gear>1&&v<GEARS[c.gear-1]*.78)c.gear--;
+  while(c.gear<5&&v>GEARS[c.gear]*.96){c.gear++;c.shift=(c===me?opt.car:c.kind)==='volt'?0:.11;c.pop=c.shift?.12:0} while(c.gear>1&&v<GEARS[c.gear-1]*.78)c.gear--;
   const lo=GEARS[c.gear-1]*.45,tgt=clamp((v-lo)/(GEARS[c.gear]-lo),.12,1);
   c.rpm+=(tgt-c.rpm)*(1-Math.exp(-12*dt));
   /* 側向抓地：手煞車或帶油門滑行時下降 */
@@ -51,6 +51,8 @@ function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at
 /* 對手：和玩家開同一套物理，差別只在駕駛技術、個性和車種 */
 /* 名字、車色、飾條色、實力（彎道速度差）、攻擊性 */
 /* 名字、車色、飾條、實力、侵略性、甩尾風格（1＝見彎就甩，0＝抓地跑法） */
+/* 對手每場從自己喜歡的幾種車裡挑一台 */
+const FPOOL=[['fr','drift','grand'],['gt','volt','proto'],['muscle','wedge','super'],['hatch','drift','fr'],['roadster','speedster','hyper']],foeKind=i=>FPOOL[i][Math.random()*FPOOL[i].length|0];
 const FOES=[['彎道阿嬤',0xf2eee4,0x0f6b6b,.03,1,.9,'fr'],['熬夜阿凱',0x2f7fb8,0xf4efe6,.014,.8,.25,'gt'],['黑輪老闆',0xf2b632,0x1b2324,-.002,1,.7,'muscle'],['外送小王',0x3c9a63,0xf4efe6,-.02,.5,.15,'hatch'],['半糖去冰',0x7a4a9c,0xf2b632,-.04,.9,.55,'roadster']];
 /* 個性：cr 彎道把握、lm 學你跑法的程度、mz 發揮起伏、late 後段（>1 尾盤衝刺）、lane 習慣路線（負＝內側） */
 const PERS=[{cr:1.025,lm:.45,mz:.04,late:1,lane:-.8},{cr:.955,lm:.75,mz:.015,late:1,lane:1.3},{cr:1.025,lm:.35,mz:.05,late:.98,lane:.3},{cr:1,lm:.25,mz:.12,late:1,lane:-1.4},{cr:1.02,lm:.2,mz:.03,late:1.06,lane:.9}];
@@ -62,7 +64,13 @@ const CARTYPES={fr:{n:'山道跑車',d:'前置後驅，均衡好甩，山道入�
   super:{n:'中置超跑',d:'極速與抓地最高，甩出去比較難救',t:[1.18,1.12,1,.8],s:[5,5,3,2]},
   gt:{n:'GT 賽車',d:'寬體加大尾翼的賽道廠車，高速彎最穩，煞車晚、出彎猛',t:[1.15,1.2,1.05,.7],s:[5,5,4,2]},
   rally:{n:'拉力賽車',d:'四輪驅動，碎石和雪地抓得住，甩尾好控制',t:[1.04,1.02,1.1,1.12],s:[3,3,4,4]},
-  hyper:{n:'V10 旗艦',d:'中置 V10、外露引擎，出彎推力最猛；車寬、轉向稍重',t:[1.22,1.1,.96,.9],s:[5,5,3,3]}};
+  hyper:{n:'V10 旗艦',d:'中置 V10、外露引擎，出彎推力最猛；車寬、轉向稍重',t:[1.22,1.1,.96,.9],s:[5,5,3,3]},
+  volt:{n:'電動極光',d:'四馬達純電，起步與出彎瞬間給力，沒有換檔頓挫；車重，轉向不算靈巧',t:[1.24,1.12,.94,.86],s:[5,5,3,2]},
+  wedge:{n:'尖楔 V12',d:'楔形車身與高轉 V12，直線最兇；入彎要早點煞車',t:[1.26,1.04,.95,1],s:[5,4,3,4]},
+  proto:{n:'耐力原型車',d:'封閉座艙原型車，下壓力最大，高速彎幾乎貼地；不適合甩尾',t:[1.16,1.24,1.08,.6],s:[4,5,4,1]},
+  speedster:{n:'無頂旗艦',d:'沒有擋風玻璃的雙座旗艦，車輕、反應直接',t:[1.18,1.08,1.08,1],s:[4,4,4,3]},
+  grand:{n:'豪華 GT',d:'長車頭前中置 V12，沉穩好開，長途耐久很舒服',t:[1.14,1.06,.98,1],s:[4,4,3,3]},
+  drift:{n:'甩尾改裝車',d:'鉚釘寬體、大角度轉向，專門拿來甩；抓地較低',t:[1.08,.94,1.12,1.42],s:[4,2,4,5]}};
 /* 對手學你的跑法：存你在每條路最快的一趟（每 4 公尺記車速與左右位置），對手照這條速度曲線跑，再依強度增減 */
 const LRN={B:4,cur:null,key:null,data:(()=>{try{return JSON.parse(localStorage.getItem('yl-learn')||'{}')}catch{return{}}})(),
   begin(k){this.key=k;const n=Math.ceil((LOOP||LEN)/this.B)+2;this.cur={v:new Array(n).fill(0),w:new Array(n).fill(0)}},
