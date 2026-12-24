@@ -18,6 +18,6 @@ const SPD=(()=>{const n=130,P=new Float32Array(n*12),C=new Float32Array(n*16),I=
   return{tick,lit,m,O,P,C,glass}})();
 /* 車頭視角：鏡頭架在引擎蓋上方，貼近路面 */
 let hoodOn=false;const hoodV=new T.Vector3();
-function hoodCam(dt,g,r,sh){const K=CABK[opt.car]||CABK.fr,big=opt.car==='truck';hoodV.set(0,big?1.5:K[1]+.02,K[2]+(big?1.62:.78));g.updateMatrixWorld();g.localToWorld(hoodV);hoodV.y+=sh*.5;cam.position.copy(hoodV);const A=r.a+me.h+(me.d-me.h)*.5+clamp(at(me.s+16+me.v*.3).a-r.a,-.6,.6)*.22;look.set(hoodV.x-Math.sin(A)*10,hoodV.y-r.g*10-(big?1.3:.5),hoodV.z+Math.cos(A)*10);cam.lookAt(look)}
+function hoodCam(dt,g,r,sh){const K=CABK[opt.car]||CABK.fr,big=opt.car==='truck';hoodV.set(0,big?1.5:K[1]+.02,K[2]+(big?1.62:.78));g.updateMatrixWorld();g.localToWorld(hoodV);hoodV.y+=sh*.5;cam.position.copy(hoodV);const A=r.a+me.h-me.slip*.5+clamp(at(me.s+16+me.v*.3).a-r.a,-.6,.6)*.22;look.set(hoodV.x-Math.sin(A)*10,hoodV.y-r.g*10-(big?1.3:.5),hoodV.z+Math.cos(A)*10);cam.lookAt(look)}
 /* 高速時鏡頭的細碎震動，路面越差越明顯 */
 function camBuzz(t){if(still||state!=='race')return;const k=clamp((me.v-18)/50,0,1),q=k*k*(COURSES[CK].gravel?.0065:.0032)+(me.on?.0022:0)+(me.hit>.08?.008:0);if(q<1e-4)return;cam.rotateX((Math.sin(t*.113)+Math.sin(t*.071+1)*.7+Math.sin(t*.19)*.4)*q*.55);cam.rotateY((Math.sin(t*.091+2)+Math.sin(t*.157)*.5)*q*.35);cam.rotateZ((Math.sin(t*.083)+Math.sin(t*.131+.6)*.6)*q*.5)}

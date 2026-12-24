@@ -58,7 +58,7 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
     if(dt>0){const B=me0.mdl[0],hd=r.a+c.h,acc=(c.v-(c._pv??c.v))/dt,yr=((hd-(c._ph??hd)+Math.PI)%(2*Math.PI)-Math.PI)/dt,k=1-Math.exp(-7*dt);c._pv=c.v;c._ph=hd;
       c._pt=(c._pt||0)+(clamp(-acc*.0024,-.024,.028)-(c._pt||0))*k;c._rl=(c._rl||0)+(clamp(-c.v*yr*.0026,-.042,.042)-(c._rl||0))*k;
       /* 懸吊：車速越快，路面細碎起伏傳到車身越明顯；碎石路更大 */const q=(COURSES[CK].gravel?.011:.0035)*clamp(c.v/40,0,1),bp=Math.sin(c.s*1.7+(c.form|0))*.6+Math.sin(c.s*.63)*.4;if(B){B.rotation.set(c._pt+bp*q*.35,0,c._rl);B.position.y=-(M0().drop||.028)+bp*q}}
-    for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(u.disc)u.disc.emissiveIntensity=c._heat=clamp((c._heat||0)+(c.brk&&c.v>12?dt*.9:-dt*.35),0,1.6);if(f)p.rotation.y=-(c.st||0)*.32+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
+    for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(u.disc)u.disc.emissiveIntensity=c._heat=clamp((c._heat||0)+(c.brk&&c.v>12?dt*.9:-dt*.35),0,1.6);if(f)p.rotation.y=-(c.st||0)*.32+clamp(c.slip||0,-.5,.5)*.7;if(c.sim&&c===me)s.rotation.x+=(f?c.sim.wf:c.sim.wr)*dt/.33;else if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
     if(typeof drvTick==='function')drvTick(me0,c,dt,r);L.m.emissiveIntensity=c.brk?3.2:.55+NLIT*.9;const G=me0.glow;if(G){const on=NLIT>.2;for(const o of G.all)o.visible=on;if(on){G.tm.opacity=(c.brk?.95:.4)*NLIT;G.hm.opacity=.8*NLIT;G.pool.visible=me0!==CARS[0]}}return g}}
 let NLIT=0;
 /* ── Blender 模型：每種車一個檔 models/car_<車種>.glb，用到才載入；載入前沿用程式拼出的車 ── */
@@ -158,7 +158,7 @@ const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v
 /* 對手的胎痕 */
 function markFoe(o,g){if(Math.abs(o.slip||0)<.17||o.v<9){o._mk=null;return}const now=[];for(const m of[-1,1])for(const q of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*q,.044,-1.2)));if(o._mk&&o._mk[0].distanceToSquared(now[0])<30){for(const j of[0,2]){[o._mk[j],o._mk[j+1],now[j],o._mk[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}mkG.attributes.position.needsUpdate=true}o._mk=now}
 let wsT=0;function spray(g,v){if(ENV.wet<.35||v<16)return;for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=.42;p.v=[0,1.5,0];p.g=2.6;p.m.material.map=puffT;p.m.material.color.set(0xc8d2da);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.55,-2.3)))}}
-let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const on=Math.abs(me.slip)>.14&&me.v>8;if(COURSES[CK]?.gravel&&me.v>12&&!on&&(gdT+=dt)>.09){gdT=0;puffAt(g)}
+let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const on=me.sim?(me.spin||0)>2.2||me.lockR||Math.abs(me.slip)>.14&&me.v>5&&me.sim.sr>.14:Math.abs(me.slip)>.14&&me.v>8;if(COURSES[CK]?.gravel&&me.v>12&&!on&&(gdT+=dt)>.09){gdT=0;puffAt(g)}
   if(on){const now=[];for(const m of[-1,1])for(const o of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*o,.045,-1.2)));
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;

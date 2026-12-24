@@ -87,3 +87,18 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 #netList .kick{font:700 13px/1 var(--ui);color:var(--mute);background:none;border:1px solid var(--mute);border-radius:4px;padding:8px 10px;min-height:36px;cursor:pointer}
 #carList h3{flex-basis:100%;grid-column:1/-1;margin:8px 0 0;font:700 13px/1.2 var(--ui);color:var(--mute)}#carList h3:first-child{margin-top:0}
 .lkFac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lkFac button{display:grid;gap:6px;justify-items:center;padding:8px 4px;border:0;border-radius:4px;background:var(--ink2);color:inherit;font:700 14px/1.2 var(--ui);min-height:64px;cursor:pointer}.lkFac i{width:100%;max-width:76px;height:26px;border-radius:3px}.lkFac [aria-checked=true]{background:var(--fog);color:var(--ink)}
+
+/* 設定：分頁；選項多的整列放在標題下面，手機不會擠在一起 */
+#setTabs{margin:0 24px 6px;flex:none}#setTabs button{padding:0 2px}
+.setPage{display:grid;gap:24px}.setPage[hidden]{display:none}.setPage section:empty{display:none}
+.set.col{grid-template-columns:1fr;gap:8px;padding:12px 0}.set output{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.seg.grid{display:grid;grid-template-columns:repeat(3,1fr)}.set .seg.grid button{min-height:46px;font-size:16px}.set.col .seg button{font-size:16px;padding:6px 4px;line-height:1.25}
+.setPage .hintLine{padding:0 0 12px;line-height:1.55}
+@media (max-width:420px){.sheet footer,.body{padding-left:18px;padding-right:18px}#setTabs{margin:0 18px 6px}}
+/* 駕駛學校 */
+#schL,#schD{display:grid;gap:24px}#schL[hidden],#schD[hidden]{display:none}#schCards{margin-top:14px}#schL section>p{margin-bottom:8px}
+#schHow{margin:0;padding-left:1.5em;display:grid;gap:10px;font-size:17px;line-height:1.5}#schHow li::marker{color:var(--gold);font-weight:900}#schD p{font-size:16px}#schBack{justify-self:start;min-height:44px}
+#school footer{display:flex;gap:10px}#school footer .btn{flex:1;width:auto}#school .card:disabled{opacity:.5}
+/* iPhone：輸入框字級小於 16px 會自動放大整個畫面 */
+input,textarea,select{font-size:16px!important}
+#schBasic{width:100%}

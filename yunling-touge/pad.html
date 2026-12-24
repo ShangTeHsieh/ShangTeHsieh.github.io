@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;background:#000;color:#f4e6cc;font-family:system-
 #set h2{margin:0;font-size:20px}#set p{margin:0;opacity:.7;font-size:14px;line-height:1.5}#set .row{display:flex;gap:10px;align-items:center}#set .row .k{flex:1;height:52px;font-size:17px}#set .row span{width:4em;opacity:.75}
 #set .s.sel{outline:3px solid #e8b04a}#close{background:#e8961e;color:#1a1002}
 #nav{display:none}
+#shf{display:flex;gap:10px;width:100%}#shf[hidden]{display:none}#shf .k{flex:1;height:clamp(48px,15vh,64px)}
 /* 選單：電腦上能按的，手機直接點 */
 #ui{position:fixed;inset:0;z-index:5;background:#000;display:grid;grid-template-rows:auto 1fr;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}#ui[hidden],body.race #ui{display:none}
 #ui header{display:flex;align-items:center;gap:10px;min-height:46px;padding-bottom:6px}#ui h2{margin:0;font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ui header button,#uiP button{border:1px solid #7a5418;border-radius:10px;background:#20160a;color:#ffcf7a;font-family:inherit;font-weight:700;font-size:16px;line-height:1;min-height:44px;padding:0 16px}
@@ -60,6 +61,7 @@ body.race #wheelBox{width:min(56vh,100%)}
       <svg id="wheel" viewBox="-50 -50 100 100"><path d="M-33 -27 Q-22 -40 0 -40 Q22 -40 33 -27 Q43 -14 43 2 Q43 20 33 30 Q27 35 20 34 L-20 34 Q-27 35 -33 30 Q-43 20 -43 2 Q-43 -14 -33 -27 Z M-27 -21 Q-17 -31 0 -31 Q17 -31 27 -21 L31 -6 L-31 -6 Z M-32 6 L-20 9 L-16 25 L-24 25 Q-31 20 -32 6 Z M32 6 L20 9 L16 25 L24 25 Q31 20 32 6 Z" fill="#e8961e" fill-rule="evenodd"/><path d="M-38 -14 Q-41 -4 -41 4 M38 -14 Q41 -4 41 4" stroke="#7a4c0c" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="-3" y="-41" width="6" height="11" rx="1.5" fill="#fff2d6"/><rect x="-15" y="-4" width="30" height="22" rx="7" fill="#e8961e"/><circle cy="7" r="6" fill="#7a4c0c"/></svg>
       <div id="spd">0<small id="gr">N</small></div></div>
     <div id="steerBtns"><button class="k" id="sl">◀</button><button class="k" id="sr">▶</button></div>
+    <div id="shf" hidden><button class="k" id="gd">降檔</button><button class="k" id="gu">升檔</button></div>
     <div id="nav"><button class="k" id="up">▲</button><button class="k" id="dn">▼</button><button class="k" id="ok">確定</button><button class="k" id="bk">返回</button></div>
     <div id="st">連線中…</div>
   </div>
@@ -87,7 +89,7 @@ let cfg={c:0,inv:false,rng:38,pred:true};try{cfg={...cfg,...JSON.parse(localStor
 const keep=()=>{try{localStorage.setItem('yl-pad',JSON.stringify(cfg))}catch{}};
 const held=new Set();let lastOffer='',ang=0,raw=0,sensor=false,seq=0,pc=null,dc=null,linked=false,lastS=0,cs=[];
 /* 多指觸控：每個按鈕各自追蹤按下與放開 */
-for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close','pred'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
+for(const b of document.querySelectorAll('.k')){const on=e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}held.add(b.id);b.classList.add('on');if(navigator.vibrate&&['ok','pz','vw','up','dn','bk','cal','inv','gear','close','pred','gu','gd'].includes(b.id))navigator.vibrate(12);tap(b.id)},off=e=>{held.delete(b.id);b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
 /* 類比踏板：手指越往上越重，上面四成就是全踩；滑動可以隨時改變力道 */
 const ped={gas:0,brk:0};for(const id of['gas','brk']){const b=$(id);let on=null;const set=v=>{ped[id]=v;b.style.setProperty('--p',v.toFixed(2))},at=e=>{const r=b.getBoundingClientRect(),u=1-(e.clientY-r.top)/r.height;set(Math.max(.2,Math.min(1,.2+u*1.34)))};
@@ -132,15 +134,15 @@ function ui(m){if(!Array.isArray(m.b)||performance.now()<drag)return;const j=JSO
     const b=document.createElement('button');b.className=(on?'on ':'')+t;if(typeof v==='string'){const c=document.createElement('i');c.style.background=v;b.append(c);b.setAttribute('aria-label',l)}else b.textContent=l;b.onclick=()=>act(i,l);(t==='p'?pr:out).push(b)});
   B.replaceChildren(...out);$('uiP').replaceChildren(...pr);B.scrollTop=top}
 $('uiX').onclick=()=>act(-1,'');$('uiS').onclick=()=>{$('set').hidden=false};
-let pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;if(m.t==='u')return ui(m);
-  if(m.s&&m.s!==pcState){pcState=m.s;uiJs='';document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(m.r!=null){$('gr').textContent=m.g?m.g+' 檔':'N';const q=$('rpm');q.lastElementChild.style.strokeDasharray=Math.max(0,Math.min(100,m.r|0))+' 200';q.classList.toggle('hot',m.r>90);$('nos').style.setProperty('--n',Math.max(0,Math.min(100,m.n|0))+'%')}if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
+let pMode=0,pcState='menu';function fb(m){const now=performance.now();lastS=now;linked=true;if(m.t==='u')return ui(m);
+  if(m.s&&m.s!==pcState){pcState=m.s;uiJs='';document.body.classList.toggle('race',pcState==='race')}$('spd').firstChild.textContent=m.v|0;if(m.r!=null){$('gr').textContent=m.g>0?m.g+' 檔':m.g<0?'R':'N';if(m.m!==pMode){pMode=m.m;$('shf').hidden=!(pMode&1);$('nos').firstChild.textContent=pMode&2?'離合器':'氮氣';$('nos').lastChild.textContent=pMode&2?(pMode&1?'換檔前踩住':'自動變速不用踩'):'直線加速';$('hb').firstChild.textContent=pMode&2?'手煞車':'甩尾';$('hb').lastChild.textContent=pMode&2?'只鎖後輪':'入彎按住'}const q=$('rpm');q.lastElementChild.style.strokeDasharray=Math.max(0,Math.min(100,m.r|0))+' 200';q.classList.toggle('hot',m.r>90);$('nos').style.setProperty('--n',Math.max(0,Math.min(100,m.n|0))+'%')}if(navigator.vibrate){if(m.h)navigator.vibrate(90);else if(m.d)navigator.vibrate([18,40,18])}}
 function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 QR Code','bad');return}if(!window.mqtt){st('載入失敗，請重新整理','bad');return}
   cs=RELAYS.map((u,k)=>{const c=mqtt.connect(u,{clientId:'yq'+me,clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
     c.on('connect',()=>{c.subscribe(T+'h',{qos:0},()=>send({t:'hi'}))});c.on('message',(t,b)=>{try{recv(b.toString(),k)}catch{}});c.on('error',()=>{});return c});
   setInterval(ping,1500);setTimeout(ping,600);setInterval(()=>{if(!linked)send({t:'hi'});else if(performance.now()-lastS>3000&&!dc)send({t:'hi'})},1500)}
 /* 每一幀送出操作：直連時 60 次／秒，中繼時 20 次／秒 */
 const sentAt=new Array(256);let lastF=0;
-function tick(){sense();const t=performance.now(),v=pcState==='race'?steer():0,H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0);
+function tick(){sense();const t=performance.now(),v=pcState==='race'?steer():0,H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0)|(H('gu')?128:0)|(H('gd')?256:0);
   const direct=dc&&dc.readyState==='open',G=$('set').hidden?ped.gas:0,B=$('set').hidden?ped.brk:0,key=[Math.round(v*40),Math.round(G*20),Math.round(B*20),bits].join();if(t-lastF<(direct?14:33)||key===lastKey&&t-lastF<(pcState==='race'?110:220))return;lastF=t;lastKey=key;
   const f=[++seq,+v.toFixed(3),+G.toFixed(2),+B.toFixed(2),bits];sentAt[seq&255]=t;
   if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f},best)}

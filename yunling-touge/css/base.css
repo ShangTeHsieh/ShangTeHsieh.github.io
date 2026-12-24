@@ -8,7 +8,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2,h3,p{margin:0}h3{font-size:16px;font-weight:700;margin-bottom:8px}
 input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+body{position:fixed;inset:0;width:100%;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}button{touch-action:manipulation}
+#view{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn{min-height:48px;padding:8px 22px;border:0;border-radius:4px;background:var(--ink2);font-weight:700}
 .btn:hover{background:#1d5152}.btn.primary{background:var(--red);font-size:18px;font-weight:900}.btn.primary:hover{background:#f55540}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

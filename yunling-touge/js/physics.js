@@ -2,11 +2,13 @@
 const PRESETS={街道:[1,1,1,1],甩尾:[1.1,.9,1.1,1.6],抓地:[1.1,1.15,.95,.5]};
 const KNOBS=[['馬力','加速與極速'],['抓地力','越高越能高速過彎'],['轉向靈敏','方向盤反應幅度'],['甩尾程度','整場甩尾時車尾擺出的角度；要甩出來仍得自己按方向加空白鍵']];
 const GEARS=[0,19,31,44,57,82];
+/* 遊玩模式的手動換檔：到紅線不會自己升檔，轉速太高時降不下去 */
+function manGear(c){const n=c.shq||0;c.shq=0;c.gear=clamp(c.gear,1,5);if(n>0&&c.gear<5){c.gear++;c.shift=.11;c.pop=.12}else if(n<0&&c.gear>1){if(c.v<GEARS[c.gear-1]*1.03)c.gear--;else say('轉速太高，先煞車再降檔',.9)}}
 const newCar=()=>({s:0,w:0,v:0,h:0,d:0,st:0,slip:0,gear:1,rpm:.15,hit:0,brk:0,hb:0,max:0,dist:0,nos:.25,on:false,shift:0,draft:0,pop:0,dm:0,rel:0,str:0,rec:0,lock:false,trail:false});
 function drive(c,inp,dt,tune,assist){
   const [pw,gr,sn,dr]=tune,r=at(c.s),v=c.v;
   c.st+=(inp.x-c.st)*(1-Math.exp(-(inp.x?7.5:11)*dt));
-  while(c.gear<5&&v>GEARS[c.gear]*.96){c.gear++;c.shift=(c===me?opt.car:c.kind)==='volt'?0:.11;c.pop=c.shift?.12:0} while(c.gear>1&&v<GEARS[c.gear-1]*.78)c.gear--;
+  if(c.man)manGear(c);else while(c.gear<5&&v>GEARS[c.gear]*.96){c.gear++;c.shift=(c===me?opt.car:c.kind)==='volt'?0:.11;c.pop=c.shift?.12:0} if(!c.man){if(c.gear<1)c.gear=1;while(c.gear>1&&v<GEARS[c.gear-1]*.78)c.gear--}
   const lo=GEARS[c.gear-1]*.45,tgt=clamp((v-lo)/(GEARS[c.gear]-lo),.12,1);
   c.rpm+=(tgt-c.rpm)*(1-Math.exp(-12*dt));
   /* 側向抓地：手煞車或帶油門滑行時下降 */
@@ -37,7 +39,7 @@ function drive(c,inp,dt,tune,assist){
   c.h=c.d+clamp(c.h-c.d,-.85,.85); c.slip=c.h-c.d;
   c.on=!!inp.nos&&c.nos>0&&v>5; c.nos=clamp(c.nos+(c.on?-.36:Math.abs(c.slip)>.16&&v>12?.26:0)*dt+c.draft*.13*dt,0,1);
   c.shift=Math.max(0,c.shift-dt);c.pop=Math.max(0,c.pop-dt);
-  const acc=(c.hit>.25||c.shift?0:inp.gas*pw*(c.dm?.45:1)*[0,14,11,8.4,6.6,5.2][c.gear])+(c.on?9.5:0)+c.draft*3.4*inp.gas-20*inp.brk-6*(inp.hb&&v>1?1:0)-.35-.00118*v*v-Math.abs(c.slip)*5-scrub+r.g*9.8*(v>.5||inp.gas?1:0);
+  const acc=(c.hit>.25||c.shift||c.man&&v>GEARS[c.gear]?0:inp.gas*pw*(c.dm?.45:1)*[0,14,11,8.4,6.6,5.2][c.gear])+(c.on?9.5:0)+c.draft*3.4*inp.gas-20*inp.brk-6*(inp.hb&&v>1?1:0)-.35-.00118*v*v-Math.abs(c.slip)*5-scrub+r.g*9.8*(v>.5||inp.gas?1:0);
   c.v=clamp(v+acc*dt,0,84); c.s+=ds; c.w+=Math.sin(c.d)*v*dt;
   if(Math.abs(c.slip)>.16&&v>9)c.dist+=ds;
   c.max=Math.max(c.max,c.v); c.hit=Math.max(0,c.hit-dt); c.brk=inp.brk||inp.hb; c.hb=inp.hb;
@@ -93,7 +95,8 @@ const BAL={d:(()=>{try{return JSON.parse(localStorage.getItem('yl-bal')||'{}')}c
   clear(){this.d={};try{localStorage.removeItem('yl-bal')}catch{}}};
 /* 車輛數值：玩家和對手共用同一條算式。底子是車庫的調校，再乘上車種特性 */
 function carTune(kind,base){const t=(base||[1,1,1,1]).map((v,i)=>v*(CARTYPES[kind]||CARTYPES.fr).t[i]);if((kind==='rally'||kind==='pickup')&&SURF<1)t[1]*=Math.pow(1/SURF,.65);/* 拉力車在碎石路少掉一大半的打滑 */return t}
-const foeTune=o=>opt.mode==='net'?[1,1,1,1]:state==='watch'?[1.05,1.1,1,1.25]:carTune(o.kind,opt.mode==='ghost'?null:opt.tune);
+/* 寫實模式：對手用同一套遊玩物理，但馬力與抓地降到寫實車的水準 */
+const foeTune=o=>SIM.on?carTune(o.kind,opt.tune).map((v,i)=>v*[[.44,.46,.5,.54][opt.level],[.47,.52,.58,.64][opt.level],1,1][i]):opt.mode==='net'?[1,1,1,1]:state==='watch'?[1.05,1.1,1,1.25]:carTune(o.kind,opt.mode==='ghost'?null:opt.tune);
 /* 難度只改「駕駛技術」，不改車：名稱、敢用幾成的彎道極限、反應間隔（秒）、會不會用氮氣、落後時多拚一點 */
 const LEVELS=[['新手',.86,.13,0,.02],['職業',.91,.1,1,.025],['狂熱',.955,.08,1,.03],['傳奇',1,.06,1,.03]];
 /* 對手的「手腳」：看路況決定方向、油門、煞車、甩尾鍵、氮氣，和玩家能按的東西完全一樣，不直接改速度或位置 */

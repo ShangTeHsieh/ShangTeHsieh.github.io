@@ -101,3 +101,21 @@
 
 /* 第一視角：進度條移到最上緣，不擋車內後照鏡；四周隨車速模糊 */#hud.cabin #bar{top:6px!important}
 @media (pointer:fine){#hud.fp #rush{backdrop-filter:blur(2.5px);-webkit-mask:radial-gradient(82% 88% at 50% 54%,transparent 62%,#000 100%);mask:radial-gradient(82% 88% at 50% 54%,transparent 62%,#000 100%)}}
+
+/* 寫實操控儀表：檔位、甩尾角度、方向盤、踏板 */
+#simp{right:calc(clamp(150px,19vw,196px) + 34px);bottom:16px;display:flex;align-items:stretch;gap:14px;background:#0a2a2be0;border-radius:6px;padding:10px 16px;text-shadow:none;font-family:var(--ui)}#simp[hidden]{display:none}
+#spL{display:grid;justify-items:center;align-content:space-between;width:44px}#spG{font:italic 800 46px/1 var(--num);color:var(--gold)}#spG.hot{color:#ff5a3c}#spR{display:block;width:100%;height:6px;background:linear-gradient(90deg,var(--fog) 0 78%,#ff5a3c 78%) 0/100% no-repeat,#fff3e626;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+#spM{width:150px;text-align:center}#spA{display:block;font:italic 800 38px/1 var(--num);font-variant-numeric:tabular-nums;opacity:.6}#spA.ok{opacity:1;color:#7ee0a8}#spA.bad{opacity:1;color:#ff7a5c}#spM small{font-size:13px;color:var(--mute)}
+#spW{position:relative;height:8px;background:#fff3e626;border-radius:4px;margin-top:5px}#spW::before{content:"";position:absolute;left:50%;top:-2px;width:2px;height:12px;background:#fff3e680}#spS{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--fog)}
+#spP{display:flex;gap:9px}#spP span{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}#spP span[hidden]{display:none}#spP u{width:16px;min-height:44px;height:100%;background:linear-gradient(0deg,var(--c,#7ee0a8) var(--p,0%),#fff3e626 0);border-radius:3px}#spB{--c:#ff7a5c}#spC{--c:#7fe0ff}#spH{--c:#f2b632}
+#hud.sim #caps{bottom:122px}#hud.sim .n0,#hud.sim .n1{display:none}#hud.cabin #simp{right:130px;bottom:12px;transform:scale(.86);transform-origin:100% 100%}
+#tUp,#tDn{display:none}
+@media (pointer:coarse){
+ #simp,#hud.cabin #simp{left:50%;right:auto;top:auto;bottom:calc(46px + env(safe-area-inset-bottom));padding:6px 10px;gap:10px;transform:translateX(-50%) scale(.66);transform-origin:50% 100%;width:max-content}#spM{width:116px}#spP span{white-space:nowrap}
+ .shf #pads #tUp,.shf #pads #tDn{display:block;width:60px;height:60px;font-size:16px}
+ .shf #pads #tUp{right:114px;bottom:calc(172px + env(safe-area-inset-bottom))}.shf #pads #tDn{right:182px;bottom:calc(172px + env(safe-area-inset-bottom))}
+ .sim #pads #tHb{font-size:16px}.sim #pads #tNos{font-size:15px;background:#0a2a2ba6}#touch.sim:not(.shf) #pads #tNos{display:none}
+}
+@media (pointer:coarse) and (max-aspect-ratio:3/4){#simp,#hud.cabin #simp{left:31%;bottom:calc(268px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.7)}.shf #pads #tUp{right:30px;bottom:calc(230px + env(safe-area-inset-bottom))}.shf #pads #tDn{right:102px;bottom:calc(230px + env(safe-area-inset-bottom))}}
+
+#hud.school #omap,#hud.school #turn{display:none}@media (pointer:coarse) and (max-height:480px){#touch.shf #tNos{bottom:calc(136px + env(safe-area-inset-bottom))!important}#hud.school #coach{top:10px;max-width:min(460px,56vw)}}@media (pointer:coarse) and (max-aspect-ratio:3/4){#hud.school #coach{width:calc(100vw - 32px)}#hud.school #turn{display:none}}

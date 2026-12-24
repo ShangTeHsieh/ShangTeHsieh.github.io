@@ -108,8 +108,8 @@ function buildWorld(key){const S=SCENES[key],c=COURSES[S.course],W0=new T.Group(
       const strip=(w1,h1,w2,h2,cc,l=1,a=s,z=e,f=quad)=>f(posB(a,w1,h1),posB(a,w2,h2),posB(z,w2,h2),posB(z,w1,h1),cc,l);
       /* 路面分成 9 條：車輪常壓的地方較深，彎道有一條被輪胎磨黑的行車線 */
       const rcol=c.road??(c.city||c.town?0xa4a6ac:0xb4b4b2),RW=[-8.3,-6.4,-4.6,-3,-1.2,.6,2.4,4.2,6.2,8.1],shd=(t,w)=>{const kk=clamp(at(t+22).k*330,-3.6,3.6),K2=clamp(Math.abs(at(t+6).k)/.02,0,1),d=Math.abs(w-kk);let l=.84+NN(t*2,w*3+7)*.26;l*=1-(c.gravel?-.16:.2)*(.35+.65*K2)*Math.exp(-d*d*.35);l*=1-.05*Math.exp(-((Math.abs(w)-3.2)**2)*1.2);if(Math.abs(w)>7)l*=c.gravel?.86:.93;return l*(.93+.14*nz(t>>2,31))};
-      for(let j=0;j<9;j++){const wa=RW[j],wb=RW[j+1],V=[[s,wa],[s,wb],[e,wb],[s,wa],[e,wb],[e,wa]];for(const[t,w]of V){RP.push(...posB(t,w));col.set(rcol).multiplyScalar(shd(t,w));RC.push(col.r,col.g,col.b);RU.push((w+8.3)/16.4,t/3.4)}}
-      if(!c.gravel){/* 標線：市區三車道白虛線；山路雙向，中央雙黃線，直線段改單邊虛線可超車；賽車場只有邊線 */
+      for(let j=0;j<9;j++){const wa=RW[j],wb=RW[j+1],V=[[s,wa],[s,wb],[e,wb],[s,wa],[e,wb],[e,wa]];for(const[t,w]of V){RP.push(...posB(t,w));col.set(rcol).multiplyScalar(shd(t,w));RC.push(col.r,col.g,col.b);RU.push((w*(c.pad?kW(t):1)+8.3)/16.4,t/3.4)}}
+      if(!c.gravel&&!(c.pad&&s<c.pad[0]+40)){/* 標線：市區三車道白虛線；山路雙向，中央雙黃線，直線段改單邊虛線可超車；賽車場只有邊線 */
         if(c.city){if(s%12===0)for(const w of[-2.36,2.26])strip(w,.018,w+.1,.018,0xb8b6ae,1,s,s+5)}
         else if(c.tour){if(s%12===0)for(const w of[-2.36,2.26])strip(w,.018,w+.12,.018,0xd8d6ce,1,s,s+4.5)}
         else if(!c.circuit){const st=Math.abs(k)<.0025&&Math.abs(at(s+40).k)<.0025,yl=S.snowy?0xc89a34:0xc08a24;strip(-.15,.018,-.06,.018,yl,.8);if(!st)strip(.06,.018,.15,.018,yl,.8);else if(s%12===0)strip(.06,.018,.15,.018,yl,.8,s,s+5)}

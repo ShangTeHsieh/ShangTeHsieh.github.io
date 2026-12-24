@@ -44,6 +44,7 @@ for(const[k,b,o]of[
  ['safari','dune',{p:'肯亞',course:'safari',n:'肯亞草原拉力',mh:.35,cov:.35,land:[0x9c7a48,0xa88650,0xb4925a,0xc0a064],vale:[0xc0a064,0xa88a52,0x947846,0x80683c],gr:[0xa49448,0xbcac5c],tree:[0x56702f,0x728c44]}],
  ['turini','snow',{p:'摩納哥',course:'turini',n:'蒙地卡羅拉力',mh:1.1}],
  ['corsica','sea',{p:'法國',course:'corsica',n:'科西嘉拉力',mh:.9,cov:.3,land:[0x5c6a3c,0x687644,0x76824c,0x868e56],vale:[0x868e56,0x727e48,0x62703e,0x546234],tree:[0x3c5a2c,0x587438],gr:[0x6c7c3c,0x8c9448]}]])SCENES[k]={...SCENES[b],...o};
+/* 練習場不列入賽道清單、隨機抽選與觀賞模式 */Object.defineProperty(SCENES,'school',{value:{...SCENES.silver,course:'school',p:'駕駛學校',n:'甩尾練習場'},enumerable:false});
 const ENDU=['lemans','sarthe','losail','imola','portimao'],RALLY=['turini','finland','corsica','safari'],TECH=['beiyi','ring','corsica','bamboo'],TOUR=['khh','taipei','paris','fair','vegas','marina'],CIRCS=Object.keys(SCENES).filter(k=>COURSES[SCENES[k].course].circuit&&!ENDU.includes(k)&&!TOUR.includes(k)&&k!=='ring'),isCir=k=>!!COURSES[SCENES[k]?.course]&&!!loopOf(COURSES[SCENES[k].course]);
 const SK=sky.material;
 SK.uniforms=Object.fromEntries(['h','m','z','g','b','c','low','r0','r1','r2'].map(k=>[k,{value:new T.Vector3()}]));Object.assign(SK.uniforms,{sd:{value:new T.Vector3()},nt:{value:cloudT}});for(const k of['st','city','au','tm','cov','mh','sn','cs'])SK.uniforms[k]={value:0};
