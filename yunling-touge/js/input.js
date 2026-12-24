@@ -1,5 +1,5 @@
 /* ── 5. 設定、輸入 ── */
-let opt={autoGas:true,tsteer:0,mir:true,tag:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:2,gfxV:2,eco:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true,car:'fr',endT:10,wx:0,dn:true,wear:true,nav:true,look:{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7}};
+let opt={song:0,autoGas:true,tsteer:0,mir:true,tag:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:2,gfxV:2,eco:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true,car:'fr',endT:10,wx:0,dn:true,wear:true,nav:true,look:{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7}};
 try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd;if(o.gfxV!==2){opt.gfx=Math.min(3,(+o.gfx||1)+1);opt.gfxV=2}}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race';if(opt.track!=='random'&&!SCENES[opt.track])opt.track='dawn';if(![0,4,6].includes(opt.fill))opt.fill=6;if(![1,2,3].includes(opt.laps))opt.laps=2}catch{}
 const save=()=>{try{localStorage.setItem('yunling-v2',JSON.stringify(opt))}catch{}};
 const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.tune[i]))||'自訂';
@@ -7,8 +7,8 @@ const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.
 let runTrack='dawn';
 const pickTrack=()=>{const L=Object.keys(SCENES).filter(k=>k!==scn);return opt.track==='random'?L[Math.random()*L.length|0]:opt.track};
 /* 成績分賽道記錄；雲海日出沿用舊紀錄 */
-const NEWROAD={lemans:2,snow:1,lava:3,tea:3,wall:3,aurora:2,flower:2,paris:2,fair:2,canyon:2,sakura:2};   /* 路線改過的賽道另外計成績 */
-const recKey=(k,m)=>(k==='dawn'?'':k+(NEWROAD[k]?NEWROAD[k]>1?NEWROAD[k]:'2':'')+'|')+(isCir(k)?(m==='race'?opt.laps:TLAP)+'圈|':'')+(m==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
+const NEWROAD={lemans:2,tea:3,...Object.fromEntries(Object.keys(SCENES).filter(k=>k!=='tea'&&(!isCir(k)||TOUR.includes(k)||COURSES[SCENES[k].course].loop)).map(k=>[k,38]))};   /* 路線改過的賽道另外計成績 */
+const recKey=(k,m)=>(k==='dawn'?'dawn38':k+(NEWROAD[k]?NEWROAD[k]>1?NEWROAD[k]:'2':'')+'|')+(isCir(k)?(m==='race'?opt.laps:TLAP)+'圈|':'')+(m==='race'?'競速・'+LEVELS[opt.level][0]:'計時・'+presetOf());
 const TLAP=2;   /* 計時挑戰在賽車場跑兩圈 */
 const bk=()=>opt.mode==='net'?'線上':opt.mode==='gp'?'大獎賽':opt.mode==='endu'?'耐久'+scn+opt.endT:recKey(scn,opt.mode==='race'?'race':'time');
 const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
@@ -31,7 +31,7 @@ function caps(showIt){if(phoneOn)showIt=false;$('caps').hidden=!showIt;const on=
   if(showIt)for(const[k,a,b]of CAPS){const d=$('c_'+k);d.className=(on[k]?'on ':'')+(want.includes(k)?'want':'');d.hidden=padOn&&!b;const t=padOn?b:a;if(d.firstChild.textContent!==t)d.firstChild.textContent=t}
   for(const[i,k]of[['tGas','gas'],['tBrk','brk'],['tHb','hb'],['tNos','nos'],['wheel','x']])$(i).classList.toggle('want',want.includes(k))}
 function coach(t,d,why){const c=$('coach');c.hidden=!t&&!d;const s=[t,d,why].join('|');if(c.dataset.s===s)return;c.dataset.s=s;c.className=state==='count'?'cnt':opt.mode==='learn'?'':'tip';c.replaceChildren();if(why){const e=document.createElement('em');e.textContent=why;c.append(e)}if(t){const b=document.createElement('b');b.textContent=t;c.append(b)}if(d)c.append(d)}
-function view(){opt.view=(opt.view+1)%3;save()}
+function view(){opt.view=(opt.view+1)%4;save()}
 addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(uiActive()){if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();moveFocus(e.code==='ArrowDown'?1:-1)}else if(e.code==='Enter'&&state==='menu'&&document.activeElement===document.body)$('go').click();return}
   if(state==='watch'){wake();if(e.repeat)return;const b={Escape:'wExit',KeyC:'wCam',KeyN:'wNext',KeyF:'wFull',KeyO:'wOpt'}[e.code];if(b)$(b).click();return}

@@ -52,7 +52,7 @@ function autopilot(c,f=.95){const L=8+c.v*.4,r=at(c.s),q=at(c.s+L),line=clamp(at
 /* 名字、車色、飾條色、實力（彎道速度差）、攻擊性 */
 /* 名字、車色、飾條、實力、侵略性、甩尾風格（1＝見彎就甩，0＝抓地跑法） */
 /* 對手每場從自己喜歡的幾種車裡挑一台 */
-const FPOOL=[['fr','drift','grand'],['gt','volt','proto'],['muscle','wedge','super'],['hatch','drift','fr'],['roadster','speedster','hyper']],foeKind=i=>FPOOL[i][Math.random()*FPOOL[i].length|0];
+const FPOOL=[['fr','drift','grand','classic'],['gt','volt','proto'],['muscle','wedge','super','truck'],['hatch','drift','pickup'],['roadster','speedster','hyper','classic']],foeKind=i=>FPOOL[i][Math.random()*FPOOL[i].length|0];
 const FOES=[['彎道阿嬤',0xf2eee4,0x0f6b6b,.03,1,.9,'fr'],['熬夜阿凱',0x2f7fb8,0xf4efe6,.014,.8,.25,'gt'],['黑輪老闆',0xf2b632,0x1b2324,-.002,1,.7,'muscle'],['外送小王',0x3c9a63,0xf4efe6,-.02,.5,.15,'hatch'],['半糖去冰',0x7a4a9c,0xf2b632,-.04,.9,.55,'roadster']];
 /* 個性：cr 彎道把握、lm 學你跑法的程度、mz 發揮起伏、late 後段（>1 尾盤衝刺）、lane 習慣路線（負＝內側） */
 const PERS=[{cr:1.025,lm:.45,mz:.04,late:1,lane:-.8},{cr:.955,lm:.75,mz:.015,late:1,lane:1.3},{cr:1.025,lm:.35,mz:.05,late:.98,lane:.3},{cr:1,lm:.25,mz:.12,late:1,lane:-1.4},{cr:1.02,lm:.2,mz:.03,late:1.06,lane:.9}];
@@ -70,7 +70,10 @@ const CARTYPES={fr:{n:'山道跑車',d:'前置後驅，均衡好甩，山道入�
   proto:{n:'耐力原型車',d:'封閉座艙原型車，下壓力最大，高速彎幾乎貼地；不適合甩尾',t:[1.16,1.24,1.08,.6],s:[4,5,4,1]},
   speedster:{n:'無頂旗艦',d:'沒有擋風玻璃的雙座旗艦，車輕、反應直接',t:[1.18,1.08,1.08,1],s:[4,4,4,3]},
   grand:{n:'豪華 GT',d:'長車頭前中置 V12，沉穩好開，長途耐久很舒服',t:[1.14,1.06,.98,1],s:[4,4,3,3]},
-  drift:{n:'甩尾改裝車',d:'鉚釘寬體、大角度轉向，專門拿來甩；抓地較低',t:[1.08,.94,1.12,1.42],s:[4,2,4,5]}};
+  drift:{n:'甩尾改裝車',d:'鉚釘寬體、大角度轉向，專門拿來甩；抓地較低',t:[1.08,.94,1.12,1.42],s:[4,2,4,5]},
+  classic:{n:'經典老車',d:'六〇年代長車頭雙門，圓燈配鋼絲輪圈；輪胎窄、車尾活潑，考驗腳下功夫',t:[.98,.9,1.02,1.3],s:[3,2,3,5]},
+  pickup:{n:'沙漠皮卡',d:'長行程懸吊加備胎的越野皮卡，碎石路特別穩；車高、過彎側傾大',t:[1.12,.95,.94,1.2],s:[4,3,2,4]},
+  truck:{n:'競技卡車',d:'千匹馬力的平頭車頭，推力驚人、又高又重；提早煞車、慢慢轉',t:[1.2,.92,.78,1.12],s:[5,2,1,4]}};
 /* 對手學你的跑法：存你在每條路最快的一趟（每 4 公尺記車速與左右位置），對手照這條速度曲線跑，再依強度增減 */
 const LRN={B:4,cur:null,key:null,data:(()=>{try{return JSON.parse(localStorage.getItem('yl-learn')||'{}')}catch{return{}}})(),
   begin(k){this.key=k;const n=Math.ceil((LOOP||LEN)/this.B)+2;this.cur={v:new Array(n).fill(0),w:new Array(n).fill(0)}},
@@ -89,7 +92,7 @@ const BAL={d:(()=>{try{return JSON.parse(localStorage.getItem('yl-bal')||'{}')}c
   up(rank){const k=this.k();if(!k)return 0;const o=this.d[k]??1,n=rank===1?Math.min(1.02,o+.008):rank<=3?mix(o,1,.15):Math.max(.9,o-.022);this.d[k]=+n.toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
   clear(){this.d={};try{localStorage.removeItem('yl-bal')}catch{}}};
 /* 車輛數值：玩家和對手共用同一條算式。底子是車庫的調校，再乘上車種特性 */
-function carTune(kind,base){const t=(base||[1,1,1,1]).map((v,i)=>v*(CARTYPES[kind]||CARTYPES.fr).t[i]);if(kind==='rally'&&SURF<1)t[1]*=Math.pow(1/SURF,.65);/* 拉力車在碎石路少掉一大半的打滑 */return t}
+function carTune(kind,base){const t=(base||[1,1,1,1]).map((v,i)=>v*(CARTYPES[kind]||CARTYPES.fr).t[i]);if((kind==='rally'||kind==='pickup')&&SURF<1)t[1]*=Math.pow(1/SURF,.65);/* 拉力車在碎石路少掉一大半的打滑 */return t}
 const foeTune=o=>opt.mode==='net'?[1,1,1,1]:state==='watch'?[1.05,1.1,1,1.25]:carTune(o.kind,opt.mode==='ghost'?null:opt.tune);
 /* 難度只改「駕駛技術」，不改車：名稱、敢用幾成的彎道極限、反應間隔（秒）、會不會用氮氣、落後時多拚一點 */
 const LEVELS=[['新手',.86,.13,0,.02],['職業',.91,.1,1,.025],['狂熱',.955,.08,1,.03],['傳奇',1,.06,1,.03]];

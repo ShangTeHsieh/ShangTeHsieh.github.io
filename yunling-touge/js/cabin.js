@@ -4,16 +4,16 @@
    CABK：車種 → [眼睛 x, y, z, 風格, 外殼, 皮革色]；內裝以參考眼點 (.33,.985,-.25) 製作，依眼點平移 */
 const CABK={super:[.33,.985,-.26,'sport','closed',0x5a1c10],wedge:[.33,.975,-.28,'sport','closed',0x8a6410],hyper:[.33,.985,-.26,'race','race',0x3a1010],volt:[.33,.97,-.22,'tech','closed',0x9aa4ac],speedster:[.33,.99,-.2,'sport',null,0x8a4014],
  gt:[.33,1.065,-.42,'race','race',0x22262c],proto:[0,.925,-.3,'race','race',0x22262c],rally:[.33,1.27,-.36,'race','race',0x22262c],drift:[.33,1.09,-.36,'race','race',0x5a1040],
- fr:[.33,1.09,-.36,'sport','closed',0x24282c],grand:[.33,1.105,-.48,'classic','closed',0x7a3c1a],muscle:[.33,1.17,-.42,'classic','closed',0x2a1c16],hatch:[.33,1.27,-.36,'sport','closed',0x5c1414],roadster:[.33,.995,-.22,'classic','open',0x84421c]};
+ fr:[.33,1.09,-.36,'sport','closed',0x24282c],grand:[.33,1.105,-.48,'classic','closed',0x7a3c1a],muscle:[.33,1.17,-.42,'classic','closed',0x2a1c16],hatch:[.33,1.27,-.36,'sport','closed',0x5c1414],roadster:[.33,.995,-.22,'classic','open',0x84421c],classic:[.33,1.045,-.46,'classic','closed',0x6a2c14],pickup:[.33,1.44,-.33,'race','race',0x22262c],truck:[.42,2.02,1.12,'race','race',0x22262c]};
 const CBN={st:0,on:false,M:null,root:new T.Group(),kind:null,wh:null,hands:[],arms:[],n:0};
 const gauT=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{c,x:c.getContext('2d'),t,m:new T.MeshBasicMaterial({map:t,toneMapped:false,fog:false})}},GA1=gauT(768,256),GA2=gauT(384,224);
 const cabMir=new T.MeshBasicMaterial({map:mRT.texture,fog:false}),cabMirG=new T.PlaneGeometry(.285,.079);cabMirG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);
 function cabLoad(){if(CBN.st||!window.GLTFLoader)return;CBN.st=1;new GLTFLoader().load('models/interior.glb',f=>{CBN.M={};for(const o of[...f.scene.children])CBN.M[o.name]=o;CBN.st=2},undefined,()=>{CBN.st=3})}
 function cabBuild(k){const K=CABK[k]||CABK.fr,[ex,ey,ez,sty,sh,lc]=K,R=CBN.root;R.clear();CBN.kind=k;CBN.K=K;CBN.hands=[];CBN.arms=[];const tc=drawMe&&CARS[0].trim,in1=new T.Group();R.add(in1);in1.position.set(0,ey-.985,ez+.25);
-  const mats={},mt=m=>mats[m.name]??=(()=>{const q=m.clone();q.name=m.name;q.fog=false;if(m.name==='Leather')q.color.set(lc).multiplyScalar(.42);if(m.name==='Accent'){q.color.set(tc);q.emissive.set(tc);q.emissiveIntensity=1.1}if(m.name==='Suit'||m.name==='GloveA')q.color.set(tc).multiplyScalar(.09).addScalar(.01);if(m.name==='Cage')q.color.set(k==='rally'?0xe8e6e0:k==='drift'?0xd02c84:0x9a9ea4);if(m.name==='Soft')q.envMapIntensity=.35;return q})();
+  const mats={},n0=/^(Soft|Leather|Carbon|Alu|Black|Grip|Wood|Cage|Glove|GloveA|Suit)$/,mt=m=>mats[m.name]??=(()=>{const q=m.clone();q.name=m.name;q.fog=false;if(m.name==='Leather')q.color.set(lc).multiplyScalar(.42);if(m.name==='Accent'){q.color.set(tc);q.emissive.set(tc);q.emissiveIntensity=1.1}if(m.name==='Suit'||m.name==='GloveA')q.color.set(tc).multiplyScalar(.09).addScalar(.01);if(m.name==='Cage')q.color.set(k==='rally'?0xe8e6e0:k==='drift'?0xd02c84:0x9a9ea4);if(m.name==='Soft')q.envMapIntensity=.35;return n0.test(m.name)?SPD.lit(q):q})();
   /* 壓縮過的模型把縮放放在節點上，外面再包一層才能自由擺放 */
   const get=(n,p=in1)=>{const o=new T.Group();o.add(CBN.M[n].clone());o.traverse(m=>{if(m.isMesh){m.material=mt(m.material);m.receiveShadow=true;m.castShadow=n.startsWith('Shell')}});p.add(o);return o};
-  const dx=ex-.33,D=get('Dash_'+sty);if(sh){const s=get('Shell_'+sh);s.position.y=.052;if(k==='proto')s.scale.x=.8}
+  const dx=ex-.33,D=get('Dash_'+sty);if(sh){const s=get('Shell_'+sh);s.position.y=.12;if(k==='proto')s.scale.x=.8}
   if(k==='proto')D.position.x=dx;
   const col=new T.Group(),wh=new T.Group();col.position.set(.33+dx,.742,.115);col.rotation.x=.3;in1.add(col);col.add(wh);get('Wheel_'+sty,wh);CBN.wh=wh;
   const Rm={sport:.168,race:.158,tech:.18,classic:.178}[sty];
@@ -23,7 +23,7 @@ function cabBuild(k){const K=CABK[k]||CABK.fr,[ex,ey,ez,sty,sh,lc]=K,R=CBN.root;
   else if(sty==='race'){pl(.255,.085,.33+dx,.806,.349,GA1,in1,.12);pl(.135,.045,0,.052,-.0135,GA1,wh)}
   else if(sty==='tech'){pl(.42,.105,.33,.8,.375,GA1,in1,.14);pl(.19,.105,-.06,.8,.375,GA2,in1,.14)}
   else{pl(.33,.105,.33,.8,.3735,GA1,in1,.1);pl(.262,.142,-.02,.795,.3745,GA2,in1,.12)}
-  CBN.mir=null;if(sh){const g=new T.Group();g.position.set(k==='proto'?-.04:.19,1.098,.15);const b=get('MirrorBox',g);b.scale.set(1.12,1.24,1);const p=new T.Mesh(cabMirG,cabMir);p.rotation.y=Math.PI;p.position.z=-.0165;g.add(p);in1.add(g);g.lookAt(0,0,0);/* 鏡面朝駕駛 */g.rotation.set(-.08,-.3*(k==='proto'?.3:1),0);CBN.mir=g}
+  CBN.mir=null;if(sh){const g=new T.Group();g.position.set(k==='proto'?-.04:.19,1.142,.15);const b=get('MirrorBox',g);b.scale.set(1.12,1.24,1);const p=new T.Mesh(cabMirG,cabMir);p.rotation.y=Math.PI;p.position.z=-.0165;g.add(p);in1.add(g);g.lookAt(0,0,0);/* 鏡面朝駕駛 */g.rotation.set(-.08,-.3*(k==='proto'?.3:1),0);CBN.mir=g}
   R.traverse(o=>{o.frustumCulled=false;o.userData.live=1})}
 /* 儀表：轉速、檔位、車速、氮氣；中控：圈數、名次、賽道 */
 function cabGauge(sty){const{c,x,t}=GA1,W=768,H=256,r=clamp(me.rpm||0,0,1),v=Math.round(me.v*3.6),gr=me.v<.5&&!inp.gas?'N':String(me.gear),A='#'+new T.Color(CARS[0].trim).getHexString();x.fillStyle='#05070a';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='center';
@@ -43,10 +43,10 @@ const cabReady=()=>{if(opt.view!==2)return false;cabLoad();return CBN.st===2&&!!
 let cabHid=[];
 function cabShow(on,g){if(on&&CBN.kind!==opt.car+CARS[0].trim){cabBuild(opt.car);CBN.kind=opt.car+CARS[0].trim}
   if(on===CBN.on&&(!on||CBN.body===CARS[0].mdl[0]))return;for(const o of cabHid)o.visible=true;cabHid=[];CBN.on=on;CBN.body=CARS[0].mdl[0];$('hud').classList.toggle('cab',on&&!!CBN.mir);$('hud').classList.toggle('cabin',on);const cu=CARS[0].dU?.cab;if(cu)cu.value=on?.8+CBN.K[2]+.25:-99;if(!on){CBN.root.removeFromParent();cam.near=.25;return}
-  cam.near=.05;g.add(CBN.root);CBN.body.traverse(o=>{if(o.isMesh&&!/^(Paint|Carbon|HeadLamp|Accent)$/.test(o.material.name||'Paint')){o.visible=false;cabHid.push(o)}})}
+  cam.near=.05;g.add(CBN.root);CBN.body.traverse(o=>{if(o.isMesh&&(CBN.kind.startsWith('truck')||!/^(Paint|Carbon|HeadLamp|Accent)$/.test(o.material.name||'Paint'))){o.visible=false;cabHid.push(o)}})}
 const cabV=new T.Vector3(),cabA=new T.Vector3(),cabQ=new T.Vector3(0,0,-1);let cabS=0,cabHX=0,cabHZ=0;
-function cabCam(dt,g,r,sh){const K=CBN.K,e=1-Math.exp(-6*dt),lat=clamp(r.k*me.v*me.v*.0011,-.035,.035);cabHX=mix(cabHX,still?0:lat,e);cabHZ=mix(cabHZ,still?0:clamp(-accV*.0022,-.03,.045),e);
-  g.updateMatrixWorld();cabV.set(K[0]+cabHX,K[1]+sh*.18,K[2]+cabHZ);g.localToWorld(cabV);cam.position.copy(cabV);const A=r.a+me.h+(me.d-me.h)*.55+clamp(at(me.s+16+me.v*.3).a-r.a,-.6,.6)*.24;look.set(cabV.x-Math.sin(A)*10,cabV.y-r.g*10-.75,cabV.z+Math.cos(A)*10);cam.lookAt(look);
+function cabCam(dt,g,r,sh){const K=CBN.K,e=1-Math.exp(-6*dt),lat=clamp(r.k*me.v*me.v*.0017,-.06,.06);cabHX=mix(cabHX,still?0:lat,e);cabHZ=mix(cabHZ,still?0:clamp(-accV*.0034,-.05,.075),e);
+  g.updateMatrixWorld();cabV.set(K[0]+cabHX,K[1]+.02+sh*.18,K[2]+cabHZ);g.localToWorld(cabV);cam.position.copy(cabV);const A=r.a+me.h+(me.d-me.h)*.55+clamp(at(me.s+16+me.v*.3).a-r.a,-.6,.6)*.24;look.set(cabV.x-Math.sin(A)*10,cabV.y-r.g*10-.75,cabV.z+Math.cos(A)*10);cam.lookAt(look);
   const w=-(clamp(me.st||0,-1,1)*.32-clamp(me.slip||0,-.5,.5)*.7)*5.4;cabS=mix(cabS,w,1-Math.exp(-16*dt));CBN.wh.rotation.z=-cabS;
   for(const[a,h,el,m]of CBN.arms){cabV.set(.075,-.045,.0).applyMatrix4(h.matrix);cabV.applyMatrix4(CBN.wh.matrix);CBN.wh.updateMatrix();CBN.wh.parent.updateMatrix();cabV.applyMatrix4(CBN.wh.parent.matrix);a.position.copy(cabV);cabA.copy(el).sub(cabV);const L=cabA.length();a.quaternion.setFromUnitVectors(cabQ,cabA.normalize());a.scale.set(1,1,L)}
-  const B=CARS[0].mdl[0];CBN.root.rotation.copy(B.rotation);CBN.root.position.copy(B.position);if(CBN.n++%2===0)cabGauge(K[3])}
+  const B=CARS[0].mdl[0];CBN.root.rotation.copy(B.rotation);CBN.root.position.copy(B.position);if(!still&&state==='race'){const q=clamp((me.v-15)/50,0,1)**2*(COURSES[CK].gravel?.006:.0026),t=performance.now();CBN.root.position.y+=Math.sin(t*.127)*q+Math.sin(t*.083+1)*q*.7;CBN.root.position.x+=Math.sin(t*.101+2)*q*.5;CBN.wh.position.set(Math.sin(t*.211)*q*.35,Math.cos(t*.187)*q*.35,0)}if(CBN.n++%2===0)cabGauge(K[3])}

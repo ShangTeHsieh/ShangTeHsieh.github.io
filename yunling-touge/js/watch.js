@@ -1,7 +1,7 @@
 /* ── 7b. 觀賞模式：自動駕駛、自動運鏡，不需要操作 ── */
 const W_PLAY=[['drift','山道甩尾','獨自一台，一彎接一彎'],['race','六車競賽','自動比賽，互相超車'],['pack','車陣混戰','十台擠在一起競速'],['cruise','悠閒兜風','正常車速，路上有來車']];
 const W_CAM=[['auto','自動導播'],['chase','追車'],['side','並行'],['road','路邊'],['air','空拍'],['hood','車內']];
-const W_MUS=[['chill','輕鬆'],['beat','動感'],['off','關閉']];
+const W_MUS=[['chill','輕鬆'],['beat','歐陸快歌'],['rock','飆速搖滾'],['synth','霓虹合成'],['dnb','鼓打貝斯'],['taiko','和風戰鼓'],['off','關閉']];
 const W_CAR=[[0,'關閉'],[1,'小'],[2,'中'],[3,'大']];
 {const d={play:'drift',scene:'random',cam:'auto',mus:'chill',car:1};opt.w={...d,...opt.w};for(const[k,l]of[['play',W_PLAY],['cam',W_CAM],['mus',W_MUS],['car',W_CAR]])if(!l.some(x=>x[0]===opt.w[k]))opt.w[k]=d[k];if(opt.w.scene!=='random'&&!SCENES[opt.w.scene])opt.w.scene='random'}
 const W={sceneT:0,camT:0,cam:'chase',tgt:null,rs:0,rw:0,ang:0,busy:false,idle:0,bag:[],lift:0};

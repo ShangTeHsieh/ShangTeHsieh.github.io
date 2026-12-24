@@ -1,5 +1,5 @@
 /* ── 3. 聲音：全部即時合成。匯流排：車聲 out、音樂 musG、環境 amb → 總限幅器 ── */
-let grit,rainB,passB,passP;let ac,out,musG,amb,master,step=0,nextT=0,nBuf,voices=[],tyre,tyreB,wind,jet,ambT=0,sndT=0;
+let cabLP,cabLS;let grit,rainB,passB,passP;let ac,out,musG,amb,master,step=0,nextT=0,nBuf,voices=[],tyre,tyreB,wind,jet,ambT=0,sndT=0;
 const near={d:99,v:0},CAR_LV=[0,.4,.75,1.1];
 const applyVol=()=>{if(!ac)return;const t=ac.currentTime,w=state==='watch';setP(out.gain,opt.sfx/100*1.15*(w?CAR_LV[opt.w.car]:.5),.08);setP(musG.gain,opt.mus/100*1.15,.08);setP(amb.gain,w&&opt.w.car?opt.sfx/100*.5:0,.3)};
 const setP=(p,v,tc)=>{if(!Number.isFinite(v)||p._v!==undefined&&Math.abs(v-p._v)<=Math.abs(v)*.003+1e-5)return;p._v=v;p.setTargetAtTime(v,ac.currentTime,tc)};
@@ -25,6 +25,9 @@ ENG.proto={...ENG.gt,n:8,form:[[140,.028,1],[330,.018,1],[840,.009,.8],[1900,.00
 ENG.grand={...ENG.super,n:12,bank:Array(12).fill(1).map((v,i)=>1-i%3*.03),form:[[130,.03,1.1],[300,.018,.9],[720,.009,.5],[1600,.004,.25]],rough:.05,lo:750,hi:6600,b:1.05,pop:.6};
 ENG.drift={...ENG.fr,bank:[1,.9,.95,.88,.97,.92],form:[[120,.032,1.1],[280,.019,1],[640,.01,.65],[1500,.005,.35]],rough:.14,b:1.06,tb:.75,wh:.05,pop:2.4};
 ENG.speedster={...ENG.super,n:8,bank:[1,.8,.98,.84,.97,.82,1,.86],lo:900,hi:7600,b:1.3,pop:1.3};
+ENG.classic={...ENG.fr,bank:[1,.84,.95,.88,.98,.82],form:[[108,.036,1.1],[235,.022,1],[560,.011,.6],[1300,.005,.25]],rough:.17,lo:800,hi:6400,b:.95,wh:.02,pop:1.4};
+ENG.pickup={...ENG.muscle,form:[[70,.055,1.2],[150,.036,1.05],[360,.018,.7],[820,.008,.3]],lo:750,hi:6000,b:.9,pop:1.5};
+ENG.truck={...ENG.muscle,n:6,bank:[1,.88,.96,.9,.98,.86],form:[[52,.075,1.35],[110,.045,1.1],[240,.022,.7],[620,.009,.25]],rough:.16,lo:520,hi:2500,b:.62,tb:1.1,wh:.06,pop:.4};
 ENG.hyper={...ENG.super,bank:[1,.86,.97,.9,1,.88,.95,.92,.99,.87],form:[[150,.026,1.05],[390,.015,1],[930,.008,.85],[2100,.0045,.45]],lo:950,hi:7900,b:1.4,pop:1.5};
 const ANC=[.12,.42,.86],BUFS=new Map(),rpmOf=(K,r)=>K.lo+r*K.hi;
 function engBuf(kind,a){const id=kind+a;if(BUFS.has(id))return BUFS.get(id);const K=ENG[kind],sr=ac.sampleRate,Tc=120/rpmOf(K,ANC[a]),cyc=Math.max(10,Math.round(.75/Tc)),N=Math.round(cyc*Tc*sr),d=new Float32Array(N);let q=kind.length*977+a*131+7;const R=()=>(q=q*16807%2147483647)/2147483647;
@@ -45,7 +48,8 @@ function makeVoice(i){const pre=gain(1),sh=ac.createWaveShaper(),c=new Float32Ar
 function audioOn(){ if(ac){ac.resume();return} const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   ac=new C({latencyHint:'balanced'});nBuf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=nBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   master=ac.createDynamicsCompressor();master.threshold.value=-9;master.knee.value=8;master.ratio.value=10;master.attack.value=.004;master.release.value=.18;master.connect(ac.destination);probe=ac.createAnalyser();probe.fftSize=2048;pBuf=new Float32Array(2048);master.connect(probe);
-  out=gain();musG=gain();amb=gain();for(const b of[out,musG,amb])b.connect(master);
+  out=gain();musG=gain();amb=gain();for(const b of[musG,amb])b.connect(master);
+  /* 車內視角：引擎聲被車體悶住、低頻共鳴變重 */cabLP=filt('lowpass',20000,.6);cabLS=filt('peaking',130,.9);cabLS.gain.value=0;chain(out,cabLP,cabLS,master);musHP=filt('highpass',18);musF=filt('lowpass',18000,.9);chain(musHP,musF,musG);
   voices=(opt.gfx>1?[0,1,2]:[0,1]).map(makeVoice);
   /* 胎聲：低沉摩擦＋兩道帶抖動的尖嘯 */
   const body=gain(),sq=gain(),tp=ac.createStereoPanner();tp.connect(out);chain(noiseSrc(),filt('bandpass',520,.9),body,tp);const b1=filt('bandpass',980,16),b2=filt('bandpass',1430,20),n=noiseSrc(),o=ac.createOscillator(),og=gain(.1);o.type='sawtooth';o.frequency.value=880;o.start();chain(n,b1,sq);chain(n,b2,sq);chain(o,og,filt('bandpass',1150,3),sq);sq.connect(tp);b1.frequency.automationRate=b2.frequency.automationRate='k-rate';const jit=gain(70);chain(noiseSrc(),filt('lowpass',22),jit);const jb=gain(9);jit.connect(jb);for(const x of[b1.frequency,b2.frequency,o.frequency])jb.connect(x);
@@ -79,12 +83,15 @@ function chillStep(t0){const d=60/76/4,n=step%16,c=CC[(step>>4)%4],t=t0+(n%2?d*.
 /* 音樂先在背景合成成一段 50 秒的錄音再播放，播放時幾乎不耗效能；每段旋律重新編寫，首尾無縫接上 */
 const SONG={beat:{n:512,d:60/156/4,f:beatStep},chill:{n:256,d:60/76/4,f:chillStep}};
 const DJ={kind:'',busy:false,end:0,src:[],last:{},id:0};
-async function cook(kind){const K=SONG[kind],OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,R=32000,oc=new OC(1,Math.ceil((K.n*K.d+2)*R),R),bus=oc.createGain();bus.connect(oc.destination);mot=[Math.random()*5|0,Math.random()*5|0];
-  for(let k=0;k<K.n;k+=32){const live=[ac,musG,out,step];ac=oc;musG=out=bus;try{for(let i=k;i<k+32&&i<K.n;i++){step=i;K.f(i*K.d)}}finally{[ac,musG,out,step]=live}await new Promise(r=>setTimeout(r,8))}
+/* 五首比賽歌曲已事先合成並母帶處理好，放在 music/；讀不到檔案才在本機即時合成 */
+const TAKE={};async function cook(kind){if(SONG[kind].st&&!window.cookR)try{const v='ab'[(TAKE[kind]=(TAKE[kind]??(Math.random()*2|0))+1)%2],u='music/'+kind+'_'+v+'.mp3',r=await fetch(window.MUSJSON?u+'.json':u);if(!r.ok)throw 0;const b=window.MUSJSON?Uint8Array.from(atob((await r.json()).b64),c=>c.charCodeAt(0)).buffer:await r.arrayBuffer();return await new Promise((k,j)=>{const p=ac.decodeAudioData(b,k,j);p?.then?.(k,j)})}catch(e){console.warn('音樂檔讀取失敗，改用即時合成')}return cookLive(kind)}
+async function cookLive(kind){const K=SONG[kind],OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,R=window.cookR||32000,oc=new OC(K.st?2:1,Math.ceil((K.n*K.d+2)*R),R),bus=oc.createGain();bus.connect(oc.destination);if(K.st)MB=MZ.bus(oc,K.d,K.g);mR=Array.from({length:7},()=>Math.random()*4|0);const mb=MB;mot=[Math.random()*5|0,Math.random()*5|0];
+  for(let k=0;k<K.n;k+=32){const live=[ac,musG,out,step];MB=mb;ac=oc;musG=out=bus;try{for(let i=k;i<k+32&&i<K.n;i++){step=i;K.f(i*K.d)}}finally{[ac,musG,out,step]=live}await new Promise(r=>setTimeout(r,8))}
   return oc.startRendering()}
-function queue(kind,buf){const K=SONG[kind],t=Math.max(ac.currentTime+.06,DJ.end),n=ac.createBufferSource(),g=gain(1);n.buffer=buf;chain(n,g,musG);n.start(t);DJ.end=t+K.n*K.d;const x={n,g};DJ.src.push(x);n.onended=()=>{g.disconnect();DJ.src=DJ.src.filter(y=>y!==x)}}
+function queue(kind,buf){const K=SONG[kind],t=Math.max(ac.currentTime+.06,DJ.end),n=ac.createBufferSource(),g=gain(1);n.buffer=buf;chain(n,g,musHP);n.start(t);DJ.end=t+K.n*K.d;const x={n,g};DJ.src.push(x);n.onended=()=>{g.disconnect();DJ.src=DJ.src.filter(y=>y!==x)}}
 function stopSong(){if(!ac)return;const t=ac.currentTime;DJ.id++;DJ.kind='';DJ.end=0;DJ.busy=false;for(const{n,g}of DJ.src){g.gain.setTargetAtTime(0,t,.12);try{n.stop(t+.7)}catch{}}}
-function music(){if(!ac)return;const w=state==='watch',k=!opt.mus?'':w?(opt.w.mus==='off'?'':opt.w.mus):state==='race'||state==='count'&&0?'beat':'';
+function music(){if(!ac)return;const w=state==='watch',k=!opt.mus?'':w?(opt.w.mus==='off'?'':opt.w.mus):state==='race'||state==='pause'&&DJ.kind?raceSong():'';
+  /* 倒數時先把歌做好，起跑瞬間就能放 */if(state==='count'&&opt.mus&&!DJ.busy){const q=raceSong();if(!DJ.last[q]){DJ.busy=true;const id=DJ.id;cook(q).then(b=>{DJ.last[q]=b;if(id===DJ.id)DJ.busy=false},()=>{DJ.busy=false})}}
   if(k!==DJ.kind){stopSong();DJ.kind=k}if(!k||DJ.busy)return;if(DJ.end-ac.currentTime>14)return;
   const id=DJ.id,old=DJ.last[k];DJ.busy=true;if(old&&DJ.end<ac.currentTime+.2)queue(k,old);
   cook(k).then(b=>{DJ.last[k]=b;if(id!==DJ.id)return;DJ.busy=false;if(!(old&&DJ.end-ac.currentTime>14))queue(k,b)},()=>{if(id===DJ.id)DJ.busy=false})}
@@ -105,7 +112,7 @@ function ambience(t){if(state!=='watch'||t<ambT)return;const S=scn;if(S==='night
 /* 由車速推算轉速（對手用）*/
 function revs(c){let g=1;while(g<5&&c.v>GEARS[g]*.96)g++;const lo=GEARS[g-1]*.45;return{g,r:clamp((c.v-lo)/(GEARS[g]-lo),.12,1)}}
 const rv=new T.Vector3();
-function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1);if(t-sndT<.028)return;const w=state==='watch',on=opt.sfx&&(state==='race'||state==='count'||w);sndT=t;applyVol();
+function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1);if(t-sndT<.028)return;const w=state==='watch',on=opt.sfx&&(state==='race'||state==='count'||w);sndT=t;applyVol();musLive(t);{const c=(CBN.on&&state!=='end')?1:0;SETP(cabLP.frequency,c?3000:20000,t,.12);SETP(cabLS.gain,c?7:0,t,.12)}
   if(!on){for(const v of voices){SETP(v.g.gain,0,t,.05);v.car=null}for(const g of[tyre.body,tyre.sq,wind,jet,tyreB,grit,rainB,passB])SETP(g.gain,0,t,.05);music();return}
   /* 找出離鏡頭最近的三台車 */
   const cx=cam.position,e=cam.matrixWorld.elements,L=[me,...foes].filter(c=>Math.abs(c.s-me.s)<170).map(c=>{const p=pos(c.s,c.w,.6);rv.set(p[0]-cx.x,p[1]-cx.y,p[2]-cx.z);const d=rv.length();return{c,d:!w&&c===me?5:d,pan:clamp((rv.x*e[0]+rv.y*e[1]+rv.z*e[2])/(d+3),-.85,.85)}}).sort((a,b)=>a.d-b.d).slice(0,3);
@@ -137,5 +144,5 @@ function sound(){ if(!ac)return; const t=ac.currentTime,dt=clamp(t-sndT,.004,.1)
   const gv=COURSES[CK].gravel?1:0,wet=typeof ENV!=='undefined'?ENV.wet:0;SETP(grit.gain,gv*clamp(me.v/40,0,1)*(.16+.1*Math.random())+(me.pg<1?.22:0)*clamp(me.v/25,0,1),t,.04);SETP(rainB.gain,(typeof ENV!=='undefined'?ENV.rain:0)*.13+wet*clamp(me.v/50,0,1)*.12,t,.2);
   {let b=0,bp=0;for(const x of L){if(x.c===me&&!w)continue;const rv2=Math.abs(x.c.v-(w?0:me.v)),g=clamp(rv2/26,0,1)*clamp(1-(x.d-2)/11,0,1);if(g>b){b=g;bp=x.pan}}SETP(passB.gain,b*.8,t,.05);SETP(passP.pan,bp,t,.05)}
   SETP(echo.gain,inF('shed',me.s,4)?.62:COURSES[CK].town||COURSES[CK].city?.16:COURSES[CK].gwall||at(me.s).k&&COURSES[CK].wall>1.3?.07:.03,t,.18);
-  SETP(tyreB.gain,close*.22*(gv?.6:1),t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:1)*me.v*(.0018+me.v*.00007),t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
-  ambience(t);music() }
+  SETP(tyreB.gain,close*.22*(gv?.6:1),t,.08);SETP(wind.gain,(w&&W.cam!=='hood'&&W.cam!=='chase'?.4:CBN.on||hoodOn?1.7:1)*me.v*(.0018+me.v*.00007),t,.1);SETP(jet.gain,me.on?.3*(w?clamp(8/(L.find(x=>x.c===me)?.d||99),.1,1):1):0,t,.05);
+  ambience(t);music();if(!w)sfxTick(t)}

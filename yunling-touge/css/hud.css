@@ -98,3 +98,6 @@
 @keyframes poi{from{opacity:0;transform:translate(-50%,-8px)}}@media(prefers-reduced-motion:reduce){#poi{animation:none}}
 #hud.cab #mir{visibility:hidden}
 /* 立體駕駛艙：儀表已在車內，右下只留車速數字 */#hud.cabin #gauge svg,#hud.cabin #gear{display:none}#hud.cabin #gauge{width:auto;aspect-ratio:auto}#hud.cabin #gauge .big{position:static}
+
+/* 第一視角：進度條移到最上緣，不擋車內後照鏡；四周隨車速模糊 */#hud.cabin #bar{top:6px!important}
+@media (pointer:fine){#hud.fp #rush{backdrop-filter:blur(2.5px);-webkit-mask:radial-gradient(82% 88% at 50% 54%,transparent 62%,#000 100%);mask:radial-gradient(82% 88% at 50% 54%,transparent 62%,#000 100%)}}

@@ -21,6 +21,8 @@ const SCENES={
  wall:{p:'中國',course:'wall',n:'萬里長城',cov:.4,mh:.95,h:0xf0dcc0,m:0xb0c0cc,z:0x5c88b0,g:0x906840,d:[-.7,.38,.75],b:0xdccdb8,r:[0xac9c94,0x8a8278,0x666c58],c:0xfff0dc,low:0xc4baa4,st:0,city:0,hemi:[0xf4efe8,0x7a6c44,1.9],sun:[0xffdca8,4],land:[0x5e6832,0x6c7238,0x7c7e40,0x90904e],vale:[0x948f4e,0x7a7a3e,0x646a34,0x525a2c],rk:0x8c8270,tree:[0x5c7030,0xb08434],gr:[0x9a9444,0xb8a858]}};
 /* 由現有風景調整出的新地點：[代號, 以誰為底, 改動] */
 for(const[k,b,o]of[
+ ['ring','bosco',{p:'德國',course:'ring',n:'黑森林環道',wet:.2,mh:.3,cov:.5,fog:[60,620],h:0xe8e4d0,m:0xa4bccc,z:0x5484ac,tree:[0x24421f,0x4a6a2c]}],
+ ['beiyi','maple',{p:'台灣',course:'beiyi',n:'北宜九彎十八拐',mh:.5,sn:0,cov:.5,h:0xe4ece8,m:0xa0c0d0,z:0x4c84b0,land:[0x3a5a2a,0x446630,0x527438,0x648644],vale:[0x688c48,0x527438,0x42602e,0x345026],tree:[0x2c5a28,0x5c8c3c],gr:[0x5c8c38,0x8cac50],drop:[0x9cb850,.07,.6,1.1]}],
  ['iroha','maple',{p:'日本',course:'iroha',n:'日光伊呂波坂',mh:.6,sn:0,cov:.5,h:0xf0e0c4,m:0xb0c4d4,z:0x5484b0,d:[-.6,.5,.7],b:0xdcd0bc}],
  ['stelvio','snow',{p:'義大利',course:'stelvio',n:'斯泰爾維奧山口',cov:.3,mh:1.4,snowy:0,drop:null,land:[0x5c6c3c,0x687840,0x788848,0x8c9858],vale:[0x8c9858,0x728244,0x5e6e3a,0x4c5a30],gr:[0x7c9044,0x9cac5c],rk:0x86807a,hemi:[0xf0f6ff,0x7c8458,2]}],
  ['monaco','sea',{p:'摩納哥',course:'monaco',n:'蒙地卡羅街道賽',mh:.7,cov:.22,low:0x8cb0c4,b:0xd0e0e8,r:[0xa4b4bc,0x8c9890,0x707c68],land:[0x6c7448,0x788050,0x888c5c,0x989868],vale:[0x989868,0x848858,0x70784c,0x606a42],tree:[0x3c6034,0x5c7c44],gr:0}],
@@ -42,7 +44,7 @@ for(const[k,b,o]of[
  ['safari','dune',{p:'肯亞',course:'safari',n:'肯亞草原拉力',mh:.35,cov:.35,land:[0x9c7a48,0xa88650,0xb4925a,0xc0a064],vale:[0xc0a064,0xa88a52,0x947846,0x80683c],gr:[0xa49448,0xbcac5c],tree:[0x56702f,0x728c44]}],
  ['turini','snow',{p:'摩納哥',course:'turini',n:'蒙地卡羅拉力',mh:1.1}],
  ['corsica','sea',{p:'法國',course:'corsica',n:'科西嘉拉力',mh:.9,cov:.3,land:[0x5c6a3c,0x687644,0x76824c,0x868e56],vale:[0x868e56,0x727e48,0x62703e,0x546234],tree:[0x3c5a2c,0x587438],gr:[0x6c7c3c,0x8c9448]}]])SCENES[k]={...SCENES[b],...o};
-const ENDU=['lemans','sarthe','losail','imola','portimao'],RALLY=['turini','finland','corsica','safari'],TOUR=['khh','taipei','paris','fair','vegas','marina'],CIRCS=Object.keys(SCENES).filter(k=>COURSES[SCENES[k].course].circuit&&!ENDU.includes(k)&&!TOUR.includes(k)),isCir=k=>!!COURSES[SCENES[k]?.course]&&!!loopOf(COURSES[SCENES[k].course]);
+const ENDU=['lemans','sarthe','losail','imola','portimao'],RALLY=['turini','finland','corsica','safari'],TECH=['beiyi','ring','corsica','bamboo'],TOUR=['khh','taipei','paris','fair','vegas','marina'],CIRCS=Object.keys(SCENES).filter(k=>COURSES[SCENES[k].course].circuit&&!ENDU.includes(k)&&!TOUR.includes(k)&&k!=='ring'),isCir=k=>!!COURSES[SCENES[k]?.course]&&!!loopOf(COURSES[SCENES[k].course]);
 const SK=sky.material;
 SK.uniforms=Object.fromEntries(['h','m','z','g','b','c','low','r0','r1','r2'].map(k=>[k,{value:new T.Vector3()}]));Object.assign(SK.uniforms,{sd:{value:new T.Vector3()},nt:{value:cloudT}});for(const k of['st','city','au','tm','cov','mh','sn','cs'])SK.uniforms[k]={value:0};
 SK.fragmentShader=`varying vec3 d;uniform vec3 h,m,z,g,b,c,low,r0,r1,r2,sd;uniform float st,city,au,tm,cov,mh,sn,cs;uniform sampler2D nt;

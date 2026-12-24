@@ -59,14 +59,14 @@ function buildCar(paint,trim,kind,liv){ const g=new T.Group(),body=new T.MeshPhy
       c._pt=(c._pt||0)+(clamp(-acc*.0024,-.024,.028)-(c._pt||0))*k;c._rl=(c._rl||0)+(clamp(-c.v*yr*.0026,-.042,.042)-(c._rl||0))*k;
       /* 懸吊：車速越快，路面細碎起伏傳到車身越明顯；碎石路更大 */const q=(COURSES[CK].gravel?.011:.0035)*clamp(c.v/40,0,1),bp=Math.sin(c.s*1.7+(c.form|0))*.6+Math.sin(c.s*.63)*.4;if(B){B.rotation.set(c._pt+bp*q*.35,0,c._rl);B.position.y=-(M0().drop||.028)+bp*q}}
     for(const[p,s,f]of wheels){const u=s.userData;if(u.sp){const fast=c.v>9;u.sp.visible=!fast;u.bl.visible=fast;u.bl.rotation.x=-s.rotation.x}if(u.disc)u.disc.emissiveIntensity=c._heat=clamp((c._heat||0)+(c.brk&&c.v>12?dt*.9:-dt*.35),0,1.6);if(f)p.rotation.y=-(c.st||0)*.32+clamp(c.slip||0,-.5,.5)*.7;if(f||!c.hb)s.rotation.x+=c.v*dt/.33}
-    L.m.emissiveIntensity=c.brk?3.2:.55+NLIT*.9;const G=me0.glow;if(G){const on=NLIT>.2;for(const o of G.all)o.visible=on;if(on){G.tm.opacity=(c.brk?.95:.4)*NLIT;G.hm.opacity=.8*NLIT;G.pool.visible=me0!==CARS[0]}}return g}}
+    if(typeof drvTick==='function')drvTick(me0,c,dt,r);L.m.emissiveIntensity=c.brk?3.2:.55+NLIT*.9;const G=me0.glow;if(G){const on=NLIT>.2;for(const o of G.all)o.visible=on;if(on){G.tm.opacity=(c.brk?.95:.4)*NLIT;G.hm.opacity=.8*NLIT;G.pool.visible=me0!==CARS[0]}}return g}}
 let NLIT=0;
 /* ── Blender 模型：每種車一個檔 models/car_<車種>.glb，用到才載入；載入前沿用程式拼出的車 ── */
 const CARS=[],MODELS={},LOADING={};
 /* ── 賽車塗裝：用車身座標投影兩張畫布（側面、上面），不需要 UV ── */
 const hex=c=>'#'+new T.Color(c).getHexString();
-function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],H=Math.round(W*1.6/(z1-z0)),TW=Math.round(W*2/(z1-z0)),door=M.spec.door??0,belt=M.spec.belt??.75,lv=c.liv,st=lv.st||'stripes',num=String(lv.n??7),A=hex(c.trim),A2=lv.a2||'#f4efe6',P=hex(c.paint);
-  const X=z=>(z-z0)/(z1-z0)*W,Y=y=>H*(1-y/1.6),cs=document.createElement('canvas');cs.width=W;cs.height=H;const x=cs.getContext('2d');
+function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],HT=M.spec.ht||1.6,H=Math.round(W*HT/(z1-z0)),TW=Math.round(W*2/(z1-z0)),door=M.spec.door??0,belt=M.spec.belt??.75,lv=c.liv,st=lv.st||'stripes',num=String(lv.n??7),A=hex(c.trim),A2=lv.a2||'#f4efe6',P=hex(c.paint);
+  const X=z=>(z-z0)/(z1-z0)*W,Y=y=>H*(1-y/HT),cs=document.createElement('canvas');cs.width=W;cs.height=H;const x=cs.getContext('2d');
   const ct=document.createElement('canvas');ct.width=TW;ct.height=W;const y=ct.getContext('2d'),TX=v=>(v*.5+.5)*TW,TZ=z=>W-(z-z0)/(z1-z0)*W;
   const roundel=(zc,yc,r)=>{x.fillStyle='#f6f4ee';x.beginPath();x.arc(X(zc),Y(yc),r,0,7);x.fill();x.lineWidth=5;x.strokeStyle=A;x.stroke();x.fillStyle='#111';x.font='900 '+(r*1.25|0)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(num,X(zc),Y(yc)+2)};
   const text=(t,zc,yc,sz,col)=>{x.fillStyle=col;x.font='800 '+sz+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,X(zc),Y(yc))};
@@ -86,17 +86,17 @@ function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],H=Math.round(W*
   if(st==='retro'){const y0=Y(belt-.02),h=(Y(.3)-Y(belt-.02))/5;[A2,A,A2].forEach((c,i)=>{x.fillStyle=c;x.beginPath();const b=y0+h*(1+i);x.moveTo(W,b);x.lineTo(X(door+.7),b);x.lineTo(X(z0+.5),b-h*1.6);x.lineTo(0,b-h*1.6);x.lineTo(0,b-h*.8);x.lineTo(X(z0+.6),b-h*.8);x.lineTo(X(door+.7),b+h*.8);x.lineTo(W,b+h*.8);x.fill()});y.fillStyle=A;y.fillRect(TX(-.3),0,TX(.3)-TX(-.3),W);y.fillStyle=A2;for(const s2 of[-.3,.3])y.fillRect(TX(s2)-5,0,10,W)}
   if(st==='tech'){let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;const net=(c,w,h,n,L)=>{c.lineWidth=3;for(let i=0;i<n;i++){let a=R()*w,b=R()*h;c.strokeStyle=i%4?A:A2;c.globalAlpha=.35+R()*.6;c.beginPath();c.moveTo(a,b);for(let k=0;k<4;k++){const d=R()<.5;const l=(R()-.5)*L;if(d)a+=l;else{b+=l*.35;a+=l*.35}c.lineTo(a,b)}c.stroke();c.fillStyle=c.strokeStyle;c.beginPath();c.arc(a,b,5,0,7);c.fill()}c.globalAlpha=1};net(x,W*.62,H,46,240);const g=y;net(g,TW,W*.55,30,200);x.fillStyle=A;x.beginPath();x.moveTo(0,Y(belt+.05));x.lineTo(X(z0+1.1),Y(belt-.06));x.lineTo(X(z0+1.5),Y(.3));x.lineTo(X(z0+1.42),Y(.3));x.lineTo(X(z0+1.03),Y(belt-.1));x.lineTo(0,Y(belt+.01));x.fill()}
   if(st==='plain'){x.fillStyle=A;x.fillRect(X(z0+.5),Y(.215),X(z1-.5)-X(z0+.5),5)}
-  if(st!=='endurance'&&st!=='plain')roundel(door,(belt+.4)/2,40);
+  if(st!=='endurance'&&st!=='plain')roundel(door,M.spec.ht?1.36:(belt+.4)/2,40);
   if(st!=='plain'){const zm=(z0+z1)/2;text('雲嶺疾走',zm-.62,belt-.14,27,st==='split'?'#fff':A2);text('TOUGE RACING',zm,.29,19,'#fff')}
-  const tx=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};return{side:tx(cs),top:tx(ct),z:new T.Vector2(z0,z1)}}
+  const tx=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};return{side:tx(cs),top:tx(ct),z:new T.Vector2(z0,z1),ht:HT}}
 /* 泥巴：uDirt 0~1，越下面越髒，顏色跟著路面 */
 const DIRTC={value:new T.Color(0x6a5238)};
 function liveryMat(base,L,node,D){const m=base.clone();const T0=node.userData.T0??={s:node.scale.x,p:node.position.clone()},sc=T0.s,tr=T0.p;D??={value:0};
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z},uDirt:D,uCab:D.cab??={value:-99},uDC:DIRTC});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z},uDirt:D,uCab:D.cab??={value:-99},uDC:DIRTC,uHT:{value:L.ht}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uS;uniform vec3 uT;varying vec3 vCP;varying vec3 vCN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCP=position*uS+uT;vCN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs3(i),hs3(i+vec3(1,0,0)),f.x),mix(hs3(i+vec3(0,1,0)),hs3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs3(i+vec3(0,0,1)),hs3(i+vec3(1,0,1)),f.x),mix(hs3(i+vec3(0,1,1)),hs3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nuniform float uDirt,uCab;uniform vec3 uDC;uniform sampler2D uSide;uniform sampler2D uTop;uniform vec2 uZ;varying vec3 vCP;varying vec3 vCN;').replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs3(i),hs3(i+vec3(1,0,0)),f.x),mix(hs3(i+vec3(0,1,0)),hs3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs3(i+vec3(0,0,1)),hs3(i+vec3(1,0,1)),f.x),mix(hs3(i+vec3(0,1,1)),hs3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nuniform float uDirt,uCab,uHT;uniform vec3 uDC;uniform sampler2D uSide;uniform sampler2D uTop;uniform vec2 uZ;varying vec3 vCP;varying vec3 vCN;').replace('#include <color_fragment>',`#include <color_fragment>
 {/* 駕駛艙視角：座艙範圍內的車身蓋板不畫，免得擋住內裝 */if(uCab>-50.&&vCP.z<uCab&&abs(vCP.x)<.835)discard;vec3 n=normalize(vCN);float zs=(vCP.z-uZ.x)/(uZ.y-uZ.x);float ws=smoothstep(.3,.65,abs(n.x)),wt=smoothstep(.35,.75,n.y);
-vec4 a=texture2D(uSide,vec2(vCP.x<0.?zs:1.-zs,clamp(vCP.y/1.6,0.,1.)));vec4 b=texture2D(uTop,vec2(vCP.x*.5+.5,zs));
+vec4 a=texture2D(uSide,vec2(vCP.x<0.?zs:1.-zs,clamp(vCP.y/uHT,0.,1.)));vec4 b=texture2D(uTop,vec2(vCP.x*.5+.5,zs));
 float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));
 if(uDirt>0.){float nz=vn(vCP*vec3(5.,8.,5.))*.6+vn(vCP*vec3(21.,29.,21.))*.4;float h=(1.-smoothstep(.2+.42*uDirt,.5+.5*uDirt,vCP.y+(nz-.5)*.3))*min(1.,uDirt*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,uDC*(.75+.5*nz),clamp(h*(.6+.45*nz),0.,.88));}}`)};
   m.customProgramCacheKey=()=>'livery';return m}
@@ -119,7 +119,7 @@ const BLURK={};
 function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useModel(c);if(LOADING[k]||!window.GLTFLoader)return;LOADING[k]=1;
   new GLTFLoader().load('models/car_'+k+'.glb',f=>{const by=n=>f.scene.getObjectByName(n),M={car:by('Car'),carL:by('CarLOD'),wheel:by('Wheel'),wheelL:by('WheelLOD'),wheelR:by('WheelR'),wheelRL:by('WheelRLOD'),sp:by('Spokes'),spR:by('SpokesR'),cal:by('Caliper'),calR:by('CaliperR')};
     if(!M.car||!M.wheel)return;M.wheelR??=M.wheel;M.wheelRL??=M.wheelL;M.spR??=M.sp;M.calR??=M.cal;try{M.spec=JSON.parse(M.car.userData.spec)}catch{M.spec={wh:[1.3,.335,-1.22,.335,.79]}}
-    M.car.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;if(n==='TailLamp')M.tail=m;if(n==='Glass'){m.roughness=.04;m.metalness=.45;m.envMapIntensity=1.6;m.transparent=true;m.opacity=.8}if(n==='HeadLamp')m.emissiveIntensity=1.1;if(n==='Chrome'||n==='Rim')m.envMapIntensity=1.3});
+    M.car.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;if(n==='TailLamp')M.tail=m;if(n==='Glass'){m.roughness=.04;m.metalness=.45;m.envMapIntensity=1.6;m.transparent=true;m.opacity=.62}if(n==='HeadLamp')m.emissiveIntensity=1.1;if(n==='Chrome'||n==='Rim')m.envMapIntensity=1.3});
     if(!M.tail)M.tail=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410});MODELS[k]=M;for(const c of CARS)if(c.kind===k)useModel(c)},undefined,()=>{})}
 /* 換塗裝：車色、配色、樣式、車號 */
 function setLook(c,lk){c.paint=parseInt(lk.pc.slice(1),16);c.trim=parseInt(lk.tc.slice(1),16);c.liv={...c.liv,st:lk.st,n:lk.n};if(MODELS[c.kind])useModel(c)}
@@ -140,6 +140,7 @@ function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)r
       const cal=M[f?'cal':'calR'].clone();if(left)cal.rotation.y=Math.PI;p.add(cal);c.mdl.push(cal)}
     else{const w=f?lod(M.wheel,M.wheelL,c===CARS[0]?40:10):lod(M.wheelR,M.wheelRL,c===CARS[0]?40:10);if(left)w.rotation.y=Math.PI;s.add(w)}}
   carGlow(c,M.spec.len||[-2.1,2.1]);
+  if(typeof drvAdd==='function'){c.drv=null;drvAdd(c)}
   if(c.ghost)g.traverse(o=>{if(o.material&&!o.userData.live){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
 const drawMe=buildCar(0xa00c06,0xf2b632,'fr',{st:'swoosh',n:7}),drawFoe=FOES.map((f,i)=>buildCar(f[1],f[2],f[6],{st:['swoosh','endurance','stripes','split','checker'][i],n:[11,3,66,22,9][i]})),drawGhost=buildCar(0xbff2ff,0xffffff,'fr');CARS.at(-1).ghost=1;drawMe.p=drawMe(newCar(),0).position;
 {const g=drawGhost(newCar(),0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false;o.castShadow=false}})}
@@ -148,7 +149,7 @@ const puffC=document.createElement('canvas');puffC.width=puffC.height=128;{const
 const dotC=document.createElement('canvas');dotC.width=dotC.height=32;{const x=dotC.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#ffffffb0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,32,32)}const dotT=new T.CanvasTexture(dotC);
 const PN=130,puffT=new T.CanvasTexture(puffC),puffs=Array.from({length:PN},()=>{const m=new T.Sprite(new T.SpriteMaterial({map:puffT,transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,t:0,v:[0,.7,0],g:3.4}});let pi=0,pt=0;
 const MK=1100,mkP=new Float32Array(MK*36),mkG=new T.BufferGeometry();mkG.setAttribute('position',new T.BufferAttribute(mkP,3));const mk=new T.Mesh(mkG,new T.MeshBasicMaterial({color:0x0e1011,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));mk.frustumCulled=false;scene.add(mk);let mi=0,prev=null;
-function spark(side){const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%PN];p.t=.55+Math.random()*.3;p.g=0;p.m.material.map=dotT;p.m.material.color.set(i%2?0xffd27a:0xff8a3c);p.m.position.set(...pos(me.s+Math.random()*2-1,me.w+side*.95,.5));const a=Math.random()*6.3,q=me.v*.75;p.v=[-Math.sin(r.a)*q+Math.cos(a)*4,1+Math.random()*4,Math.cos(r.a)*q+Math.sin(a)*4]}}
+function spark(side){if(typeof FX!=='undefined')FX.spark(side);const r=at(me.s);for(let i=0;i<12;i++){const p=puffs[pi++%PN];p.t=.55+Math.random()*.3;p.g=0;p.m.material.map=dotT;p.m.material.color.set(i%2?0xffd27a:0xff8a3c);p.m.position.set(...pos(me.s+Math.random()*2-1,me.w+side*.95,.5));const a=Math.random()*6.3,q=me.v*.75;p.v=[-Math.sin(r.a)*q+Math.cos(a)*4,1+Math.random()*4,Math.cos(r.a)*q+Math.sin(a)*4]}}
 /* 速度線：固定在鏡頭前方的短線，越快越明顯 */
 const SN=70,sP=new Float32Array(SN*6),sD=Array.from({length:SN},()=>[Math.random()*6.3,3.2+Math.random()*7,-Math.random()*70]),sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sP,3));
 const sL=new T.LineSegments(sG,new T.LineBasicMaterial({color:0xfff6ea,transparent:true,opacity:0,fog:false,depthWrite:false}));sL.frustumCulled=false;cam.add(sL);scene.add(cam);
