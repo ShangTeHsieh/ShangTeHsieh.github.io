@@ -102,3 +102,5 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0}dt,dd{margin:0;padding:6
 /* iPhone：輸入框字級小於 16px 會自動放大整個畫面 */
 input,textarea,select{font-size:16px!important}
 #schBasic{width:100%}
+#schCards h4{margin:14px 0 0;font-size:16px;font-weight:800;color:var(--gold)}#schCards h4:first-child{margin-top:0}
+#schBad{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:16px;line-height:1.5}

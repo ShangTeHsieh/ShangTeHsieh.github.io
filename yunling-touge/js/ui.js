@@ -37,7 +37,7 @@ function refresh(){
 /* 畫質底下的即時狀態：看得到現在實際跑哪一級、多少解析度、哪張顯示卡 */
 function gfxNote(){const e=$('gfxNote');if(!e||!e.offsetParent)return;const c=gl.domElement,t=[];t.push('目前：'+['極速','省電','標準','精細'][qual()]+(qual()<opt.gfx?'（自動降低）':'')+'，'+c.width+'×'+c.height+(fpsNow?'，每秒約 '+fpsNow+' 格':''));t.push('顯示卡：'+GPU.n);
   if(GPU.soft)t.push('請到瀏覽器設定的「系統」開啟「使用圖形加速」，再重新開啟瀏覽器，畫面會順很多。');else if(GPU.igpu&&!touchOn)t.push('現在用的是內建顯示晶片。如果電腦有獨立顯示卡，請到 Windows「設定 → 系統 → 顯示器 → 圖形」把瀏覽器設為「高效能」，再重新開啟瀏覽器。');
-  if(POST.bad)t.push('這台裝置不支援精細特效，已改用標準畫面。');e.replaceChildren(...t.map(x=>el('p','',x)))}setInterval(gfxNote,700);
+  if(POST.bad)t.push('這台裝置不支援精細特效，已改用標準畫面。');e.replaceChildren(...t.map(x=>el('p','',x)))}setInterval(()=>document.hidden||!$('settings').open||gfxNote(),700);
 const setOpt=(k,v)=>{opt[k]=v;save();if(k==='gfx'){slow=0;fxi=0;fLock=false;fW=0;fBad=0;fL=[];size()}if(k==='autoGas'||k==='tsteer')touchMode();if(k==='mir')layout();if(k==='sfx'||k==='mus')applyVol();if(k==='song')music();if(k==='eco'){fW=0;size()}if(k==='car')netLook();if((k==='phys'||k==='gear')&&state==='pause')say('',0);refresh()};
 
 /* 產生頁面內容 */

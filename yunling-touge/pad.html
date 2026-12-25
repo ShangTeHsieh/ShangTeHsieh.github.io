@@ -142,7 +142,7 @@ function connect(){if(!code){st('沒有配對碼，請重新掃描電腦上的 Q
   setInterval(ping,1500);setTimeout(ping,600);setInterval(()=>{if(!linked)send({t:'hi'});else if(performance.now()-lastS>3000&&!dc)send({t:'hi'})},1500)}
 /* 每一幀送出操作：直連時 60 次／秒，中繼時 20 次／秒 */
 const sentAt=new Array(256);let lastF=0;
-function tick(){sense();const t=performance.now(),v=pcState==='race'?steer():0,H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0)|(H('gu')?128:0)|(H('gd')?256:0);
+let bgT=0;function tick(){if(document.hidden){const n=Date.now();if(n-bgT<900)return;bgT=n}sense();const t=performance.now(),v=pcState==='race'?steer():0,H=k=>held.has(k)&&$('set').hidden,bits=(H('hb')||H('ok')?1:0)|(H('nos')?2:0)|(H('bk')?4:0)|(H('vw')?8:0)|(H('pz')?16:0)|(H('up')?32:0)|(H('dn')?64:0)|(H('gu')?128:0)|(H('gd')?256:0);
   const direct=dc&&dc.readyState==='open',G=$('set').hidden?ped.gas:0,B=$('set').hidden?ped.brk:0,key=[Math.round(v*40),Math.round(G*20),Math.round(B*20),bits].join();if(t-lastF<(direct?14:33)||key===lastKey&&t-lastF<(pcState==='race'?110:220))return;lastF=t;lastKey=key;
   const f=[++seq,+v.toFixed(3),+G.toFixed(2),+B.toFixed(2),bits];sentAt[seq&255]=t;
   if(direct){try{dc.send(JSON.stringify(f))}catch{}}else send({t:'f',f},best)}

@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，40 條賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=39">
-<link rel="stylesheet" href="css/screens.css?v=39">
-<link rel="stylesheet" href="css/hud.css?v=39">
+<link rel="stylesheet" href="css/base.css?v=40">
+<link rel="stylesheet" href="css/screens.css?v=40">
+<link rel="stylesheet" href="css/hud.css?v=40">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -136,11 +136,11 @@
       <section><h3 id="schN">寫實甩尾課程</h3><p>用真車的方式甩尾：油門、離合器、手煞車、重心轉移。車子會不會滑，全由輪胎抓地計算。</p>
         <div class="set col"><span>變速方式</span><div class="seg" id="schGear"></div></div>
         <div class="set col"><span>練習用車<small id="schCarN"></small></span><div class="seg" id="schCar"></div></div>
-        <div class="set"><span>反打輔助<small>方向盤放鬆時自動跟著車尾反打，快打滑掉頭時幫忙壓住</small></span><button class="sw" id="schHelp" role="switch" aria-label="反打輔助"></button></div>
+        <div class="set"><span>反打輔助<small>方向盤放鬆時自動跟著車尾反打，快打滑掉頭時幫忙壓住</small></span><button class="sw" id="schHelp" role="switch" aria-label="反打輔助"></button></div><p class="hintLine">實車練習請到有合格教練的封閉場地，不要在一般道路嘗試。</p>
         <div class="cards" id="schCards"></div></section>
     </div>
     <div id="schD" hidden><button class="btn" id="schBack">回課程列表</button>
-      <section><h3>目標</h3><p id="schGoal"></p></section><section><h3>怎麼做</h3><ol id="schHow"></ol></section><section><h3>為什麼會滑</h3><p id="schWhy"></p></section><section><h3>常見錯誤</h3><p id="schBad"></p></section></div>
+      <section><h3>目標</h3><p id="schGoal"></p></section><section><h3>按鍵順序</h3><ol id="schHow"></ol></section><section><h3>練習階段</h3><div class="cards" id="schStg"></div></section><section><h3>原理</h3><p id="schWhy"></p></section><section><h3>實車怎麼做</h3><p id="schReal"></p></section><section><h3>常見錯誤</h3><ul id="schBad"></ul></section></div>
   </div>
   <footer><button class="btn" id="schDemo" hidden>先看示範</button><button class="btn primary" id="schGo">自由練習</button></footer>
 </dialog>
@@ -179,6 +179,9 @@
   <canvas id="omap" width="300" height="300" aria-hidden="true"></canvas><canvas id="map" width="300" height="300"></canvas>
   <div id="caps" hidden></div>
   <div id="touch"><div id="wheel" aria-label="轉向區"><div id="stick"><i></i></div><div id="arrows"><b>◀</b><b>▶</b></div></div><div id="pads"><button id="tNos">氮氣</button><button id="tBrk">煞車</button><button id="tHb">甩尾</button><button id="tGas">油門</button><button id="tUp">升檔</button><button id="tDn">降檔</button></div></div>
+  <div id="drill" hidden><div id="drR"><span id="drT"></span><span id="drN"></span></div><strong id="drH"></strong><div id="drK"></div><div id="drB"><u></u><small></small></div><p id="drX"></p><div id="drP"></div></div>
+  <div id="kp" hidden aria-hidden="true"></div>
+  <div id="tape" hidden><b id="tpT"></b><canvas id="tpC"></canvas><ul id="tpL"></ul></div>
   <div id="simp" hidden aria-hidden="true"><div id="spL"><b id="spG">N</b><u id="spR"></u></div><div id="spM"><b id="spA">0°</b><small>甩尾角度</small><div id="spW"><i id="spS"></i></div></div><div id="spP"><span><u id="spC"></u>離合</span><span><u id="spB"></u>煞車</span><span><u id="spT"></u>油門</span><span><u id="spH"></u>手煞</span></div></div>
   <div id="note" role="status" hidden></div>
   <div id="poi" hidden></div>
@@ -205,36 +208,37 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=39"></script>
+<script src="js/relay.js?v=40"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=39"></script>
-<script src="js/circuits.js?v=39"></script>
-<script src="js/track.js?v=39"></script>
-<script src="js/physics.js?v=39"></script>
-<script src="js/sim.js?v=39"></script>
-<script src="js/audio.js?v=39"></script>
-<script src="js/music.js?v=39"></script>
-<script src="js/texture.js?v=39"></script>
-<script src="js/scene.js?v=39"></script>
-<script src="js/builder.js?v=39"></script>
-<script src="js/tour.js?v=39"></script>
-<script src="js/lmk2.js?v=39"></script>
-<script src="js/lmk3.js?v=39"></script>
-<script src="js/world.js?v=39"></script>
-<script src="js/env.js?v=39"></script>
-<script src="js/input.js?v=39"></script>
-<script src="js/race.js?v=39"></script>
-<script src="js/post.js?v=39"></script>
-<script src="js/render.js?v=39"></script>
-<script src="js/speed.js?v=39"></script>
-<script src="js/fx.js?v=39"></script>
-<script src="js/cabin.js?v=39"></script>
-<script src="js/driver.js?v=39"></script>
-<script src="js/watch.js?v=39"></script>
-<script src="js/ui.js?v=39"></script>
-<script src="js/school.js?v=39"></script>
-<script src="js/net.js?v=39"></script>
+<script src="js/core.js?v=40"></script>
+<script src="js/circuits.js?v=40"></script>
+<script src="js/track.js?v=40"></script>
+<script src="js/physics.js?v=40"></script>
+<script src="js/sim.js?v=40"></script>
+<script src="js/audio.js?v=40"></script>
+<script src="js/music.js?v=40"></script>
+<script src="js/texture.js?v=40"></script>
+<script src="js/scene.js?v=40"></script>
+<script src="js/builder.js?v=40"></script>
+<script src="js/tour.js?v=40"></script>
+<script src="js/lmk2.js?v=40"></script>
+<script src="js/lmk3.js?v=40"></script>
+<script src="js/world.js?v=40"></script>
+<script src="js/env.js?v=40"></script>
+<script src="js/input.js?v=40"></script>
+<script src="js/race.js?v=40"></script>
+<script src="js/post.js?v=40"></script>
+<script src="js/render.js?v=40"></script>
+<script src="js/speed.js?v=40"></script>
+<script src="js/fx.js?v=40"></script>
+<script src="js/cabin.js?v=40"></script>
+<script src="js/driver.js?v=40"></script>
+<script src="js/watch.js?v=40"></script>
+<script src="js/ui.js?v=40"></script>
+<script src="js/school.js?v=40"></script>
+<script src="js/power.js?v=40"></script>
+<script src="js/net.js?v=40"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=39"></script>
+<script src="js/padlink.js?v=40"></script>
 </body>
 </html>

@@ -49,7 +49,7 @@ function padHost(){if(PADL.code||!window.mqtt)return padDraw();
   const T=RBASE+'pad/'+PADL.code+'/p';PADL.cs=PAD_RELAYS().map((u,i)=>{const c=mqtt.connect(u,{clientId:'yp'+PADL.code+Math.random().toString(36).slice(2,6),clean:true,keepalive:30,connectTimeout:9000,reconnectPeriod:2500});
     c.on('connect',()=>{c.subscribe(T,{qos:0});padDraw()});c.on('message',(t,b)=>{try{padRecv(b.toString(),i)}catch{}});c.on('error',()=>{});return c});
   /* 回傳車速與撞擊、甩尾，讓手機顯示並震動 */
-  PADL.timer=setInterval(()=>{if(!PADL.peer)return;
+  PADL.timer=setInterval(()=>{if(!PADL.peer)return;if(document.hidden){const n=Date.now();if(n-(PADL.bg||0)<900)return;PADL.bg=n}
     /* 斷線保護：手機超過 1 秒沒訊號就暫停比賽（線上對戰不能暫停，只會放開油門），鍵盤隨時可接手 */
     /* 電腦自己在載入賽道而卡住時，不算手機斷線 */const tn=performance.now();if(tn-(PADL.tk||tn)>350)PADL.last=Math.max(PADL.last,tn);PADL.tk=tn;
     if(PADL.st==='on'&&!padLive())padLost();

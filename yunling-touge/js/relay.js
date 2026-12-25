@@ -25,6 +25,6 @@ const RELAY=(()=>{let made=null;
       chans.set(name,C);for(const c of cs)if(c.connected)C.sub(c);return C}
     const lobby=chan('lobby',400);lobby.join=async n=>chans.get(n)||chan(n,60);
     for(const c of cs){c.on('connect',()=>{for(const C of chans.values())C.sub(c);status()});c.on('close',status);c.on('error',()=>{});c.on('message',(t,b,k)=>{const[n,id]=t.slice(RBASE.length).split('/');chans.get(n)?.recv(id||'',b.toString(),k.retain)})}
-    setInterval(()=>{for(const C of chans.values())C.tick()},30);
+    let bgT=0;setInterval(()=>{/* 分頁在背景時每秒只處理一次，保住房間位子就好 */if(document.hidden){const n=Date.now();if(n-bgT<900)return;bgT=n}for(const C of chans.values())C.tick()},30);
     addEventListener('pagehide',e=>{if(e.persisted)return;shut=true;for(const C of chans.values()){C.show();send(C.name+'/'+me,'{"bye":1}')}});
     document.addEventListener('visibilitychange',()=>{if(shut)return;for(const C of chans.values())document.hidden?C.hide():C.show()});done(lobby)})})();

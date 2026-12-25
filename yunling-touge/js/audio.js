@@ -97,7 +97,7 @@ function music(){if(!ac)return;const w=state==='watch',k=!opt.mus?'':w?(opt.w.mu
   cook(k).then(b=>{DJ.last[k]=b;if(id!==DJ.id)return;DJ.busy=false;if(!(old&&DJ.end-ac.currentTime>14))queue(k,b)},()=>{if(id===DJ.id)DJ.busy=false})}
 /* 每秒巡檢：分頁在背景時音樂照播；音訊被系統暫停就叫醒，訊號壞掉就整組重建 */
 let probe,pBuf,quiet=0;
-setInterval(()=>{if(!ac||state!=='watch'&&state!=='race')return;if(ac.state!=='running'&&ac.state!=='closed')ac.resume?.().catch(()=>{});music();
+setInterval(()=>{if(document.hidden||!ac||state!=='watch'&&state!=='race')return;if(ac.state!=='running'&&ac.state!=='closed')ac.resume?.().catch(()=>{});music();
   probe.getFloatTimeDomainData(pBuf);let bad=false,p=0;for(const x of pBuf){if(!Number.isFinite(x)){bad=true;break}p=Math.max(p,Math.abs(x))}
   quiet=ac.state==='running'&&p<1e-5&&DJ.src.length&&opt.mus&&DJ.end>ac.currentTime+2?quiet+1:0;if(bad||quiet>6){quiet=0;rebuild()}},1000);
 function rebuild(){const o=ac;stopSong();ac=null;voices=[];DJ.src=[];try{o.close()}catch{}audioOn()}

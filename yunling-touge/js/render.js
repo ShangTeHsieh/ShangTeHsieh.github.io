@@ -14,7 +14,7 @@ function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&
   if(!e.hidden){const sp=t.v*WS*(SIM.on?.76:1),d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
     if(e.dataset.x!==x){e.dataset.x=x;const i=document.createElement('i'),b=document.createElement('b');b.textContent=v;i.style.transform=t.deg<0?'scaleX(-1)':'';i.className=x.slice(1,2);e.replaceChildren(i,b);e.setAttribute('aria-label',(t.deg>0?'右':'左')+'彎，建議時速 '+v)}
     e.className='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'')}
-  nameTags();miniMap();simHud(dt)}
+  nameTags();miniMap();simHud(dt);if(SCH.on)schHud()}
 /* 近距離地圖：車頭永遠朝上，路線依前方彎道急緩變色，對手用箭頭加名次；下面另有整條賽道的全圖 */
 const FC=FOES.map(f=>'#'+f[1].toString(16).padStart(6,'0')),bendC=v=>v<22?'#ff5a3c':v<36?'#f2b632':'#fff3e6';let omK='',omB=null,mmN=0;
 function miniMap(){if(mmN++%2&&state==='race')return;const r=at(me.s),ca0=Math.cos(r.a),sn=Math.sin(r.a),Z=.62,pt=s=>{const q=at(s),x=q.x-r.x,z=q.z-r.z;return[150-(x*ca0+z*sn)*Z,196-(z*ca0-x*sn)*Z]},a=LOOP?me.s-130:Math.max(-PRE,me.s-130),b=LOOP?me.s+440:Math.min(LEN,me.s+440);
@@ -84,5 +84,5 @@ function size(){const Q=qual(),sh=Q>1&&eco()<2;if(sun.castShadow!==sh)sun.castSh
 let last=performance.now(),acc=0;const H=1/120;
 /* 省電：手機最高每秒 60 格（120Hz 螢幕不多畫），選單和暫停時 30 格；「最省」全程 30 格 */
 function eco(){return touchOn?opt.eco:0}function capFps(){return !touchOn?0:state==='menu'||state==='pause'||eco()>1?30:60}
-function loop(t){ requestAnimationFrame(loop);const cf=capFps();if(cf&&t-last<1000/cf-4)return;const dt=clamp((t-last)/1000,0,.1);last=t;/* 手機轉向或網址列收合後，瀏覽器有時不會通知尺寸變了 */if(innerWidth!==szW||innerHeight!==szH)size();readInput();netFrame(t);watchFps(dt,t);
-  acc+=dt;while(acc>=H){tick(H);acc-=H} frame(state==='pause'?0:dt,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }
+function loop(t){ requestAnimationFrame(loop);const cf=capFps();if(cf&&t-last<1000/cf-4)return;const dt=clamp((t-last)/1000,0,.1);last=t;/* 手機轉向或網址列收合後，瀏覽器有時不會通知尺寸變了 */if(innerWidth!==szW||innerHeight!==szH)size();readInput();if(SCH.on)SCH.frame();netFrame(t);watchFps(dt,t);
+  acc+=SCH.on?dt*SCH.ts:dt;while(acc>=H){tick(H);acc-=H} frame(state==='pause'?0:dt,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }
