@@ -3,7 +3,7 @@
    鍵盤與觸控是全有全無的輸入，這裡改成漸進：方向與踏板會花一點時間到底，車子才不會一按就甩掉。駕駛學校維持原始輸入 */
 const DMODE=[{phys:0},{phys:1,gear:0,chelp:true,sbrk:true,ssoft:2,sline:2},{phys:1,gear:1,chelp:true,sbrk:false,ssoft:1,sline:1},{phys:1,gear:2,chelp:false,sbrk:false,ssoft:0,sline:0}];
 const dmode=()=>{if(!opt.phys)return 0;const i=DMODE.findIndex((d,i)=>i&&Object.keys(d).every(k=>opt[k]===d[k]));return i};
-const setDmode=i=>{Object.assign(opt,DMODE[i]);if(!i&&opt.gear===2)opt.gear=0;save();if(state==='pause'&&SIM.on&&i){SIM.gear=opt.gear;touchMode()}refresh()};
+const setDmode=i=>{/* 從寫實切回遊玩要改回自動換檔，否則會卡在一檔 */if(!i&&(opt.phys||opt.gear===2))opt.gear=0;Object.assign(opt,DMODE[i]);save();if(state==='pause'&&SIM.on&&i){SIM.gear=opt.gear;touchMode()}refresh()};
 const SOFT={x:0,g:0,b:0,cut:0};
 const simPace=s=>paceAt(s)*.76*Math.sqrt(simCar(opt.car).mu/1.02);
 function simSoft(i,dt){const S=SOFT,k=opt.ssoft||0,sp=me.v,mv=(a,b,u,d)=>a+clamp(b-a,-(Math.sign(b-a)===Math.sign(a)||!a?u:d)*dt,(Math.sign(b-a)===Math.sign(a)||!a?u:d)*dt);S.cut=0;let x=i.x,g=i.gas,b=i.brk;

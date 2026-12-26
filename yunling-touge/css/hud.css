@@ -144,8 +144,11 @@
 #trk{left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:#0a2a2be6;border-left:5px solid var(--red,#e8402a);border-radius:6px;padding:12px 22px 12px 12px;text-shadow:none;max-width:min(560px,calc(100vw - 32px));width:max-content;pointer-events:none}
 #trk[hidden]{display:none}#tkM{width:132px;flex:none;border-radius:4px;overflow:hidden}#tkM svg{display:block;width:100%}#trk span{display:block;font:600 15px/1.5 var(--ui);color:#cfe0dc}#trk #tkK{color:#ffc9b8;font-weight:800}#trk b{display:block;font:900 30px/1.2 var(--ui)}
 @media (max-height:480px){#trk{bottom:46px;padding:8px 14px 8px 8px;max-width:46vw}#tkM{width:88px}#trk b{font-size:21px}#trk span{font-size:13px}}
-@media (max-aspect-ratio:3/4){#trk{bottom:auto;top:calc(var(--t0) + 210px)}#tkM{width:96px}#trk b{font-size:23px}#trk span{font-size:13px}}
+@media (max-aspect-ratio:3/4){#trk{bottom:auto;top:calc(var(--t0) + 230px)}#tkM{width:96px}#trk b{font-size:23px}#trk span{font-size:13px}}
 .tag.dot{padding:0;border:0;background:none}.tag.dot span,.tag.dot i,.tag.dot em{display:none}.tag{font-size:14px;background:#0a2a2bb8}
 
-@media (pointer:coarse) and (max-height:480px){#simp #spP,#hud.cabin #simp #spP,#simp #spL{display:none}#simp,#hud.cabin #simp{left:calc(50% + 62px);bottom:6px;transform:scale(.62);transform-origin:0 100%;background:#0a2a2b99}#simp #spQ{transform:translateX(-30%)}}
+@media (pointer:coarse) and (max-height:480px){#hud:not(.school) #simp #spP,#hud:not(.school) #simp #spL{display:none}#hud:not(.school) #simp{left:calc(50% + 62px);bottom:6px;transform:scale(.62);transform-origin:0 100%;background:#0a2a2b99}#hud:not(.school) #simp #spQ{transform:translateX(-30%)}}
+/* 手機直式：寫實面板只留輪胎與角度，放在搖桿上方，提示放右邊 */
+@media (pointer:coarse) and (max-aspect-ratio:3/4){#hud:not(.school) #simp #spP,#hud:not(.school) #simp #spL{display:none}#hud:not(.school) #simp{left:14px;bottom:calc(158px + env(safe-area-inset-bottom));transform:scale(.7);transform-origin:0 100%;background:#0a2a2b99}#hud:not(.school) #simp #spQ{left:calc(100% + 10px);right:auto;bottom:34%;margin:0;max-width:none}}
 #pData dt{padding-right:10px}
+#rear{white-space:nowrap}

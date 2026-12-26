@@ -61,7 +61,7 @@ function padAt(x,y){let b=null,bd=1e9;for(const[id,k]of PADS){const r=$(id).getB
     const d=e.clientX-x0;if(Math.abs(d)>TR)x0=e.clientX-Math.sign(d)*TR;const q=clamp(d/TR,-1,1);return Math.abs(q)<.1?0:Math.sign(q)*Math.pow(Math.abs(q),.85)};
   w.onpointerdown=e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;try{w.setPointerCapture(id)}catch{}x0=e.clientX;if(!opt.tsteer){const r=w.getBoundingClientRect();st.style.left=clamp(e.clientX-r.x,80,r.width-40)+'px';st.style.bottom=clamp(r.bottom-e.clientY,40,r.height-40)+'px'}st.classList.add('on');set(read(e))};
   w.onpointermove=e=>{if(e.pointerId===id)set(read(e))};w.onpointerup=w.onpointercancel=w.onlostpointercapture=e=>{if(e.pointerId!==id)return;id=null;st.classList.remove('on');st.style.left=st.style.bottom='';set(0)};w.oncontextmenu=e=>e.preventDefault()}
-function touchMode(){$('touch').className=(opt.autoGas&&!SIM.on?'':'gas ')+(SIM.on?'sim ':'')+(SIM.gear?'shf ':'')+(opt.tsteer?'keys2':'');{const n=SIM.on?'離合器':'氮氣',h=SIM.on?'手煞車':'甩尾';if($('tNos').textContent!==n)$('tNos').textContent=n;if($('tHb').textContent!==h)$('tHb').textContent=h}}
+function touchMode(){/* 手自排由電腦處理離合器，比賽時不放這顆按鈕 */$('tNos').style.display=SIM.on&&SIM.gear===1&&opt.mode!=='school'?'none':'';$('touch').className=(opt.autoGas&&!SIM.on?'':'gas ')+(SIM.on?'sim ':'')+(SIM.gear?'shf ':'')+(opt.tsteer?'keys2':'');{const n=SIM.on?'離合器':'氮氣',h=SIM.on?'手煞車':'甩尾';if($('tNos').textContent!==n)$('tNos').textContent=n;if($('tHb').textContent!==h)$('tHb').textContent=h}}
 /* ── 防止手機瀏覽器放大整個畫面 ──
    iPhone 會忽略網頁的「禁止縮放」設定：兩指同時操作、快速連點、點輸入框都可能把畫面放大，放大後按鈕跑出畫面就開不了車。
    三種觸發都擋掉；萬一還是被放大，馬上縮回來 */
