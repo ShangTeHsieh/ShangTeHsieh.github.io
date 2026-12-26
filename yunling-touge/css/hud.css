@@ -153,13 +153,7 @@
 #pData dt{padding-right:10px}
 #rear{white-space:nowrap}
 
-/* 第一視角：車內已有儀表和導航，畫面上只留名次與路書 */
-#hud.cabin #map,#hud.cabin #omap{display:none}
-#notes{left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);display:flex;gap:4px;text-shadow:none;pointer-events:none}#notes[hidden]{display:none}
-#notes>div{width:62px;background:#0c1214d9;border-radius:6px;padding:5px 4px 4px;text-align:center;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;align-self:start}#notes>div.f{width:92px;padding:7px 6px 6px}
-#notes svg{width:26px;fill:none;stroke:var(--c);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}#notes .f svg{width:42px}#notes b{font:900 20px/1 var(--num);color:var(--c)}#notes .f b{font-size:34px}#notes i{grid-column:1/-1;font:700 12px/1.3 var(--num);color:#dfe8e6}#notes .f i{font-size:15px}
-#hud.cabin #msg.mini,#hud.cabin #poi{margin-top:44px}
-@media (max-width:700px),(max-height:480px){#notes>div{width:48px}#notes>div.f{width:74px}#notes svg{width:20px}#notes .f svg{width:32px}#notes b{font-size:16px}#notes .f b{font-size:27px}#notes i{font-size:11px}#notes .f i{font-size:13px}}
-@media (max-aspect-ratio:3/4){#notes{top:calc(env(safe-area-inset-top) + 122px)}}
-
-@media (max-aspect-ratio:3/4){#hud.cabin #tr{display:none}#hud.cabin #notes{top:calc(env(safe-area-inset-top) + 92px)}#hud.cabin #rear{left:50%;top:calc(env(safe-area-inset-top) + 172px)}#hud.cabin #msg.mini,#hud.cabin #poi{top:calc(env(safe-area-inset-top) + 200px);margin:0}}
+/* 第一視角：儀表、名次都在車內看得到，畫面上只留名次、下一個彎，其餘交給儀表台 */
+#hud.cabin #tr,#hud.cabin #gauge{display:none}
+/* 手機橫式：小地圖移到右上的天空區，不擋車門後照鏡 */
+@media (pointer:coarse) and (min-aspect-ratio:1/1){#hud.cabin #map{left:auto;right:16px;top:74px;bottom:auto;width:84px;height:84px}#hud.cabin #turn{left:16px;top:122px}}

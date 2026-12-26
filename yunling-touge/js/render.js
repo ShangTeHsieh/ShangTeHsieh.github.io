@@ -14,13 +14,7 @@ function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&
   if(!e.hidden){const sp=t.v*WS*(SIM.on?.76:1),d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
     if(e.dataset.x!==x){e.dataset.x=x;const i=document.createElement('i'),b=document.createElement('b');b.textContent=v;i.style.transform=t.deg<0?'scaleX(-1)':'';i.className=x.slice(1,2);e.replaceChildren(i,b);e.setAttribute('aria-label',(t.deg>0?'右':'左')+'彎，建議時速 '+v)}
     e.className='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'')}
-  nameTags();miniMap();paceNotes();simHud(dt);if(SCH.on)schHud()}
-/* 路書：第一視角在畫面上方預告接下來四個彎。數字 1～6 越小越急，迴頭彎用紅色 */
-let pnK='';const PNC=['#ff4a3c','#ff6a3c','#ff9a3c','#ffd23f','#b8e05a','#5fe08a'];
-function paceNotes(){const e=$('notes'),on=(CBN.on||hoodOn)&&(state==='race'||state==='pause')&&!SCH.on;if(e.hidden===on)e.hidden=!on;if(!on){pnK='';return}$('turn').hidden=true;
-  const i0=bends.findIndex(t=>t.s+t.l*.7>wr(me.s)),B=[];for(let i=0;i<4&&i0>=0;i++){const j=i0+i;if(j<bends.length)B.push([bends[j],bends[j].s-wr(me.s)]);else if(LOOP&&bends[j-bends.length])B.push([bends[j-bends.length],bends[j-bends.length].s+LOOP-wr(me.s)])}
-  const G=B.map(([b,d])=>{const v=b.v*WS,A=Math.abs(b.deg);return[A>=120?0:clamp(Math.round((v-9)/6.5),1,6),b.deg>0?1:-1,A>=120?'h':A>62?'s':'c',Math.max(0,Math.round(d/10)*10)]}),k=G.map(g=>g.join()).join('|');if(k===pnK)return;pnK=k;
-  e.innerHTML=G.map(([g,m,c,d],i)=>`<div class="${i?'':'f'}" style="--c:${PNC[g?g-1:0]}"><svg viewBox="0 0 40 40" style="transform:scaleX(${m})"><path d="${c==='h'?'M12 36V17a8 8 0 0 1 16 0v9M21 20l7 8 7-8':c==='s'?'M13 36V16h16M22 8l9 8-9 8':'M13 36V24Q13 15 26 12M18 6l10 5-5 10'}"/></svg><b>${g||'回'}</b><i>${d?d+' m':'現在'}</i></div>`).join('')}
+  nameTags();miniMap();simHud(dt);if(SCH.on)schHud()}
 /* 近距離地圖：車頭永遠朝上，路線依前方彎道急緩變色，對手用箭頭加名次；下面另有整條賽道的全圖 */
 const FC=FOES.map(f=>'#'+f[1].toString(16).padStart(6,'0'));const bendC=v=>v<22?'#ff5a3c':v<36?'#f2b632':'#fff3e6';let omK='',omB=null,mmN=0;
 function miniMap(){if(mmN++%2&&state==='race')return;const r=at(me.s),ca0=Math.cos(r.a),sn=Math.sin(r.a),Z=.62,pt=s=>{const q=at(s),x=q.x-r.x,z=q.z-r.z;return[150-(x*ca0+z*sn)*Z,196-(z*ca0-x*sn)*Z]},a=LOOP?me.s-130:Math.max(-PRE,me.s-130),b=LOOP?me.s+440:Math.min(LEN,me.s+440);
