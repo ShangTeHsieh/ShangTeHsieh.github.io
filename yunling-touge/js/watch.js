@@ -50,7 +50,7 @@ function watchTick(dt){wKeys();time+=dt;W.sceneT+=dt;const p=opt.w.play;near.d=9
 function seen(cs,cw,ch,s,w){const A=pos(cs,cw,ch),B=pos(s,w,.8);for(let i=1;i<9;i++){const t=i/9,x=mix(A[0],B[0],t),y=mix(A[1],B[1],t),z=mix(A[2],B[2],t);let bs=0,bd=1e9;for(let q=Math.min(s,cs)-6;q<=Math.max(s,cs)+6;q+=5){const p=at(q),d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;bs=q}}
     const p=at(bs),lw=-((x-p.x)*Math.cos(p.a)+(z-p.z)*Math.sin(p.a)),h=y-p.y;if(lw<-8.1&&h<ground(bs,lw)+.25||lw>8&&h<ground(bs,lw)+(lw>11.5?5:.9))return false}return true}
 /* 試多個路邊位置，選車子經過時看得最清楚的那個 */
-function pickRoad(c){let best=null;const tall=COURSES[CK].city?[1.2,2.6]:[1.2,2.2,3.8,5.4];for(let i=0;i<12;i++){const rs=c.s+38+c.v*.75+Math.random()*38;if(rs>LEN+60)continue;const m=i%2?1:-1,h=inF('shed',rs,6)?1.2:tall[i%tall.length],rw=m*(h>3?7.9:7.3);let v=0;for(const[o,q]of[[-62,1],[-42,1.4],[-24,1.6],[-9,1.6],[14,1],[28,.7]])if(seen(rs,rw,h,rs+o,c.w*.5))v+=q;v=v/7.3-h*.02+Math.random()*.06;if(!best||v>best.v)best={v,rs,rw,h}}return best}
+function pickRoad(c){let best=null;const tall=COURSES[CK].city?[1.2,2.6]:[1.2,2.2,3.8,5.4];for(let i=0;i<12;i++){const rs=c.s+38+c.v*.75+Math.random()*38;if(rs>LEN+60)continue;const m=i%2?1:-1,h=tun(rs,6)?1.2:tall[i%tall.length],rw=m*(h>3?7.9:7.3);let v=0;for(const[o,q]of[[-62,1],[-42,1.4],[-24,1.6],[-9,1.6],[14,1],[28,.7]])if(seen(rs,rw,h,rs+o,c.w*.5))v+=q;v=v/7.3-h*.02+Math.random()*.06;if(!best||v>best.v)best={v,rs,rw,h}}return best}
 /* 指定跟拍的車手（0＝自動） */
 const wDriver=()=>opt.w.play==='race'&&W.pick?W.pick===1?me:foes[W.pick-2]:null;
 const wCar=c=>c===me?'主角車':c.name;
@@ -60,14 +60,14 @@ function wKeys(){const c=W.tgt,e=$('wKeys'),on=opt.w.play!=='cruise'&&!!c;e.hidd
 $('wDrv').onclick=()=>{wake();if(opt.w.play!=='race')return setW('play','race');W.pick=((W.pick||0)+1)%(foes.length+2);W.camT=0;W.tgt=null;caption();if(W.pick)$('wSub').textContent='跟拍：'+wCar(wDriver())};
 function cutCam(){const c=opt.w.cam;if(c!=='auto'){W.cam=c;W.camT=1e9;W.tgt=wDriver()||me}else{const L=['chase','chase','side','front','road','road','orbit','air'].filter(x=>x!==W.cam);W.cam=L[Math.random()*L.length|0];W.camT=6+Math.random()*5;W.tgt=wDriver()||(foes.length&&opt.w.play!=='cruise'&&Math.random()<.3?foes.filter(o=>Math.abs(o.s-me.s)<40)[0]||me:me)}
   W.side=Math.random()<.5?-1:1;W.ang=Math.random()*6.3;W.rs=-1;W.camN=(W.camN||0)+1;ca=at(me.s).a}
-function watchCam(dt,g){W.camT-=dt;if(W.camT<=0||!W.tgt)cutCam();if(W.cam==='air'&&(inF('shed',W.tgt.s,34)||inF('bridge',W.tgt.s,20))&&opt.w.cam==='auto')W.cam='front';const c=W.tgt,s=c.s,w=c.w,P=new T.Vector3(...pos(s,w)),r=at(s),tall=innerWidth<innerHeight;let C,f=48,ly=.75;g.visible=!(W.cam==='hood');
+function watchCam(dt,g){W.camT-=dt;if(W.camT<=0||!W.tgt)cutCam();if(W.cam==='air'&&(tun(W.tgt.s,34)||inF('bridge',W.tgt.s,20))&&opt.w.cam==='auto')W.cam='front';const c=W.tgt,s=c.s,w=c.w,P=new T.Vector3(...pos(s,w)),r=at(s),tall=innerWidth<innerHeight;let C,f=48,ly=.75;g.visible=!(W.cam==='hood');
   const tw=x=>clamp(x,-7.5,7.2);
   if(W.cam==='chase'){const want=r.a+(c.d||0)*.7+(c.slip||0)*.3;ca=mix(ca,want,1-Math.exp(-6*dt));const D=tall?8:6.2;C=[P.x+Math.sin(ca)*D,P.y+1.7+r.g*D,P.z-Math.cos(ca)*D];P.x-=Math.sin(ca)*5;P.z+=Math.cos(ca)*5;P.y-=r.g*5;f=58}
   else if(W.cam==='hood'){const A=r.a+c.h;C=[P.x-Math.sin(A)*.4,P.y+1.12,P.z+Math.cos(A)*.4];const A2=mix(A,at(s+14).a,.5);P.x-=Math.sin(A2)*9;P.z+=Math.cos(A2)*9;P.y-=r.g*9;ly=.95;f=66}
   else if(W.cam==='side'){const side=w>2.5?-1:w<-2.5?1:W.side;C=pos(s+2.2+Math.sin(time*.4)*1.6,tw(w+side*5.4),1+Math.sin(time*.3)*.25);f=tall?74:54}
   else if(W.cam==='front'){C=pos(s+7.5,tw(w*.6+W.side*2.2),1.15);f=tall?62:46}
   else if(W.cam==='orbit'){W.ang+=dt*.32;C=pos(s-Math.cos(W.ang)*7,tw(w+Math.sin(W.ang)*7),1.5);f=tall?66:50}
-  else if(W.cam==='air'){C=pos(s-25+Math.sin(time*.15)*5,-2+Math.sin(time*.1)*5,inF('shed',s,34)?4.6:11.5);f=tall?58:46}
+  else if(W.cam==='air'){C=pos(s-25+Math.sin(time*.15)*5,-2+Math.sin(time*.1)*5,tun(s,34)?4.6:11.5);f=tall?58:46}
   else{W.seeT=(W.seeT||0)-dt;if(W.seeT<=0&&W.rs>0){W.seeT=.2;W.blind=seen(W.rs,W.rw,W.rh,s,w)?0:(W.blind||0)+.2}
     if(W.rs<0||s-W.rs>34||W.rs-s>160||W.blind>.5){if(opt.w.cam==='auto'&&W.rs>0)W.camT=0;const b=pickRoad(c);W.blind=0;if(b){W.rs=b.rs;W.rw=b.rw;W.rh=b.h}else{W.rs=s+50;W.rw=7;W.rh=2}if(b&&b.v<.55&&opt.w.cam==='auto')W.camT=0;W.snap=1}C=pos(W.rs,W.rw,W.rh);const D=Math.hypot(C[0]-P.x,C[2]-P.z);f=clamp(2*Math.atan((tall?5:3.6)/Math.max(D,4))*57.3,9,66)}
   /* 近距離鏡位若和其他車重疊，就把鏡頭升高 */

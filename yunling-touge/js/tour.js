@@ -52,8 +52,9 @@ const LMF=(()=>{const box=(a,b,c)=>new T.BoxGeometry(a,b,c),cyl=(a,b,h,n=20)=>ne
   /* 利曼 */
   museumcar(P,g,f){P(g,box(20,7,36),0xe8eaec,0,3.5,0);P(g,box(20.4,3,36.4),GL(0xd8e8f8),0,4,0);P(g,box(24,.8,40),0x20262e,0,7.6,0);P(g,box(3,16,3),0xc02418,f*11,8,-22);glowBar(P,g,3.2,4,.3,0xffffff,f*11,13,-20.4)}}})();
 /* 大型地標（地標周圍不蓋大樓） */
-const lmNear=(c,s,w,pad=12)=>{let p=null;for(const f of c.feats)if(f[0]==='lm'){p=p||pos(s,w);const q=lmPos(f);if(Math.hypot(p[0]-q[0],p[2]-q[2])<f[5]+pad)return true}return false};
-const lmC=new Map(),lmPos=f=>{let q=lmC.get(f);if(!q){q=pos(f[1],f[2]);lmC.set(f,q)}return q};
+const lmNear=(c,s,w,pad=12)=>{let p=null;for(const f of c.feats)if(f[5]>0){p=p||pos(s,w);const q=lmPos(f);if(Math.hypot(p[0]-q[0],p[2]-q[2])<f[5]+pad)return true;
+  /* 正前方的景點：直線盡頭到景點之間也要淨空，才看得到 */if(f[6]&&pad>-9){const a=pos(f[1]-6),dx=q[0]-a[0],dz=q[2]-a[2],L=dx*dx+dz*dz,u=((p[0]-a[0])*dx+(p[2]-a[2])*dz)/L;if(u>0&&u<1&&Math.hypot(p[0]-a[0]-dx*u,p[2]-a[2]-dz*u)<Math.min(f[5],18)*(.5+.5*u)+Math.max(3,pad*.8))return true}}return false};
+const lmC=new Map(),lmPos=f=>{let q=lmC.get(f);if(!q){q=pos(f[1],f[2]);if(f[6]){const a=at(f[1]).a;q[0]-=Math.sin(a)*f[6];q[2]+=Math.cos(a)*f[6]}lmC.set(f,q)}return q};
 
 /* ── 立體觀眾：低多邊形的人，站姿、舉手、坐姿三種；衣服、膚色、身高各不相同，會輕輕跳動 ── */
 const CROWD=(()=>{const P=[],mk=parts=>{const V=[],N=[],C=[],K=[];for(const[g,c,k]of parts){const n=g.index?g.toNonIndexed():g;n.computeVertexNormals();V.push(...n.attributes.position.array);N.push(...n.attributes.normal.array);const q=new T.Color(c);for(let i=0;i<n.attributes.position.count;i++){C.push(q.r,q.g,q.b);K.push(k)}}const G=new T.BufferGeometry();for(const[a,b,z]of[['position',V,3],['normal',N,3],['color',C,3],['ck',K,1]])G.setAttribute(a,new T.Float32BufferAttribute(b,z));G.userData.keep=true;return G};
@@ -84,6 +85,6 @@ const CROWD=(()=>{const P=[],mk=parts=>{const V=[],N=[],C=[],K=[];for(const[g,c,
 
 /* ── 沿途名稱：經過景點或有名的彎道時，畫面上方提示一次 ── */
 let poiL=[],poiK='',poiT=0,poiLast=-1;
-function poiTick(dt){const e=$('poi');if(poiK!==CK){poiK=CK;poiLast=-1;poiT=0;e.hidden=true;poiL=[];for(const f of COURSES[CK].feats)if(f[0]==='lm'&&f[4])poiL.push([f[1],f[4],Math.abs(f[2])<9?0:Math.sign(f[2])]);for(const[s,n]of COURSES[CK].poi||[])poiL.push([s,n,2])}
+function poiTick(dt){const e=$('poi');if(poiK!==CK){poiK=CK;poiLast=-1;poiT=0;e.hidden=true;poiL=[];for(const f of COURSES[CK].feats)if(f[4])poiL.push([f[0]==='thru'?wr(f[1]-f[7]/2):f[6]?wr(f[1]-Math.min(60,f[6])):f[1],f[4],f[0]==='lm'&&!f[6]&&Math.abs(f[2])>=9?Math.sign(f[2]):f[6]?0:2]);for(const[s,n]of COURSES[CK].poi||[])poiL.push([s,n,2])}
   if(poiT>0&&(poiT-=dt)<=0)e.hidden=true;if(state!=='race'&&state!=='watch'){e.hidden=true;return}
   for(let i=0;i<poiL.length;i++){const d=dS(poiL[i][0]-wr(me.s)),far=poiL[i][2]===2?70:130;if(d>far-22&&d<far&&poiLast!==i){poiLast=i;const[,n,m]=poiL[i];e.innerHTML='';const b=document.createElement('b'),t=document.createElement('span');b.textContent=n;t.textContent=m===2?'前方':m>0?'右側':m<0?'左側':'前方';e.append(t,b);e.hidden=false;poiT=3.4}}}
