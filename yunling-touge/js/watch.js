@@ -6,14 +6,14 @@ const W_CAR=[[0,'關閉'],[1,'小'],[2,'中'],[3,'大']];
 {const d={play:'drift',scene:'random',cam:'auto',mus:'chill',car:1};opt.w={...d,...opt.w};for(const[k,l]of[['play',W_PLAY],['cam',W_CAM],['mus',W_MUS],['car',W_CAR]])if(!l.some(x=>x[0]===opt.w[k]))opt.w[k]=d[k];if(opt.w.scene!=='random'&&!SCENES[opt.w.scene])opt.w.scene='random'}
 const W={sceneT:0,camT:0,cam:'chase',tgt:null,rs:0,rw:0,ang:0,busy:false,idle:0,bag:[],lift:0};
 const PAINT=[[0x2fb5a5,0xf4efe6],[0xd8d2c4,0xe8402a],[0x27406b,0xf2b632],[0xe88a2e,0x1b2324],[0x8a9aa0,0x27406b]];
-const needCars=n=>{while(drawFoe.length<n){const p=PAINT[(drawFoe.length-5)%PAINT.length];drawFoe.push(buildCar(...p,Object.keys(CARTYPES)[drawFoe.length%Object.keys(CARTYPES).length]))}};
+const needCars=n=>{while(drawFoe.length<n){const p=PAINT[(drawFoe.length-5)%PAINT.length];drawFoe.push(buildCar(...p,'fr'));/* 影子車固定排最後，CARS[1+i] 才會對到第 i 位對手 */CARS.splice(CARS.length-2,0,CARS.pop())}};
 const pickScene=()=>{if(!W.bag.length)W.bag=Object.keys(SCENES).sort(()=>Math.random()-.5);let k=W.bag.pop();if(k===scn)k=W.bag.pop()||Object.keys(SCENES).find(x=>x!==scn);return k};
 const wipe=()=>{mkP.fill(0);mkG.attributes.position.needsUpdate=true;prev=null;for(const p of puffs)p.t=0};
 
 /* 把車隊放到指定位置 */
 function wPlace(s){const p=opt.w.play,v=p==='cruise'?16:Math.min(paceAt(s)*.8,45);me=newCar();me.s=s;me.v=v;me.w=p==='cruise'?4.3:0;me.gear=4;foes=[];
-  const n=p==='race'?5:p==='pack'?(opt.gfx>1?9:6):p==='cruise'?6:0;needCars(n);
-  for(let i=0;i<n;i++){const o={...newCar(),...(p==='pack'?{}:PERS[i%5]),name:FOES[i%5][0],skill:(FOES[i%5][3])*(p==='pack'?.6:1),off:[.6,-1,1.2,-.5,.2,1.6,-1.6,.9,-.2][i],form:Math.random()*1e4|0,v};
+  const n=p==='race'?5:p==='pack'?(opt.gfx>1?9:6):p==='cruise'?6:0;if(n)castFoes(pickCast(n,true));
+  for(let i=0;i<n;i++){const o={...newCar(),...mkFoe(i),off:[.6,-1,1.2,-.5,.2,1.6,-1.6,.9,-.2][i],v};
     if(p==='cruise'){o.way=i<4?-1:1;o.s=o.way<0?s+90+i*110:s+(i===4?70:-60);o.w=o.way*4.3;o.v=o.way<0?15+i:15.5}
     else{const k=i<Math.ceil(n/2)?i+1:-(i-Math.ceil(n/2)+1);o.s=Math.max(5,s+k*(p==='pack'?6.5:11));o.w=p==='pack'?[-4,0,4][(i+2)%3]:i%2?2.4:-2.4}
     foes.push(o)}

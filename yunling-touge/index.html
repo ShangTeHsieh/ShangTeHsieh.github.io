@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，40 條賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=41">
-<link rel="stylesheet" href="css/screens.css?v=41">
-<link rel="stylesheet" href="css/hud.css?v=41">
+<link rel="stylesheet" href="css/base.css?v=42">
+<link rel="stylesheet" href="css/screens.css?v=42">
+<link rel="stylesheet" href="css/hud.css?v=42">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -42,7 +42,7 @@
     <section id="optTrack"><h3>賽道</h3><div class="row"><b id="trNow"></b><button class="btn" data-open="tracks">更換</button></div></section>
     <section id="optGp" hidden><p id="gpNow"></p></section>
     <section id="optLaps" hidden><h3>賽車場圈數</h3><div class="seg" id="lapSeg"></div></section>
-    <section id="optRace"><h3>對手強度</h3><div class="seg" id="levels"></div></section>
+    <section id="optRace"><h3>對手強度</h3><div class="seg" id="levels"></div><h3>對手人數</h3><div class="seg" id="foeSeg"></div><p class="hintLine" id="foeNote"></p><div class="row"><span><small>可能上場的對手</small><b id="rvSub"></b></span><button class="btn" id="rvBtn">車手名冊</button></div></section>
     <section id="optEndu" hidden><p>仿利曼 24 小時耐力賽的玩法：不比圈數，比在限定時間內誰跑得最遠。適合利曼、盧賽爾等耐久賽場；選山路時會自動改在利曼比。</p><h3>比賽時間</h3><div class="seg" id="enduSeg"></div></section>
     <section id="optDn" hidden>
       <div class="set"><span>日夜變化<small>從現在的天色跑進黑夜，再跑到天亮</small></span><button class="sw" role="switch" data-set="dn" aria-label="日夜變化"></button></div>
@@ -74,6 +74,12 @@
     <p class="err" id="netErr" role="alert"></p>
   </div>
   <footer><button class="btn primary" id="netGo" hidden>建立房間</button></footer>
+</dialog>
+
+<dialog class="sheet" id="riders" aria-labelledby="hRv">
+  <header><button class="back" aria-label="返回"></button><h2 id="hRv">車手名冊</h2></header>
+  <div class="body"><p id="rvTop"></p><div id="rvList"></div></div>
+  <footer><button class="btn primary" data-close>完成</button></footer>
 </dialog>
 
 <dialog class="sheet" id="watchSet" aria-labelledby="hWat">
@@ -174,6 +180,7 @@
   <div id="tr" class="sm"></div>
   <div id="turn" class="sm" hidden></div>
   <div id="lights" hidden><i></i><i></i><i></i></div>
+  <div id="trk" hidden><div id="tkM" aria-hidden="true"></div><div><span id="tkK"></span><b id="tkN"></b><span id="tkP"></span></div></div>
   <div id="coach" role="status" hidden></div>
   <div id="msg" aria-live="assertive"></div>
   <canvas id="omap" width="300" height="300" aria-hidden="true"></canvas><canvas id="map" width="300" height="300"></canvas>
@@ -182,7 +189,7 @@
   <div id="drill" hidden><div id="drR"><span id="drT"></span><span id="drN"></span></div><strong id="drH"></strong><div id="drK"></div><div id="drB"><u></u><small></small></div><p id="drX"></p><div id="drP"></div></div>
   <div id="kp" hidden aria-hidden="true"></div>
   <div id="tape" hidden><b id="tpT"></b><canvas id="tpC"></canvas><ul id="tpL"></ul></div>
-  <div id="simp" hidden aria-hidden="true"><div id="spL"><b id="spG">N</b><u id="spR"></u></div><div id="spM"><b id="spA">0°</b><small>甩尾角度</small><div id="spW"><i id="spS"></i></div></div><div id="spP"><span><u id="spC"></u>離合</span><span><u id="spB"></u>煞車</span><span><u id="spT"></u>油門</span><span><u id="spH"></u>手煞</span></div></div>
+  <div id="simp" hidden aria-hidden="true"><div id="spL"><b id="spG">N</b><u id="spR"></u></div><div id="spM"><svg id="tySvg" viewBox="0 0 80 88"><path d="M40 1l5 7h-10z" fill="#fff3e6"/><g id="tyCar"><rect x="30" y="13" width="20" height="62" rx="8" fill="#fff3e61f" stroke="#fff3e6" stroke-width="2"/><path d="M33 33q7-5 14 0l-1 8h-12z" fill="#fff3e666"/><rect id="tyF1" x="22" y="16" width="8" height="16" rx="3"/><rect id="tyF2" x="50" y="16" width="8" height="16" rx="3"/><rect id="tyR1" x="22" y="56" width="8" height="17" rx="3"/><rect id="tyR2" x="50" y="56" width="8" height="17" rx="3"/><circle id="tyLoad" cx="40" cy="44" r="4" fill="#f2b632"/></g></svg><div><b id="spA">0°</b><small>甩尾角度</small><div id="spW"><i id="spS"></i></div></div></div><div id="spP"><span><u id="spC"></u>離合</span><span><u id="spB"></u>煞車</span><span><u id="spT"></u>油門</span><span><u id="spH"></u>手煞</span></div><div id="spQ"></div></div>
   <div id="note" role="status" hidden></div>
   <div id="poi" hidden></div>
   <div id="br"><div class="sm" id="drift"></div><div id="chips"><span id="chT" hidden><i></i><b></b></span><span id="chW" hidden></span></div>
@@ -208,38 +215,41 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=41"></script>
+<script src="js/relay.js?v=42"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=41"></script>
-<script src="js/circuits.js?v=41"></script>
-<script src="js/track.js?v=41"></script>
-<script src="js/physics.js?v=41"></script>
-<script src="js/sim.js?v=41"></script>
-<script src="js/audio.js?v=41"></script>
-<script src="js/music.js?v=41"></script>
-<script src="js/texture.js?v=41"></script>
-<script src="js/scene.js?v=41"></script>
-<script src="js/builder.js?v=41"></script>
-<script src="js/tour.js?v=41"></script>
-<script src="js/lmk2.js?v=41"></script>
-<script src="js/lmk3.js?v=41"></script>
-<script src="js/thru.js?v=41"></script>
-<script src="js/world.js?v=41"></script>
-<script src="js/env.js?v=41"></script>
-<script src="js/input.js?v=41"></script>
-<script src="js/race.js?v=41"></script>
-<script src="js/post.js?v=41"></script>
-<script src="js/render.js?v=41"></script>
-<script src="js/speed.js?v=41"></script>
-<script src="js/fx.js?v=41"></script>
-<script src="js/cabin.js?v=41"></script>
-<script src="js/driver.js?v=41"></script>
-<script src="js/watch.js?v=41"></script>
-<script src="js/ui.js?v=41"></script>
-<script src="js/school.js?v=41"></script>
-<script src="js/power.js?v=41"></script>
-<script src="js/net.js?v=41"></script>
+<script src="js/core.js?v=42"></script>
+<script src="js/circuits.js?v=42"></script>
+<script src="js/track.js?v=42"></script>
+<script src="js/physics.js?v=42"></script>
+<script src="js/rivals.js?v=42"></script>
+<script src="js/sim.js?v=42"></script>
+<script src="js/audio.js?v=42"></script>
+<script src="js/music.js?v=42"></script>
+<script src="js/texture.js?v=42"></script>
+<script src="js/scene.js?v=42"></script>
+<script src="js/builder.js?v=42"></script>
+<script src="js/tour.js?v=42"></script>
+<script src="js/lmk2.js?v=42"></script>
+<script src="js/lmk3.js?v=42"></script>
+<script src="js/thru.js?v=42"></script>
+<script src="js/world.js?v=42"></script>
+<script src="js/env.js?v=42"></script>
+<script src="js/input.js?v=42"></script>
+<script src="js/simux.js?v=42"></script>
+<script src="js/race.js?v=42"></script>
+<script src="js/post.js?v=42"></script>
+<script src="js/render.js?v=42"></script>
+<script src="js/speed.js?v=42"></script>
+<script src="js/fx.js?v=42"></script>
+<script src="js/cabin.js?v=42"></script>
+<script src="js/driver.js?v=42"></script>
+<script src="js/watch.js?v=42"></script>
+<script src="js/ui.js?v=42"></script>
+<script src="js/riders.js?v=42"></script>
+<script src="js/school.js?v=42"></script>
+<script src="js/power.js?v=42"></script>
+<script src="js/net.js?v=42"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=41"></script>
+<script src="js/padlink.js?v=42"></script>
 </body>
 </html>

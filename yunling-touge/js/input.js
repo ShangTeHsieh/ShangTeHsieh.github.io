@@ -1,5 +1,5 @@
 /* ── 5. 設定、輸入 ── */
-let opt={song:0,autoGas:true,tsteer:0,mir:true,tag:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:2,gfxV:2,eco:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true,car:'fr',endT:10,wx:0,dn:true,wear:true,nav:true,phys:0,gear:0,sgear:1,chelp:true,sch:{},sk:{},look:{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7}};
+let opt={song:0,autoGas:true,tsteer:0,mir:true,tag:true,hint:true,learned:false,met:false,sfx:70,mus:60,gfx:2,gfxV:2,eco:1,mode:'race',track:'dawn',fill:6,laps:2,gp:null,level:0,name:'',tune:[1,1,1,1],assist:true,view:0,best:{},learn:true,car:'fr',endT:10,wx:0,dn:true,wear:true,nav:true,phys:0,gear:0,sgear:1,chelp:true,foeN:0,grow:true,cast:[],sbrk:false,ssoft:1,sline:0,sch:{},sk:{},look:{pc:'#a00c06',tc:'#f2b632',st:'swoosh',n:7}};
 try{const o=JSON.parse(localStorage.getItem('yunling-v2'));if(o){opt={...opt,...o};if(o.snd===false)opt.sfx=opt.mus=0;delete opt.snd;if(o.gfxV!==2){opt.gfx=Math.min(3,(+o.gfx||1)+1);opt.gfxV=2}}if(!Array.isArray(opt.tune)||opt.tune.length!==4||!opt.tune.every(Number.isFinite))opt.tune=[1,1,1,1];if(!LEVELS[opt.level])opt.level=0;if(opt.mode!=='time')opt.mode='race';if(![0,1].includes(opt.phys))opt.phys=0;for(const k of['gear','sgear'])if(![0,1,2].includes(opt[k]))opt[k]=0;for(const k of['sch','sk'])if(!opt[k]||typeof opt[k]!=='object')opt[k]={};if(opt.track!=='random'&&!SCENES[opt.track])opt.track='dawn';if(![0,4,6].includes(opt.fill))opt.fill=6;if(![1,2,3].includes(opt.laps))opt.laps=2}catch{}
 const save=()=>{try{localStorage.setItem('yunling-v2',JSON.stringify(typeof SCH!=='undefined'&&SCH.car0?{...opt,car:SCH.car0,chelp:SCH.help0??opt.chelp}:opt))}catch{}};
 const presetOf=()=>Object.keys(PRESETS).find(k=>PRESETS[k].every((v,i)=>v===opt.tune[i]))||'自訂';
@@ -15,11 +15,11 @@ const fmt=t=>(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0');
 const keys=new Set(),tch={x:0,gas:0,brk:0,hb:0,nos:0};
 /* 變速與寫實：SIM.on 這一場是否用寫實物理，SIM.gear 0 自動、1 手自排、2 手排＋離合器 */
 const SIM={on:false,gear:0,rq:0};
-function simSetup(){const s=opt.mode==='school';SIM.on=s||!!opt.phys&&['race','time','endu','gp'].includes(opt.mode);SIM.gear=s?opt.sgear:['learn'].includes(opt.mode)?0:opt.gear;SIM.rq=0;$('hud').classList.toggle('sim',SIM.on);$('hud').classList.toggle('school',s);touchMode()}
+function simSetup(){const s=opt.mode==='school';SIM.on=s||!!opt.phys&&['race','time','endu','gp'].includes(opt.mode);SIM.gear=s?opt.sgear:['learn'].includes(opt.mode)?0:opt.gear;SIM.rq=0;SOFT.x=SOFT.g=SOFT.b=0;$('hud').classList.toggle('sim',SIM.on);$('hud').classList.toggle('school',s);touchMode()}
 const reqShift=n=>{if(SIM.gear||SIM.on)SIM.rq=n};
 const gearTx=c=>c.gear<0?'R':c.gear===0||!c.sim&&c.v<.5&&!inp.gas?'N':String(c.gear);
 /* 玩家的車：依這一場的設定走遊玩或寫實物理 */
-function meDrive(i,dt){const n=SIM.rq;SIM.rq=0;if(SIM.on&&!auto){const s=me.sim||simInit(me,1,me.v);if(n&&SIM.gear){const r=simShift(me,n,SIM.gear);if(r===-1)say('先踩住離合器再換檔',1);else if(r===-2)say('轉速太高，先煞車再降檔',1)}const st0=s.stall;simDrive(me,i,dt,runTune,opt.chelp,SIM.gear);if(!SCH.on)simUpright(me,i,dt);if(s.stall>0&&st0<=0)say('熄火了：離合器放太快或油門太少',1.4)}
+function meDrive(i,dt){const n=SIM.rq;SIM.rq=0;if(SIM.on&&!auto){const s=me.sim||simInit(me,1,me.v);if(n&&SIM.gear){const r=simShift(me,n,SIM.gear);if(r===-1)say('先踩住離合器再換檔',1);else if(r===-2)say('轉速太高，先煞車再降檔',1)}const st0=s.stall;if(!SCH.on)i=simSoft(i,dt);simDrive(me,i,dt,runTune,opt.chelp,SIM.gear);if(!SCH.on)simUpright(me,i,dt);if(s.stall>0&&st0<=0)say('熄火了：離合器放太快或油門太少',1.4)}
   else{me.sim=null;me.man=!auto&&SIM.gear>0;if(n)me.shq=n;drive(me,i,dt,runTune,runAssist)}}
 let inp={x:0,gas:0,brk:0,hb:false,nos:false},padBtn={};
 function readInput(){ const K=(...a)=>a.some(k=>keys.has(k)),p=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.mapping==='standard')||(typeof padLive==='function'&&padLive()?RPAD:null);phoneOn=!!p&&p===window.RPAD;let ax=0,g=0,b=0,h=false,n=false;padOn=!!p;

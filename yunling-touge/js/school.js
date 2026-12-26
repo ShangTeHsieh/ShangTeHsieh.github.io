@@ -21,7 +21,7 @@ let simTipT=0;function simTips(dt){caps(opt.hint&&time<14);want=[];if(state==='c
 /* 儀表：離合器、煞車、油門、手煞車、方向盤與甩尾角度 */
 function simHud(dt){const e=$('simp'),on=SIM.on&&(state==='race'||state==='pause'||state==='count');if(e.hidden===on)e.hidden=!on;if(!on)return;const S=me.sim,A=Math.round(Math.abs(me.beta||0)*SDEG);
   $('spA').textContent=(me.v>2?A:0)+'°';$('spA').className=A>15&&me.v>3?A>62?'bad':'ok':'';$('spG').textContent=gearTx(me);$('spG').className=me.rpm>.94?'hot':'';$('spR').style.setProperty('--p',clamp(me.rpm,0,1)*100+'%');
-  $('spS').style.left=50+clamp((S?S.st:0)/simCar(opt.car).lk,-1,1)*50+'%';for(const[i,v]of[['spC',S?S.pd||0:0],['spB',+inp.brk||0],['spT',+inp.gas||0],['spH',inp.hb?1:0]])$(i).style.setProperty('--p',v*100+'%');$('spC').parentNode.hidden=!SIM.gear}
+  $('spS').style.left=50+clamp((S?S.st:0)/simCar(opt.car).lk,-1,1)*50+'%';for(const[i,v]of[['spC',S?S.pd||0:0],['spB',+inp.brk||0],['spT',+inp.gas||0],['spH',inp.hb?1:0]])$(i).style.setProperty('--p',v*100+'%');$('spC').parentNode.hidden=SIM.gear!==2;simPanel(dt)}
 
 /* 示範駕駛：甩尾維持。dir 方向、B 角度、V 車速 */
 function botHold(X,dir,B,V,kx=.45,kb=1.5,kd=.32){const b=me.beta*dir,db=(b-(X.b??b))*120;X.b=b;X.db=(X.db||0)*.9+db*.1;return{x:dir*clamp(kx+(B-b)*kb-X.db*kd,-1,1),gas:clamp(.72+(V-me.v)*.12+(B-b)*.25,0,1),brk:0,hb:false,clu:0}}
