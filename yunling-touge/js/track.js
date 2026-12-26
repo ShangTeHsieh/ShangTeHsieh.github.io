@@ -81,7 +81,7 @@ function loadCourse(k){if(k===CK)return;CK=k;const c=COURSES[k];SURF=c.grip||1;W
   for(let i=0;i<360;i++)put(0)}
   /* 各點的建議車速：彎道向心力上限，再由後往前扣掉煞車距離；封閉賽道多繞一次讓首尾一致 */
   for(const p of road)pace.push(Math.min(70,Math.sqrt(LATG*SURF*.86/Math.max(Math.abs(p.k),1e-4))));
-  for(let r=LOOP?2:1;r--;){if(LOOP)pace[LOOP]=pace[0];for(let i=pace.length-2;i>=0;i--)pace[i]=Math.min(pace[i],Math.sqrt(pace[i+1]**2+2*12))}
+  pace2=pace.slice();for(let r=LOOP?2:1;r--;){if(LOOP)pace2[LOOP]=pace2[0];for(let i=pace2.length-2;i>=0;i--)pace2[i]=Math.min(pace2[i],Math.sqrt(pace2[i+1]**2+2*17.5))}for(let r=LOOP?2:1;r--;){if(LOOP)pace[LOOP]=pace[0];for(let i=pace.length-2;i>=0;i--)pace[i]=Math.min(pace[i],Math.sqrt(pace[i+1]**2+2*12))}
   for(const b of bends)b.v=bendV(b);
   widths();sideRoom();roadGrid();patches();setLaps(3)}
 const bendV=b=>{let m=99;for(let s=b.s+Math.min(30,b.l*.3);s<b.s+b.l*.75;s+=3)m=Math.min(m,paceAt(s));return m};
@@ -130,5 +130,6 @@ const kW=s=>{if(!WB)return 1;const n=KW.length,u=(LOOP?wr(s):clamp(s+PRE,0,(n-1)
   HW=s=>HALF*kW(s),wW=(s,w)=>{if(!WB)return w;const k=kW(s),a=Math.abs(w);return a<=8.3?w*k:Math.sign(w)*(a-8.3*(1-k))},
   posB=(s,w=0,h=0)=>pos(s,wW(s,w),h);
 const pos=(s,w=0,h=0)=>{const p=at(s);return[p.x-Math.cos(p.a)*w,p.y+h,p.z-Math.sin(p.a)*w]};
+/* 高手的煞車點：同樣的彎速，但晚一點才煞（減速度 17.5，煞車極限約 20） */let pace2=[];const paceLate=s=>(LOOP?pace2[Math.round(wr(s))%LOOP]:pace2[clamp(Math.round(s)+PRE,0,pace2.length-1)])*WS;
 const paceAt=s=>(LOOP?pace[Math.round(wr(s))%LOOP]:pace[clamp(Math.round(s)+PRE,0,pace.length-1)])*WS;
 loadCourse('cloud');

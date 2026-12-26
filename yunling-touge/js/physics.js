@@ -86,9 +86,11 @@ const LRN={B:4,cur:null,key:null,data:(()=>{try{return JSON.parse(localStorage.g
   clear(){this.data={};try{localStorage.removeItem('yl-learn')}catch{}}};
 const LFAC=[.86,.9,.94,.97];
 /* 自動平衡：同一條路、同一難度，連續輸就讓對手慢一點，贏了再慢慢調回來，不會越學越打不贏 */
-const BAL={d:(()=>{try{return JSON.parse(localStorage.getItem('yl-bal')||'{}')}catch{return{}}})(),k(){return LRN.key?LRN.key+'|'+opt.level:null},
-  f(){const k=this.k();return state==='watch'||opt.mode==='net'||!k?1:this.d[k]??this.d['all'+opt.level]??1},
-  up(rank){const k=this.k();if(!k)return 0;const G='all'+opt.level,o=this.d[k]??this.d[G]??1,n=rank===1?Math.min(1.02,o+.008):rank<=3?mix(o,1,.15):Math.max(.9,o-.022);this.d[k]=+n.toFixed(3);/* 換一條路時，從整體手感的平均開始 */this.d[G]=+mix(this.d[G]??1,n,.3).toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
+const BAL={d:(()=>{try{const d=JSON.parse(localStorage.getItem('yl-bal')||'{}');/* 舊版上限只到 1.02，已經頂到的人直接從較強的對手開始 */if(!d.v2){for(const k in d){if(d[k]>=1.01&&/(\||all)3$/.test(k))d[k]=1.12;else if(d[k]>=1.01&&/(\||all)2$/.test(k))d[k]=1.05}d.v2=1}return d}catch{return{}}})(),k(){return LRN.key?LRN.key+'|'+opt.level:null},
+  hi(){return[1.02,1.08,1.2,1.32][opt.level]},
+  f(){const k=this.k();return state==='watch'||opt.mode==='net'||!k?1:clamp(this.d[k]??this.d['all'+opt.level]??1,.9,this.hi())},
+  /* 依「差多少」調整：甩開第二名 8%，下一場就補回大約那麼多；落後太多就退回來。m＝領先（正）或落後（負）佔總時間的比例 */
+  up(rank,m=0){const k=this.k();if(!k)return 0;const G='all'+opt.level,o=clamp(this.d[k]??this.d[G]??1,.9,this.hi()),g=[.35,.7,1.1,1.4][opt.level],n=clamp(rank===1?o+.004+clamp((m-.006)*g,0,.12):rank<=3?mix(o,Math.min(o,1),.08):o-clamp(.012-m*.9,.012,.07),.9,this.hi());this.d[k]=+n.toFixed(3);/* 換一條路時，從整體手感的平均開始 */this.d[G]=+mix(this.d[G]??1,n,.5).toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
   clear(){this.d={};try{localStorage.removeItem('yl-bal')}catch{}}};
 /* 車輛數值：玩家和對手共用同一條算式。底子是車庫的調校，再乘上車種特性 */
 function carTune(kind,base){const t=(base||[1,1,1,1]).map((v,i)=>v*(CARTYPES[kind]||CARTYPES.fr).t[i]);if((kind==='rally'||kind==='pickup')&&SURF<1)t[1]*=Math.pow(1/SURF,.65);/* 拉力車在碎石路少掉一大半的打滑 */return t}
@@ -101,9 +103,9 @@ function rivalInput(o,cars,lv){const gap=(o.ref??me.s)-o.s,W=state==='watch',[,f
   o.ds??=.5;const K=STY.cls(at(o.s+10+v*.5).k),tq=o.tech,near=me.s-o.s;
   /* 每個彎的發揮略有起伏；偶爾煞車太晚，會照物理衝大彎 */
   const mood=(hsh(cn,o.skill*1000|0,o.form|0)-.5)*(o.mz??.05)*(W?.6:1)*(o.tmp==='crack'?1+.35*(o.prs||0):1)+(o.tmp==='fight'?.004*(o.prs||0):0),lt=o.late&&o.s>LEN*.62?o.late:1,wr0=opt.w?.play==='race';
-  const f=(W?.88+o.skill*1.2+mood+clamp(gap/(wr0?320:150),wr0?-.05:-.1,wr0?.05:.08):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0))*lt*BAL.f();
-  const oops=!W&&hsh(cn,o.form|0,7)<(.02+.03*(o.agg??1))*(o.op??1)*(o.tmp==='crack'&&o.prs>2?1.6:1)*(tq==='dive'?1.3:1)&&Math.abs(at(o.s+20).k)>.006,cg=Math.sqrt(clamp(T[1],.6,1.6)),L=W?null:LRN.get();
-  let lim=f*(o.cr??1);if(lim>.94)lim=.94+(lim-.94)*.4;/* 超過極限只會推頭變慢，高手也得留一點 *//* 沒跑過的路：觀察力好的對手把您擅長的彎型用上 */if(!L&&!W&&opt.learn&&opt.mode!=='net'&&STY.d.n>8)lim*=1+clamp(STY.d[K]-.9,-.03,.05)*(o.lrn??0)*.8;let goal=paceAt(o.s+3-(o.bl||0)*v)*lim*(1+(cg-1)*.8)*(oops?1.13:1),line=clamp(at(o.s+16+v*.4).k*70,-3.2,3.2)+(o.off||0)*.8;
+  const f=(W?.88+o.skill*1.2+mood+clamp(gap/(wr0?320:150),wr0?-.05:-.1,wr0?.05:.08):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0))*lt*Math.min(BAL.f(),1.14);/* 技術等級 0～1：您贏得越多，他們就把煞車點延後、氮氣用得更勤、失誤更少；全是玩家也做得到的操作 */const ace=W?.3:clamp([0,.12,.3,.5][lv]+(BAL.f()-1)*2.6+(lv>1?clamp((gap-10)/250,0,.25):0),0,1);
+  const oops=!W&&hsh(cn,o.form|0,7)<(.02+.03*(o.agg??1))*(1-.85*ace)*(o.op??1)*(o.tmp==='crack'&&o.prs>2?1.6:1)*(tq==='dive'?1.3:1)&&Math.abs(at(o.s+20).k)>.006,cg=Math.sqrt(clamp(T[1],.6,1.6)),L=W?null:LRN.get();
+  let lim=f*(o.cr??1);if(lim>.94)lim=.94+(lim-.94)*(.4+.5*ace);/* 超過極限只會推頭變慢，高手也得留一點 *//* 沒跑過的路：觀察力好的對手把您擅長的彎型用上 */if(!L&&!W&&opt.learn&&opt.mode!=='net'&&STY.d.n>8)lim*=1+clamp(STY.d[K]-.9,-.03,.05)*(o.lrn??0)*.8;if(Math.abs(at(o.s+v*.5).k)>.028)lim=Math.min(lim,.99);let goal=mix(paceAt(o.s+3-(o.bl||0)*v),paceLate(o.s+4),ace)*lim*(1+(cg-1)*.8)*(oops?1.13:1),line=clamp(at(o.s+16+v*.4).k*70,-3.2,3.2)+(o.off||0)*.8;
   /* 參考玩家最快一趟的速度與走線，但仍要靠自己開出來 */
   if(L){const i=LRN.bin(o.s+3),j=LRN.bin(o.s+8+v*.4),q=L.v[i]??L.v.at(-1);if(q>4)goal=mix(goal,Math.min(q*WS*(fc+.03+o.skill+mood)*lt*BAL.f(),goal*1.12),(o.lm??.5)*.7);line=mix(line,(L.w[j]??0)+(o.off||0)*.6,(o.lm??.5)*.8)}
   for(const q of cars){if(q===o)continue;const d=dS(q.s-o.s),dw=Math.abs(q.w-o.w);
@@ -121,11 +123,11 @@ function rivalInput(o,cars,lv){const gap=(o.ref??me.s)-o.s,W=state==='watch',[,f
   /* 甩尾：入彎壓方向點甩尾鍵，彎中用方向量控制路線，出彎放開；甩尾才會大量存氮氣 */
   const b=bends.find(b=>wr(o.s)<b.s+b.l);
   if(o.dm){const e=b?b.s+b.l-wr(o.s):0,m=o.dm;if(!b||e<22||Math.sign(b.deg)!==m)i.x=0;else{i.x=m*clamp((m*line+4.4)/9,.2,1);i.gas=1;i.brk=v>goal*1.12?1:0}}
-  else if(!pit&&b&&!oops&&Math.abs(b.deg)>(tq==='show'?32:tq==='smooth'?95:42)&&wr(o.s)>b.s-4&&wr(o.s)<b.s+b.l*.4&&v>17&&v<goal*1.1&&o.db!==b.s){o.go=hsh(b.s|0,o.form|0,3+(o.s/(LOOP||1e9)|0))<(tq==='show'?.25:.06)+(W?.35:0)+o.ds*.72;o.db=b.s;if(o.go)o.tap=.3}
+  else if(!pit&&b&&!oops&&Math.abs(b.deg)>(tq==='show'?32:tq==='smooth'?95:42)&&wr(o.s)>b.s-4&&wr(o.s)<b.s+b.l*.4&&v>17&&v<goal*1.1&&o.db!==b.s){o.go=hsh(b.s|0,o.form|0,3+(o.s/(LOOP||1e9)|0))<(tq==='show'?.25:.06)+(W?.35:0)+o.ds*.72+ace*.5;o.db=b.s;if(o.go)o.tap=.3}
   if(o.tap>0&&!o.dm&&b){i.x=Math.sign(b.deg);i.hb=true;i.gas=1;i.brk=0}
   /* 氮氣：和玩家同一瓶，挑出彎後的直線用 */
-  const free=paceAt(o.s+Math.max(40,v*1.3))*f>v+5&&Math.abs(r.k)<.004,duel=Math.abs(gap)<45;
-  o.nt??=.4+hsh(o.form|0,11,5)*.35;i.nos=!!(nz2||W)&&!pit&&free&&!o.dm&&v>22&&(o.on?o.nos>.02:o.nos>(tq==='closer'&&!W&&o.s<LEN*.62?.95:duel?.25+o.nt*.2:o.nt));if(i.nos)i.gas=1;
+  const free=mix(paceAt(o.s+Math.max(40,v*1.3))*f-5,paceLate(o.s+v*.55+6)*f-3,ace)>v&&paceLate(o.s+v*.3)*f>v+2&&Math.abs(r.k)<mix(.004,.014,ace),duel=Math.abs(gap)<45;
+  o.nt??=.4+hsh(o.form|0,11,5)*.35;i.nos=!!(nz2||W)&&!pit&&free&&!o.dm&&v>22&&(o.on?o.nos>.02:o.nos>(tq==='closer'&&!W&&o.s<LEN*.62?.95:duel?.25+o.nt*.2:o.nt)*(1-.75*ace));if(i.nos)i.gas=1;
   return i}
 /* 握著方向盤的手是連續修正的；反應時間只影響「決定要做什麼」 */
 function rivalSteer(o){const A=8+o.v*.4,q=at(o.s+A),want=(q.a-at(o.s).a)*.62+Math.atan2((o.tl||0)-o.w,A);return clamp((want-o.d)*4.2,-1,1)}

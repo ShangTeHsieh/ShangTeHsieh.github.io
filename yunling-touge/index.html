@@ -8,9 +8,9 @@
 <meta property="og:description" content="點開就能玩的山道賽車，40 條賽道，和朋友線上同場對戰。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Saira+Extra+Condensed:ital,wght@0,700;1,800&display=swap">
-<link rel="stylesheet" href="css/base.css?v=45">
-<link rel="stylesheet" href="css/screens.css?v=45">
-<link rel="stylesheet" href="css/hud.css?v=45">
+<link rel="stylesheet" href="css/base.css?v=46">
+<link rel="stylesheet" href="css/screens.css?v=46">
+<link rel="stylesheet" href="css/hud.css?v=46">
 </head>
 <body>
 <canvas id="view" aria-label="賽車畫面"></canvas>
@@ -74,6 +74,11 @@
     <p class="err" id="netErr" role="alert"></p>
   </div>
   <footer><button class="btn primary" id="netGo" hidden>建立房間</button></footer>
+</dialog>
+
+<dialog class="sheet" id="logs" aria-labelledby="lgT">
+  <header><button class="back" id="lgX" aria-label="返回"></button><h2 id="lgT">比賽紀錄</h2></header>
+  <div class="body"><p id="lgNone">還沒有紀錄。跑完一場有對手的比賽就會自動記下。</p><div id="lgBody"><section><h3>最近一場</h3><p id="lgLast"></p><h3>您覺得對手如何</h3><div class="seg grid" id="lgFeel"></div><p class="hintLine" id="lgFx" role="status"></p></section><section><h3>輸出給 Claude</h3><p class="hintLine">複製最近 10 場，貼到對話裡就能依數據調整對手。</p><button class="btn primary" id="lgCopy">複製紀錄</button><textarea id="lgOut" rows="7" readonly hidden></textarea></section><section><h3>最近 20 場</h3><ol id="lgList"></ol></section></div></div>
 </dialog>
 
 <dialog class="sheet" id="riders" aria-labelledby="hRv">
@@ -179,6 +184,7 @@
   <button id="pz" aria-label="暫停"></button>
   <div id="tr" class="sm"></div>
   <div id="turn" class="sm" hidden></div>
+  <div id="notes" hidden aria-hidden="true"></div>
   <div id="lights" hidden><i></i><i></i><i></i></div>
   <div id="trk" hidden><div id="tkM" aria-hidden="true"></div><div><span id="tkK"></span><b id="tkN"></b><span id="tkP"></span></div></div>
   <div id="coach" role="status" hidden></div>
@@ -215,41 +221,43 @@
 
 <script src="lib/three.min.js"></script>
 <script src="lib/mqtt.min.js"></script>
-<script src="js/relay.js?v=45"></script>
+<script src="js/relay.js?v=46"></script>
 <script src="lib/gltf.min.js"></script>
-<script src="js/core.js?v=45"></script>
-<script src="js/circuits.js?v=45"></script>
-<script src="js/track.js?v=45"></script>
-<script src="js/physics.js?v=45"></script>
-<script src="js/rivals.js?v=45"></script>
-<script src="js/sim.js?v=45"></script>
-<script src="js/audio.js?v=45"></script>
-<script src="js/music.js?v=45"></script>
-<script src="js/texture.js?v=45"></script>
-<script src="js/scene.js?v=45"></script>
-<script src="js/builder.js?v=45"></script>
-<script src="js/tour.js?v=45"></script>
-<script src="js/lmk2.js?v=45"></script>
-<script src="js/lmk3.js?v=45"></script>
-<script src="js/thru.js?v=45"></script>
-<script src="js/world.js?v=45"></script>
-<script src="js/env.js?v=45"></script>
-<script src="js/input.js?v=45"></script>
-<script src="js/simux.js?v=45"></script>
-<script src="js/race.js?v=45"></script>
-<script src="js/post.js?v=45"></script>
-<script src="js/render.js?v=45"></script>
-<script src="js/speed.js?v=45"></script>
-<script src="js/fx.js?v=45"></script>
-<script src="js/cabin.js?v=45"></script>
-<script src="js/driver.js?v=45"></script>
-<script src="js/watch.js?v=45"></script>
-<script src="js/ui.js?v=45"></script>
-<script src="js/riders.js?v=45"></script>
-<script src="js/school.js?v=45"></script>
-<script src="js/power.js?v=45"></script>
-<script src="js/net.js?v=45"></script>
+<script src="js/core.js?v=46"></script>
+<script src="js/circuits.js?v=46"></script>
+<script src="js/track.js?v=46"></script>
+<script src="js/physics.js?v=46"></script>
+<script src="js/rivals.js?v=46"></script>
+<script src="js/sim.js?v=46"></script>
+<script src="js/audio.js?v=46"></script>
+<script src="js/music.js?v=46"></script>
+<script src="js/texture.js?v=46"></script>
+<script src="js/scene.js?v=46"></script>
+<script src="js/builder.js?v=46"></script>
+<script src="js/tour.js?v=46"></script>
+<script src="js/lmk2.js?v=46"></script>
+<script src="js/lmk3.js?v=46"></script>
+<script src="js/thru.js?v=46"></script>
+<script src="js/lmk4.js?v=46"></script>
+<script src="js/world.js?v=46"></script>
+<script src="js/env.js?v=46"></script>
+<script src="js/input.js?v=46"></script>
+<script src="js/simux.js?v=46"></script>
+<script src="js/racelog.js?v=46"></script>
+<script src="js/race.js?v=46"></script>
+<script src="js/post.js?v=46"></script>
+<script src="js/render.js?v=46"></script>
+<script src="js/speed.js?v=46"></script>
+<script src="js/fx.js?v=46"></script>
+<script src="js/cabin.js?v=46"></script>
+<script src="js/driver.js?v=46"></script>
+<script src="js/watch.js?v=46"></script>
+<script src="js/ui.js?v=46"></script>
+<script src="js/riders.js?v=46"></script>
+<script src="js/school.js?v=46"></script>
+<script src="js/power.js?v=46"></script>
+<script src="js/net.js?v=46"></script>
 <script src="lib/qr.min.js"></script>
-<script src="js/padlink.js?v=45"></script>
+<script src="js/padlink.js?v=46"></script>
 </body>
 </html>

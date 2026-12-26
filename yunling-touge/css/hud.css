@@ -152,3 +152,14 @@
 @media (pointer:coarse) and (max-aspect-ratio:3/4){#hud:not(.school) #simp #spP,#hud:not(.school) #simp #spL{display:none}#hud:not(.school) #simp{left:14px;bottom:calc(158px + env(safe-area-inset-bottom));transform:scale(.7);transform-origin:0 100%;background:#0a2a2b99}#hud:not(.school) #simp #spQ{left:calc(100% + 10px);right:auto;bottom:34%;margin:0;max-width:none}}
 #pData dt{padding-right:10px}
 #rear{white-space:nowrap}
+
+/* 第一視角：車內已有儀表和導航，畫面上只留名次與路書 */
+#hud.cabin #map,#hud.cabin #omap{display:none}
+#notes{left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);display:flex;gap:4px;text-shadow:none;pointer-events:none}#notes[hidden]{display:none}
+#notes>div{width:62px;background:#0c1214d9;border-radius:6px;padding:5px 4px 4px;text-align:center;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;align-self:start}#notes>div.f{width:92px;padding:7px 6px 6px}
+#notes svg{width:26px;fill:none;stroke:var(--c);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}#notes .f svg{width:42px}#notes b{font:900 20px/1 var(--num);color:var(--c)}#notes .f b{font-size:34px}#notes i{grid-column:1/-1;font:700 12px/1.3 var(--num);color:#dfe8e6}#notes .f i{font-size:15px}
+#hud.cabin #msg.mini,#hud.cabin #poi{margin-top:44px}
+@media (max-width:700px),(max-height:480px){#notes>div{width:48px}#notes>div.f{width:74px}#notes svg{width:20px}#notes .f svg{width:32px}#notes b{font-size:16px}#notes .f b{font-size:27px}#notes i{font-size:11px}#notes .f i{font-size:13px}}
+@media (max-aspect-ratio:3/4){#notes{top:calc(env(safe-area-inset-top) + 122px)}}
+
+@media (max-aspect-ratio:3/4){#hud.cabin #tr{display:none}#hud.cabin #notes{top:calc(env(safe-area-inset-top) + 92px)}#hud.cabin #rear{left:50%;top:calc(env(safe-area-inset-top) + 172px)}#hud.cabin #msg.mini,#hud.cabin #poi{top:calc(env(safe-area-inset-top) + 200px);margin:0}}
