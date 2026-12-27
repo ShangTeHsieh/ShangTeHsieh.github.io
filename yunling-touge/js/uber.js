@@ -29,3 +29,5 @@ const UB=(()=>{
   let sm=null;const shared=()=>sm||(sm=plain());
   const mesh=(g,m,sh=false)=>{const o=new T.Mesh(g,m);o.castShadow=sh;if(m.userData.tick)o.onBeforeRender=m.userData.tick;return o};
   return{merge,meshes,wire,plain,shared,mesh}})();
+/* 半透明的雙面材質預設會畫兩次，而且每次都重新決定著色器；一律改成一次畫完 */
+Object.defineProperty(T.Material.prototype,'forceSinglePass',{get(){return true},set(){}});

@@ -1,7 +1,7 @@
 /* ── 4. 3D 場景：燈光、影子、天空、車輛 ── */
 if(!T){$('go').firstChild.textContent='載入失敗，請重新整理';throw Error('three')}
 let gl;try{gl=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})}catch(e){$('go').firstChild.textContent='瀏覽器不支援 3D';throw e}
-gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
+gl.debug.checkShaderErrors=false;/* 除錯檢查會拖慢載入 */gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.25,1600);
 scene.fog=new T.Fog(0xf6c3a4,70,560);
 const hemi=new T.HemisphereLight(0xffe6d2,0x3c6a5e,2.1),wGroup=new T.Group();scene.add(hemi,wGroup);
@@ -186,7 +186,7 @@ let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const o
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;
     if((pt+=dt)>.03){pt=0;puffAt(g)}}else prev=null;
-  for(const p of puffs){p.t-=dt*1.2;p.m.visible=p.t>0;if(p.t>0){p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.g?.6+(1-p.t)*p.g:.16);p.m.material.opacity=p.t*.6}} }
+  for(const p of puffs){p.t-=dt*1.2;p.m.matrixWorldAutoUpdate=p.m.visible=p.t>0;if(p.t>0){p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.g?.6+(1-p.t)*p.g:.16);p.m.material.opacity=p.t*.6}} }
 /* 影子：每台車用一個簡化模型投影子就好；後照鏡沿用主畫面剛算好的影子，不必重算 */
 {const S=gl.shadowMap,R0=S.render;S.render=function(L,s,c){if(!L.length)return;if(typeof mCam!=='undefined'&&c===mCam&&sun.shadow.map)return;const on=[];for(const q of CARS)if(q.shp&&!q.ghost&&q.g.visible){q.shp.geometry=q===CARS[0]&&typeof CBN!=='undefined'&&CBN.on?q.shC:q.shF;q.shp.visible=true;on.push(q.shp)}
   try{R0.call(this,L,s,c)}finally{for(const o of on)o.visible=false}}}

@@ -40,10 +40,10 @@ const STR=(()=>{const n=64,G=new T.BufferGeometry(),A=new Float32Array(n*6),C=ne
     G.attributes.position.needsUpdate=G.attributes.color.needsUpdate=true}})();
 let ruV=-1;function rush(){const v=still||state!=='race'?0:Math.min(1,clamp((me.v-24)/40,0,.8)+(me.on?.4:0)),q=Math.round(v*20)/20;if(q!==ruV){ruV=q;$('rush').style.opacity=q}$('rush').classList.toggle('n',!!me.on)}
 /* 後照鏡：朝後方再畫一次到貼圖，左右翻轉後貼回畫面上方 */
-const mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
-mG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mS.add(new T.Mesh(mG,new T.MeshBasicMaterial({map:mRT.texture,fog:false,depthTest:false})));let mN=0;
+const mU={map:{value:null},raw:{value:1}},mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),/* 後照鏡的輸出格式和主畫面一致，材質就不必每次切換著色器（精細畫質另有後製，用原本的格式） */mRX=(()=>{const r=new T.WebGLRenderTarget(640,178);r.isXRRenderTarget=true;r.texture.colorSpace=T.SRGBColorSpace;return r})(),mirMat=(dt=true)=>new T.ShaderMaterial({uniforms:mU,depthTest:dt,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;uniform float raw;varying vec2 v;void main(){vec4 c=texture2D(map,v);gl_FragColor=c;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\nif(raw>.5)gl_FragColor=c;}'}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
+mG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mS.add(new T.Mesh(mG,mirMat(false)));let mN=0;
 function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')return;const r=at(me.s),P=g.position,A=me.sim?r.a+me.h-me.slip*.5:r.a+me.d*.5+me.slip*.3;
-  if(mN++%([6,4,2,fxs().mir][qual()]+eco()*2)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);/* 後照鏡只畫車尾後面 260 公尺內、看得出來的東西；草和觀眾在小鏡子裡看不到 */const H=[];if(world&&qual()<3)for(const[m,q]of world.userData.chunks)if(m.visible){const d=dS(q-me.s);if(d>45||d<-260||m.userData.grass||m.userData.people||m.userData.near){m.visible=false;H.push(m)}}gl.setRenderTarget(mRT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;for(const m of H)m.visible=true;sL.visible=s}
+  if(mN++%([6,4,2,fxs().mir][qual()]+eco()*2)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);/* 後照鏡只畫車尾後面 260 公尺內、看得出來的東西；草和觀眾在小鏡子裡看不到 */const H=[];if(world&&qual()<3)for(const[m,q]of world.userData.chunks)if(m.visible){const d=dS(q-me.s);if(d>45||d<-260||m.userData.grass||m.userData.people||m.userData.near){m.visible=false;H.push(m)}}const RT=POST.on()?mRT:mRX;mU.map.value=RT.texture;mU.raw.value=RT===mRX?1:0;gl.setRenderTarget(RT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;for(const m of H)m.visible=true;sL.visible=s}
   if(CBN.on&&CBN.mir)return;/* 立體駕駛艙直接照在車內後視鏡 */
   gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,szW,szH);gl.autoClear=true}
 /* 高大的車：鏡頭拉遠、抬高 */const CAMK={truck:[1.7,1.95],pickup:[1.14,1.3]};
@@ -69,7 +69,7 @@ const FM=[],HID=[];let ckL=null,ckW=0;function cockpit(){const on=opt.view===2&&
   $('ckWheel').setAttribute('transform','translate(800 820) scale(.72) rotate('+((me.d||0)*135).toFixed(1)+')');const n=Math.round((me.rpm||0)*12)-2;
   ckL.forEach((c,i)=>c.setAttribute('fill',i<n?(i<5?'#3ddc84':i<8?'#ffd23f':'#ff3b30'):'#26282c'));$('ckGear').textContent=gearTx(me);$('ckSpd').textContent=Math.round(me.v*3.6)}
 /* 實際畫質：設定為上限，跑不動時自動往下降一級；調整畫質設定會重新開始判斷 */
-let slow=0,fA=0,fN=0,fW=0;var actT=0,lowBat=false;
+var redraw=1;let slow=0,fA=0,fN=0,fW=0;var actT=0,lowBat=false;
 function qual(){return Math.max(0,opt.gfx-slow)}
 /* 瀏覽器實際使用的顯示卡：用內顯或軟體模擬時給提示 */
 const GPU=(()=>{let n='';try{const x=gl.getContext(),e=x.getExtension('WEBGL_debug_renderer_info');n=String(x.getParameter(e?e.UNMASKED_RENDERER_WEBGL:x.RENDERER)||'')}catch{}const soft=/swiftshader|basic render|llvmpipe|software/i.test(n),igpu=/intel|radeon\(?(tm|™)?\)? (graphics|vega)|uhd|iris/i.test(n)&&!/arc|\brx ?\d/i.test(n);const m=n.match(/(NVIDIA|AMD|Intel|Apple|Adreno|Mali|Radeon)[^,()]*(\([RTM™]+\)[^,(]*)*/i);return{n:soft?'軟體模擬（沒有用到顯示卡）':(m?m[0]:n||'無法辨識').replace(/ANGLE \(|Direct3D.*|\((R|TM)\)| vs_.*/gi,'').trim(),soft,igpu}})();
@@ -81,7 +81,7 @@ function watchFps(dt,t){if(document.hidden||state==='pause'||dt<=0||capFps()&&ca
   if(a<=.0245){fBad=0;return}if(++fBad<2||window.noAuto)return;fBad=0;if(opt.gfx===3){if(fLock)return;if(!fxi)fA0=a;if(fxi<FXS.length-1){fxi+=a>.045&&fxi<2?2:1;size()}else{fLock=true;/* 降了解析度也沒變快，代表不是顯示卡的問題（例如省電模式鎖 30 格），還原畫質 */if(a>fA0*.9){fxi=0;size()}}}else if(qual()>0){slow++;size()}fW=0}
 let szW=0,szH=0;
 /* 0 極速：解析度降到 6 成、沒有影子和後照鏡；1 省電：原解析度、沒有影子 */
-function size(){const Q=qual(),sh=Q>1&&eco()<2;if(sun.castShadow!==sh)sun.castShadow=sh;{const n=eco()?1024:Q>2?fxs().sh:1280;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}if(Q<3&&typeof POST!=='undefined')POST.free()}gl.setPixelRatio(Q>2?Math.min(devicePixelRatio,2,Math.sqrt(fxs().px/(innerWidth*innerHeight))):Q?Math.min(devicePixelRatio,[1,1,[1.5,1.25,1][eco()]][Q]):.6);szW=innerWidth;szH=innerHeight;gl.setSize(szW,szH,false);cam.aspect=innerWidth/innerHeight;omOn=getComputedStyle($('omap')).display!=='none';if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
+function size(){redraw=1;const Q=qual(),sh=Q>1&&eco()<2;if(sun.castShadow!==sh)sun.castShadow=sh;{const n=eco()?1024:Q>2?fxs().sh:1280;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}if(Q<3&&typeof POST!=='undefined')POST.free()}gl.setPixelRatio(Q>2?Math.min(devicePixelRatio,2,Math.sqrt(fxs().px/(innerWidth*innerHeight))):Q?Math.min(devicePixelRatio,[1,1,[1.5,1.25,1][eco()]][Q]):.6);szW=innerWidth;szH=innerHeight;gl.setSize(szW,szH,false);cam.aspect=innerWidth/innerHeight;omOn=getComputedStyle($('omap')).display!=='none';if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
 let last=performance.now(),acc=0;const H=1/120;
 /* 省電：手機最高每秒 60 格（120Hz 螢幕不多畫），選單和暫停時 30 格；「最省」全程 30 格 */
 function eco(){return touchOn?Math.max(opt.eco,lowBat?2:0):0}for(const n of['pointerdown','pointermove','keydown','touchstart','wheel'])addEventListener(n,()=>actT=performance.now(),{passive:true});/* 選單放著 20 秒沒碰，背景車展降到每秒 15 格 */const lazy=()=>state==='menu'&&performance.now()-actT>20000;
@@ -89,10 +89,11 @@ function capFps(){return lazy()?15:!touchOn?0:state==='menu'||state==='pause'||e
 /* 手機電量 20% 以下又沒在充電：自動用「最省」，充電後恢復（iPhone 不提供電量，維持使用者的設定） */
 navigator.getBattery?.().then(b=>{const f=()=>{const v=b.level<=.2&&!b.charging;if(v!==lowBat){lowBat=v;fW=0;size()}};f();b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f)}).catch(()=>{});
 /* 賽後與暫停的省電：完賽後約 4.6 秒畫面慢慢停住，之後不再運算、不再繪圖，聲音引擎也休息；暫停時每秒只補畫兩張 */
-let endT=0,idleT=0,acNap=false;
+let endT=0,idleT=0,acNap=false,covT=0;
+/* 設定、選賽道等頁面蓋住畫面時，後面的 3D 停住，每秒只補一張（車庫要看車，照常畫） */const covered=dt=>{if(state!=='menu'||!document.querySelector('dialog[open]:not(#garage)')){covT=0;return false}covT+=dt;if(redraw||covT>1){covT=0;return false}return true};
 function resting(dt){if(state==='end'){endT+=dt;idleT=9}else{endT=0;idleT=state==='pause'?idleT+dt:0}
   const nap=state==='end'&&endT>6;if(ac&&nap!==acNap){acNap=nap;(nap?ac.suspend():ac.resume())?.catch?.(()=>{})}
   return state==='end'?endT>4.6:state==='pause'&&idleT>1&&!(idleT%.5<dt)}
 const easeEnd=()=>state==='end'&&opt.mode!=='net'?clamp((4.6-endT)/1.8,0,1):1;
 function loop(t){ requestAnimationFrame(loop);const cf=capFps();if(cf&&t-last<1000/cf-4)return;const dt=clamp((t-last)/1000,0,.1);last=t;/* 手機轉向或網址列收合後，瀏覽器有時不會通知尺寸變了 */let redo=false;if(innerWidth!==szW||innerHeight!==szH){size();redo=true}const rest=resting(dt);readInput();if(SCH.on)SCH.frame();netFrame(t);watchFps(dt,t);
-  const ez=easeEnd();acc+=SCH.on?dt*SCH.ts:dt*ez;while(acc>=H){tick(H);acc-=H}if(rest&&!redo&&PWR.back!==1)return;PWR.back=0;frame(state==='pause'?0:dt*ez,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }
+  const ez=easeEnd();acc+=SCH.on?dt*SCH.ts:dt*ez;const cov=covered(dt);if(cov)acc=0;while(acc>=H){tick(H);acc-=H}if((rest||cov)&&!redo&&!redraw&&PWR.back!==1)return;PWR.back=0;redraw=0;frame(state==='pause'?0:dt*ez,t);if(state!=='menu'&&state!=='watch')hud(dt);sound() }
