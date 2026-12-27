@@ -109,7 +109,7 @@ function depart(){if(opt.mode==='net')return openNet();if(opt.mode==='gp'){close
   if(opt.mode==='ghost'){if(txt){const g=decode(txt);if(!g){if(!$('modes').open)openSheet('modes');$('codeMsg').textContent='讀不到挑戰碼，請把朋友傳來的整段訊息完整貼上。';return}ghost=g;$('codeIn').value=''}
     if(!ghost){if(!$('modes').open)openSheet('modes');$('codeMsg').textContent='請先貼上朋友的挑戰碼。';$('codeIn').focus();return}}
   $('codeMsg').textContent='';
-  if(!opt.met&&!opt.learned){opt.met=true;save();closeAll();return show({title:'第一次上路？',text:'教學約一分鐘，會帶您練過油門、煞車、甩尾和氮氣。',buttons:[['先看教學',()=>startLesson()],['直接比賽',()=>{runTrack=pickTrack();start()}],['返回',closeAll]]})}
+  if(!opt.met&&!opt.learned){opt.met=true;save();closeAll();return show({title:'第一次玩嗎？',text:'從怎麼按開始教，畫面會停下來等您，約五分鐘。',buttons:[['教我怎麼玩',()=>startLesson(0)],['直接比賽',()=>{runTrack=pickTrack();start()}],['返回',closeAll]]})}
   runTrack=pickTrack();start()}
 $('copy').onclick=async()=>{opt.name=$('nick').value.trim().slice(0,8);save();const m=(opt.name||'朋友')+' 在雲嶺疾走的「'+SCENES[scn].n+'」跑出 '+fmt(time)+'，在「比賽模式」選「挑戰朋友」，貼上這段來追我：\n'+encode(),o=$('codeOut');o.value=m;o.hidden=false;try{await navigator.clipboard.writeText(m);$('copy').textContent='已複製，可貼到 LINE'}catch{o.focus();o.select();$('copy').textContent='請複製下方文字'}};
 $('go').onclick=$('mGo').onclick=depart;$('learn').onclick=()=>SCH.open();$('pz').onclick=pause;

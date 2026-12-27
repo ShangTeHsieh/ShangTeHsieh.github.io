@@ -160,3 +160,16 @@
 /* 觸控按鈕大小與左右對調：整組縮放或鏡像，按鈕上的字再翻回來 */
 #touch.bs #pads{transform:scale(.84);transform-origin:100% 100%}#touch.bl #pads{transform:scale(1.13);transform-origin:100% 100%}
 #touch.lefty #pads{right:auto;left:0;transform:scaleX(-1);transform-origin:50% 100%}#touch.lefty.bs #pads{transform:scale(-.84,.84);transform-origin:42% 100%}#touch.lefty.bl #pads{transform:scale(-1.13,1.13);transform-origin:56% 100%}#touch.lefty #pads button{transform:scaleX(-1)}#touch.lefty #wheel{left:auto;right:0}
+
+/* 新手教學：變暗、發亮、手指、說明卡 */
+#tc{position:absolute;inset:0;z-index:6;pointer-events:none;text-shadow:none;font-family:var(--ui)}#tc[hidden]{display:none}#tcD{position:absolute;inset:0;width:100%;height:100%}
+#tcR{position:absolute}#tcR svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}#tcR circle{fill:none;stroke:var(--gold);stroke-width:7;stroke-dasharray:289;stroke-dashoffset:var(--p,289)}#tcR::before{content:"";position:absolute;inset:3px;border-radius:50%;border:4px solid var(--gold);animation:tcR 1s infinite}@keyframes tcR{to{transform:scale(1.28);opacity:0}}
+#tcF{position:absolute;width:58px;height:78px;filter:drop-shadow(0 3px 6px #000a)}#tcF.p{animation:tcP 1.1s infinite ease-in-out}#tcF.r{animation:tcRt 1.5s infinite ease-in-out}#tcF.l{animation:tcLt 1.5s infinite ease-in-out}
+@keyframes tcP{0%,100%{transform:translate(12px,22px)}45%,75%{transform:none}}@keyframes tcRt{0%{transform:translateX(-20px)}60%,85%{transform:translateX(44px)}100%{transform:translateX(44px);opacity:0}}@keyframes tcLt{0%{transform:translateX(20px)}60%,85%{transform:translateX(-44px)}100%{transform:translateX(-44px);opacity:0}}
+#tcC{position:absolute;left:50%;top:74px;transform:translateX(-50%);box-sizing:border-box;width:min(520px,calc(100vw - 28px));background:#0a2a2bf2;border-radius:10px;padding:12px 18px;text-align:center;color:var(--fog)}
+#tcC small{display:block;font-size:15px;color:var(--mute)}#tcC b{display:block;font-size:28px;line-height:1.3;font-weight:900;margin:2px 0}#tcC p{margin:2px 0 4px;font-size:20px;line-height:1.5}#tcC p[hidden]{display:none}
+#tcC #tcGo{pointer-events:auto;width:100%;min-height:60px;margin:12px 0 6px;font-size:24px}#tcC #tcGo[hidden]{display:none}#tcC div{display:flex;justify-content:space-between}#tcC div button{pointer-events:auto;background:none;border:0;color:var(--mute);font:700 15px var(--ui);padding:10px 8px;min-height:44px}
+#tcC.tcB{top:50%;transform:translate(-50%,-50%);padding:22px 22px 10px}#tcC.tcB b{font-size:32px}
+@media (max-height:480px){#tcC{top:6px;width:min(440px,52vw);padding:6px 14px}#tcC b{font-size:22px}#tcC p{font-size:16px}#tcC div button{min-height:36px;padding:4px 8px}#tcC.tcB{width:min(520px,70vw);padding:12px 18px 6px}#tcC.tcB b{font-size:26px}#tcC #tcGo{min-height:50px;margin:6px 0 2px}}
+@media (pointer:coarse){#tc~#caps{display:none}}
+#hud.teach #turn,#hud.teach #omap{display:none}
