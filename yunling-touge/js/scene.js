@@ -91,15 +91,15 @@ function livery(c,M){const W=1024,[z0,z1]=M.spec.len||[-2.2,2.2],HT=M.spec.ht||1
   const tx=cv=>{const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};return{side:tx(cs),top:tx(ct),z:new T.Vector2(z0,z1),ht:HT}}
 /* 泥巴：uDirt 0~1，越下面越髒，顏色跟著路面 */
 const DIRTC={value:new T.Color(0x6a5238)};
-function liveryMat(base,L,node,D){const m=base.clone();const T0=node.userData.T0??={s:node.scale.x,p:node.position.clone()},sc=T0.s,tr=T0.p;D??={value:0};
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z},uDirt:D,uCab:D.cab??={value:-99},uDC:DIRTC,uHT:{value:L.ht}});
+function liveryMat(base,L,node,D,ub){const m=base.clone();const T0=ub?{s:1,p:new T.Vector3()}:node.userData.T0??={s:node.scale.x,p:node.position.clone()},sc=T0.s,tr=T0.p;D??={value:0};
+  const F=sh=>{Object.assign(sh.uniforms,{uSide:{value:L.side},uTop:{value:L.top},uS:{value:sc},uT:{value:tr},uZ:{value:L.z},uDirt:D,uCab:D.cab??={value:-99},uDC:DIRTC,uHT:{value:L.ht}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uS;uniform vec3 uT;varying vec3 vCP;varying vec3 vCN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCP=position*uS+uT;vCN=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs3(i),hs3(i+vec3(1,0,0)),f.x),mix(hs3(i+vec3(0,1,0)),hs3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs3(i+vec3(0,0,1)),hs3(i+vec3(1,0,1)),f.x),mix(hs3(i+vec3(0,1,1)),hs3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nuniform float uDirt,uCab,uHT;uniform vec3 uDC;uniform sampler2D uSide;uniform sampler2D uTop;uniform vec2 uZ;varying vec3 vCP;varying vec3 vCN;').replace('#include <color_fragment>',`#include <color_fragment>
-{/* 駕駛艙視角：座艙範圍內的車身蓋板不畫，免得擋住內裝 */if(uCab>-50.&&vCP.z<uCab&&abs(vCP.x)<.835)discard;vec3 n=normalize(vCN);float zs=(vCP.z-uZ.x)/(uZ.y-uZ.x);float ws=smoothstep(.3,.65,abs(n.x)),wt=smoothstep(.35,.75,n.y);
+{/* 駕駛艙視角：座艙範圍內的車身蓋板不畫，免得擋住內裝 */BACKif(PAINT&&uCab>-50.&&vCP.z<uCab&&abs(vCP.x)<.835)discard;vec3 n=normalize(vCN);float zs=(vCP.z-uZ.x)/(uZ.y-uZ.x);float ws=smoothstep(.3,.65,abs(n.x)),wt=smoothstep(.35,.75,n.y);
 vec4 a=texture2D(uSide,vec2(vCP.x<0.?zs:1.-zs,clamp(vCP.y/uHT,0.,1.)));vec4 b=texture2D(uTop,vec2(vCP.x*.5+.5,zs));
-float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));
-if(uDirt>0.){float nz=vn(vCP*vec3(5.,8.,5.))*.6+vn(vCP*vec3(21.,29.,21.))*.4;float h=(1.-smoothstep(.2+.42*uDirt,.5+.5*uDirt,vCP.y+(nz-.5)*.3))*min(1.,uDirt*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,uDC*(.75+.5*nz),clamp(h*(.6+.45*nz),0.,.88));}}`)};
-  m.customProgramCacheKey=()=>'livery';return m}
+float sw=ws/(ws+wt+1e-4);vec4 L=mix(b,a,sw);if(PAINT)diffuseColor.rgb=mix(diffuseColor.rgb,L.rgb,L.a*max(ws,wt));
+if(PAINT&&uDirt>0.){float nz=vn(vCP*vec3(5.,8.,5.))*.6+vn(vCP*vec3(21.,29.,21.))*.4;float h=(1.-smoothstep(.2+.42*uDirt,.5+.5*uDirt,vCP.y+(nz-.5)*.3))*min(1.,uDirt*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,uDC*(.75+.5*nz),clamp(h*(.6+.45*nz),0.,.88));}}`.replace('BACK',ub?'if(vPn>.5&&!gl_FrontFacing)discard;':'').replaceAll('PAINT',ub?'vPn>.5':'true'))};
+  if(ub){m.color.set(0xffffff);return UB.wire(m,ub.pal,ub.em,'livery',F)}m.onBeforeCompile=F;m.customProgramCacheKey=()=>'livery';return m}
 /* 煞車碟盤：打孔、劃線，重煞時燒紅；胎壁：品牌字、尺寸標示（虛構品牌） */
 const ringGeo=(a,b,n=64)=>{const g=new T.RingGeometry(a,b,n,1),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);u.setXY(i,.5+x/(2*b),.5+y/(2*b))}return g.rotateY(Math.PI/2)};
 const wheelTex=(n,fn)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.translate(n/2,n/2);fn(x,n/2);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
@@ -123,7 +123,30 @@ function setKind(c,k){if(!CARTYPES[k])k='fr';c.kind=k;if(MODELS[k])return useMod
     if(!M.tail)M.tail=new T.MeshStandardMaterial({color:0x5a0c08,emissive:0xff2410});MODELS[k]=M;for(const c of CARS)if(c.kind===k)useModel(c)},undefined,()=>{})}
 /* 換塗裝：車色、配色、樣式、車號 */
 function setLook(c,lk){c.paint=parseInt(lk.pc.slice(1),16);c.trim=parseInt(lk.tc.slice(1),16);c.liv={...c.liv,st:lk.st,n:lk.n};if(MODELS[c.kind])useModel(c)}
-function useModel(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;c.lvT?.forEach(t=>t.dispose());for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
+/* 合併後的零件，同車種共用一份：車身近／遠、玻璃、輪胎、輪框、影子用的簡化模型 */
+function uberOf(M){if(M.u)return M.u;const ID={Paint:1,TailLamp:2,Accent:3},f=o=>UB.meshes(o).map(m=>[m,m.material,ID[m.material.name]||0]),op=l=>l.filter(x=>x[1].name!=='Glass'),gl=l=>l.filter(x=>x[1].name==='Glass');
+  const FR=/^(Paint|HeadLamp|Accent)$/,n=f(M.car),l=f(M.carL),w=o=>o?UB.merge(o,f(o)):null,u={pf:UB.merge(M.car,n.filter(x=>FR.test(x[1].name))),pc:n.some(x=>x[1].name==='Carbon')?UB.merge(M.car,n.filter(x=>x[1].name==='Carbon')):null,pr:UB.merge(M.car,op(n).filter(x=>!FR.test(x[1].name)&&x[1].name!=='Carbon')),near:UB.merge(M.car,op(n)),far:UB.merge(M.carL,l),glass:null,glassM:n.find(x=>x[1].name==='Glass')?.[1]};
+  if(u.glassM)u.glass=UB.merge(M.car,gl(n));for(const k of['wheel','wheelR','wheelL','wheelRL','sp','spR','cal','calR'])u[k]=w(M[k]);
+  /* 影子：遠景車身＋四個簡化輪子 */const[zF,rF,zR,rR,TR]=M.spec.wh,G=new T.Group(),add=(o,x,y,z,r)=>{const q=o.clone();const h=new T.Group();h.position.set(x,y,z);h.rotation.y=r;h.add(q);G.add(h)};for(const m of[-1,1]){add(M.wheelL,m*TR,rF,zF,m<0?Math.PI:0);add(M.wheelRL,m*TR,rR,zR,m<0?Math.PI:0)}G.add(M.carL.clone());
+  const pos=L=>{const q=UB.merge(G,L);for(const a of['normal','aC','aM','aE'])q.deleteAttribute(a);return q},A=f(G);u.sF=pos(A);u.sC=pos(A.filter(x=>!/^(Glass|Seat|Trim)$/.test(x[1].name)));return M.u=u}
+const shpM=new T.MeshBasicMaterial({side:T.DoubleSide});
+function useModel(c){if(c.ghost)return useModel0(c);const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;const u=uberOf(M),mine=c===CARS[0];for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
+  c.lvT?.forEach(t=>t.dispose());c.um?.forEach(m=>m.dispose());const Lv=livery(c,M);c.lvT=[Lv.side,Lv.top];const tl=L.m={color:M.tail.color,emissive:M.tail.emissive,emissiveIntensity:1};
+  const pm=new T.MeshPhysicalMaterial({color:0xffffff,clearcoat:1,clearcoatRoughness:.04,side:T.DoubleSide}),ub={pal:[paint,tl.color,trim],em:{i:2,c:tl.emissive,v:()=>tl.emissiveIntensity}},bm=liveryMat(pm,Lv,null,c.dU??={value:0},ub);bm.name='Paint';c.um=[bm];
+  c.fl?.forEach((f,i)=>{const e=(M.spec.exh||[])[0],m=i?1:-1;f.position.set(e?m*e[0]:m*.3,e?e[1]:.4,(M.spec.len||[-2.1])[0]-.04);});
+  const body=new T.LOD(),hi=new T.Group(),nm=(q,m,n)=>{const o=UB.mesh(q,m);o.name=n;hi.add(o);return o};
+  if(mine){nm(u.pf,bm,'Paint');if(u.pc)nm(u.pc,bm,'Carbon');nm(u.pr,bm,'Rest')}else nm(u.near,bm,'Body');if(u.glass)nm(u.glass,u.gm??=(()=>{const m=UB.plain(null,{transparent:true,opacity:.62},'g');return m})(),'Glass');
+  body.addLevel(hi,0);const fo=UB.mesh(u.far,bm);fo.name=mine?'Rest':'Body';body.addLevel(fo,mine?60:16);g.add(body);c.mdl.push(body);
+  c.shF=u.sF;c.shC=u.sC;c.shp??=(()=>{const o=new T.Mesh(u.sF,shpM);o.castShadow=true;o.visible=false;o.userData.live=1;g.add(o);return o})();
+  const[zF,rF,zR,rR,TR]=M.spec.wh,W=UB.shared();
+  for(const[p,s]of wheels){const f=p.position.z>0,left=p.position.x<0,r=f?rF:rR;p.position.set((left?-1:1)*TR,r,f?zF:zR);s.clear();s.userData={};const l=new T.LOD(),near=new T.Group(),k=f?'wheel':'wheelR',hw=M[k].userData?.wd||.112;near.add(new T.Mesh(u[k],W));
+    if(M.sp){const sp=new T.Mesh(u[f?'sp':'spR'],W),bl=new T.Mesh((M.blG??={})[r]??=new T.CircleGeometry(.226*r/.335,32).rotateY(Math.PI/2),BLUR),dm=c.discM??=DISCM.clone(),dk=new T.Mesh(DISCG,dm),tx=new T.Mesh(SIDEG,SIDEM);bl.scale.setScalar(1.06);bl.position.x=hw*.985;bl.visible=false;dk.scale.setScalar(r/.335);dk.position.x=.045*hw/.112+.0145;tx.scale.set(1,r/.335,r/.335);tx.position.x=hw*1.103;
+      bl.material=BLURK[c.kind]??=(()=>{const m=BLUR.clone();m.color.set(0xffffff);M.sp.traverse(o=>{if(o.material?.name==='RimDark')m.color.copy(o.material.color).lerp(new T.Color(0xffffff),.16)});return m})();near.add(sp,bl,dk,tx);s.userData={sp,bl,disc:dm};
+      const cal=new T.Mesh(u[f?'cal':'calR'],W);if(left)cal.rotation.y=Math.PI;p.add(cal);c.mdl.push(cal);cal.userData.far=1}
+    l.addLevel(near,0);l.addLevel(new T.Mesh(u[f?'wheelL':'wheelRL'],W),mine?40:10);if(left)l.rotation.y=Math.PI;s.add(l)}
+  carGlow(c,M.spec.len||[-2.1,2.1]);if(typeof drvAdd==='function')drvAdd(c)}
+/* 影子對手（半透明）不合併，用原本的零件 */
+function useModel0(c){const{g,paint,trim,L,wheels,old}=c,M=MODELS[c.kind];if(!M)return;c.lvT?.forEach(t=>t.dispose());for(const o of old)g.remove(o);for(const o of c.mdl)o.parent?.remove(o);c.mdl=[];
   const ac2=new T.MeshStandardMaterial({color:trim,emissive:trim,emissiveIntensity:1.5,roughness:.3});ac2.name='Accent';
   const pm=new T.MeshPhysicalMaterial({color:paint,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.05}),tl=M.tail.clone();L.m=tl;
   const Lv=livery(c,M);c.lvT=[Lv.side,Lv.top];const pmN=liveryMat(pm,Lv,M.car,c.dU??={value:0}),pmF=liveryMat(pm,Lv,M.carL,c.dU);
@@ -164,3 +187,6 @@ let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const o
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;
     if((pt+=dt)>.03){pt=0;puffAt(g)}}else prev=null;
   for(const p of puffs){p.t-=dt*1.2;p.m.visible=p.t>0;if(p.t>0){p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.g?.6+(1-p.t)*p.g:.16);p.m.material.opacity=p.t*.6}} }
+/* 影子：每台車用一個簡化模型投影子就好；後照鏡沿用主畫面剛算好的影子，不必重算 */
+{const S=gl.shadowMap,R0=S.render;S.render=function(L,s,c){if(!L.length)return;if(typeof mCam!=='undefined'&&c===mCam&&sun.shadow.map)return;const on=[];for(const q of CARS)if(q.shp&&!q.ghost&&q.g.visible){q.shp.geometry=q===CARS[0]&&typeof CBN!=='undefined'&&CBN.on?q.shC:q.shF;q.shp.visible=true;on.push(q.shp)}
+  try{R0.call(this,L,s,c)}finally{for(const o of on)o.visible=false}}}

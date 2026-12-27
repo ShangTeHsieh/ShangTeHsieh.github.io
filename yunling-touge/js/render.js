@@ -1,35 +1,36 @@
 /* ── 7. 畫面更新 ── */
 const mx=$('map').getContext('2d'),ox=$('omap').getContext('2d');
-function hud(dt){ tips(dt);rearInfo();if(lesson)caps(state==='race');if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
-  const R=opt.mode==='race'||opt.mode==='endu'||opt.mode==='net'||opt.mode==='gp'&&!GP.q,Q=opt.mode==='gp'&&GP.q;$('lt').textContent=R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):Q?'排位賽':'剩餘秒數';
-  gs=opt.mode==='ghost'&&ghost?ghostAt(ghost,state==='count'?0:time):null;
-  $('left').textContent=R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Q?'1 圈':Math.ceil(left);$('tl').className=opt.mode==='time'&&left<10&&state==='race'?'low':'';$('time').textContent=opt.mode==='endu'&&state!=='menu'?'剩餘 '+fmt(Math.max(0,opt.endT*60-time)).replace(/\.\d+$/,'')+'　第 '+(cp+1)+' 圈':(LOOP&&LAPS>1?'圈 '+clamp(cp+1,1,LAPS)+'/'+LAPS+'　':'時間 ')+fmt(time)+(R&&rank>1&&order[rank-2]&&state==='race'?'　前車 '+((order[rank-2].s-me.s)/Math.max(me.v,15)).toFixed(1)+' 秒':'');
-  if(!touchOn){$('gNos').style.strokeDasharray=me.nos*100+' 200';$('gNos').setAttribute('class','n1'+(me.on?' on':''))}if(touchOn)$('tNos').style.setProperty('--n',Math.round(me.nos*100));
-  $('kmh').textContent=Math.round(me.v*3.6);if(!touchOn){$('gear').textContent=gearTx(me);const g=$('gRpm');g.style.strokeDasharray=clamp(me.rpm,.03,1)*100+' 200';g.setAttribute('class','g1'+(me.rpm>.9?' hot':''))}envHud();
-  const a=Math.abs(me.slip)*57.3;$('drift').textContent=me.draft?'尾流加速':a>8&&me.v>8?'甩尾 '+Math.round(a)+'°':'';
-  $('bMe').style.left=clamp(me.s/LEN,0,1)*100+'%';dots.forEach((d,i)=>{d.hidden=!foes[i];if(foes[i])d.style.left=clamp(foes[i].s/LEN,0,1)*100+'%'});
-  const tr=$('tr');if(R){const i=order.indexOf(me),sm=innerWidth<700||innerHeight<480||CBN.on,a=sm?1:3,sh=order.length<8&&!sm?order:order.slice(clamp(i-a,0,Math.max(0,order.length-2*a-1)),clamp(i-a,0,Math.max(0,order.length-2*a-1))+2*a+1);const sg=sh.map(c=>c.name+Math.round(c.s-me.s)).join();if(tr.dataset.g!==sg){tr.dataset.g=sg;tr.replaceChildren(...sh.map(c=>{const e=document.createElement('div'),d=c.s-me.s;e.className=c===me?'me':'';for(const t of[order.indexOf(c)+1,c===me?'您':c.name,c===me?'':(d>0?'+':'')+Math.round(d)]){const x=document.createElement('span');x.textContent=t;e.append(x)}return e}))}}
-  else{const b=opt.best[bk()];tr.dataset.g='';tr.textContent=opt.mode==='ghost'?'對手 '+fmt(ghost.t):'最佳 '+(b?fmt(b.t):'無')}
-  const t=bends.find(t=>t.s+t.l*.7>me.s),e=$('turn');e.hidden=!t||t.s-me.s>190;
+/* 介面省電：內容有變才寫進網頁；文字每秒最多更新 20 次，只有名牌位置每格跟著車走 */
+const TX=(e,t)=>{t=String(t);if(e.textContent!==t)e.textContent=t},HD=(e,h)=>{h=!!h;if(e.hidden!==h)e.hidden=h},LF=(e,v)=>{v=(v*100).toFixed(1)+'%';if(e._l!==v){e._l=v;e.style.left=v}};let hdT=0,omOn=true;
+function hud(dt){ if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';gs=opt.mode==='ghost'&&ghost?ghostAt(ghost,state==='count'?0:time):null;nameTags();miniMap();simHud(dt);if(SCH.on)schHud();
+  hdT+=dt;if(dt>0&&hdT<(touchOn?.049:.03)&&state==='race')return;dt=hdT;hdT=0;tips(dt);rearInfo();if(lesson)caps(state==='race');
+  const R=opt.mode==='race'||opt.mode==='endu'||opt.mode==='net'||opt.mode==='gp'&&!GP.q,Q=opt.mode==='gp'&&GP.q;TX($('lt'),R?'名次':opt.mode==='ghost'?'對手 '+(ghost?ghost.name:''):Q?'排位賽':'剩餘秒數');
+  TX($('left'),R?rank+' / '+(foes.length+1):gs?(me.s-gs.s>=0?'+':'')+Math.round(me.s-gs.s)+' m':Q?'1 圈':Math.ceil(left));{const k=opt.mode==='time'&&left<10&&state==='race'?'low':'',e=$('tl');if(e.className!==k)e.className=k}TX($('time'),opt.mode==='endu'&&state!=='menu'?'剩餘 '+fmt(Math.max(0,opt.endT*60-time)).replace(/\.\d+$/,'')+'　第 '+(cp+1)+' 圈':(LOOP&&LAPS>1?'圈 '+clamp(cp+1,1,LAPS)+'/'+LAPS+'　':'時間 ')+fmt(time)+(R&&rank>1&&order[rank-2]&&state==='race'?'　前車 '+((order[rank-2].s-me.s)/Math.max(me.v,15)).toFixed(1)+' 秒':''));
+  if(!touchOn){$('gNos').style.strokeDasharray=me.nos*100+' 200';$('gNos').setAttribute('class','n1'+(me.on?' on':''))}if(touchOn){const n=Math.round(me.nos*50)*2,e=$('tNos');if(e._n!==n){e._n=n;e.style.setProperty('--n',n)}}
+  TX($('kmh'),Math.round(me.v*3.6));if(!touchOn){TX($('gear'),gearTx(me));const g=$('gRpm');g.style.strokeDasharray=clamp(me.rpm,.03,1)*100+' 200';g.setAttribute('class','g1'+(me.rpm>.9?' hot':''))}envHud();
+  const a=Math.abs(me.slip)*57.3;TX($('drift'),me.draft?'尾流加速':a>8&&me.v>8?'甩尾 '+Math.round(a)+'°':'');
+  LF($('bMe'),clamp(me.s/LEN,0,1));dots.forEach((d,i)=>{HD(d,!foes[i]);if(foes[i])LF(d,clamp(foes[i].s/LEN,0,1))});
+  const tr=$('tr');if(R){const i=order.indexOf(me),sm=szW<700||szH<480||CBN.on,a=sm?1:3,sh=order.length<8&&!sm?order:order.slice(clamp(i-a,0,Math.max(0,order.length-2*a-1)),clamp(i-a,0,Math.max(0,order.length-2*a-1))+2*a+1);const sg=sh.map(c=>c.name+Math.round(c.s-me.s)).join();if(tr.dataset.g!==sg){tr.dataset.g=sg;tr.replaceChildren(...sh.map(c=>{const e=document.createElement('div'),d=c.s-me.s;e.className=c===me?'me':'';for(const t of[order.indexOf(c)+1,c===me?'您':c.name,c===me?'':(d>0?'+':'')+Math.round(d)]){const x=document.createElement('span');x.textContent=t;e.append(x)}return e}))}}
+  else{const b=opt.best[bk()];tr.dataset.g='';TX(tr,opt.mode==='ghost'?'對手 '+fmt(ghost.t):'最佳 '+(b?fmt(b.t):'無'))}
+  const t=bends.find(t=>t.s+t.l*.7>me.s),e=$('turn');HD(e,!t||t.s-me.s>190);
   if(!e.hidden){const sp=t.v*WS*(SIM.on?.76:1),d=Math.max(0,Math.round(t.s-me.s)),A=Math.abs(t.deg),v=Math.round(sp*.36)*10,x=(t.deg>0?1:0)+(A>120?'h':A>70?'s':'c')+v;
     if(e.dataset.x!==x){e.dataset.x=x;const i=document.createElement('i'),b=document.createElement('b');b.textContent=v;i.style.transform=t.deg<0?'scaleX(-1)':'';i.className=x.slice(1,2);e.replaceChildren(i,b);e.setAttribute('aria-label',(t.deg>0?'右':'左')+'彎，建議時速 '+v)}
-    e.className='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'')}
-  nameTags();miniMap();simHud(dt);if(SCH.on)schHud()}
+    const k='sm'+(me.v>sp*1.12+Math.max(0,d-25)*.2?' over':'');if(e.className!==k)e.className=k}}
 /* 近距離地圖：車頭永遠朝上，路線依前方彎道急緩變色，對手用箭頭加名次；下面另有整條賽道的全圖 */
 const FC=FOES.map(f=>'#'+f[1].toString(16).padStart(6,'0'));const bendC=v=>v<22?'#ff5a3c':v<36?'#f2b632':'#fff3e6';let omK='',omB=null,mmN=0;
-function miniMap(){if(mmN++%2&&state==='race')return;const r=at(me.s),ca0=Math.cos(r.a),sn=Math.sin(r.a),Z=.62,pt=s=>{const q=at(s),x=q.x-r.x,z=q.z-r.z;return[150-(x*ca0+z*sn)*Z,196-(z*ca0-x*sn)*Z]},a=LOOP?me.s-130:Math.max(-PRE,me.s-130),b=LOOP?me.s+440:Math.min(LEN,me.s+440);
+function miniMap(){if(mmN++%(touchOn?4:2)&&state==='race')return;const r=at(me.s),ca0=Math.cos(r.a),sn=Math.sin(r.a),Z=.62,pt=s=>{const q=at(s),x=q.x-r.x,z=q.z-r.z;return[150-(x*ca0+z*sn)*Z,196-(z*ca0-x*sn)*Z]},a=LOOP?me.s-130:Math.max(-PRE,me.s-130),b=LOOP?me.s+440:Math.min(LEN,me.s+440);
   mx.clearRect(0,0,300,300);mx.save();mx.beginPath();mx.arc(150,150,146,0,7);mx.clip();mx.lineJoin=mx.lineCap='round';mx.strokeStyle='#04191acc';mx.lineWidth=21;mx.beginPath();for(let s=a;s<b;s+=6)mx.lineTo(...pt(s));mx.stroke();
   mx.lineWidth=11;for(let s=a;s<b;s+=12){mx.strokeStyle=s<me.s?'#fff3e680':bendC(paceAt(s+6)*WS);mx.beginPath();mx.moveTo(...pt(s));mx.lineTo(...pt(s+6));mx.lineTo(...pt(s+13));mx.stroke()}
   const arrow=(c,col,z,t)=>{const[x,y]=pt(c.s),q=at(c.s).a-r.a;mx.save();mx.translate(x,y);mx.rotate(q);mx.fillStyle=col;mx.strokeStyle='#04191a';mx.lineWidth=4;mx.beginPath();mx.moveTo(0,-z*1.35);mx.lineTo(z,z);mx.lineTo(0,z*.55);mx.lineTo(-z,z);mx.closePath();mx.stroke();mx.fill();mx.restore();if(t){mx.font='800 22px sans-serif';mx.textAlign='center';mx.lineWidth=5;mx.strokeStyle='#04191a';mx.strokeText(t,x+22,y+8);mx.fillStyle='#fff';mx.fillText(t,x+22,y+8)}};
   for(const c of CPS)if(Math.abs(dS(c-me.s))<430){const[x,y]=pt(me.s+dS(c-me.s));mx.fillStyle='#f2b632';mx.fillRect(x-14,y-3,28,6)}
   foes.forEach((o,i)=>{const d=dS(o.s-me.s);if(Math.abs(d)<430)arrow({s:me.s+d},FC[i],12,order.indexOf(o)+1)});if(gs)arrow(gs,'#bff2ff',12);arrow(me,'#e8402a',16);mx.restore();
-  /* 全圖 */const k=CK+LEN;if(omK!==k){omK=k;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const p=[],L=LOOP||LEN;for(let s=0;s<=L;s+=L/220){const q=at(s);p.push([q.x,q.z]);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z)}const f=Math.min(260/(x1-x0||1),260/(z1-z0||1));omB={p,f:q=>[150-(q[0]-(x0+x1)/2)*f,150-(q[1]-(z0+z1)/2)*f]}}
+  if(!omOn&&!CBN.on)return;/* 全圖：手機上不顯示就不畫 */const k=CK+LEN;if(omK!==k){omK=k;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const p=[],L=LOOP||LEN;for(let s=0;s<=L;s+=L/220){const q=at(s);p.push([q.x,q.z]);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z)}const f=Math.min(260/(x1-x0||1),260/(z1-z0||1));omB={p,f:q=>[150-(q[0]-(x0+x1)/2)*f,150-(q[1]-(z0+z1)/2)*f]}}
   ox.clearRect(0,0,300,300);ox.lineJoin=ox.lineCap='round';for(const[c,w]of[['#04191acc',17],['#fff3e6',7]]){ox.strokeStyle=c;ox.lineWidth=w;ox.beginPath();omB.p.forEach(q=>ox.lineTo(...omB.f(q)));if(LOOP)ox.closePath();ox.stroke()}
   const od=(s,c,z)=>{const q=at(s),[x,y]=omB.f([q.x,q.z]);ox.fillStyle=c;ox.strokeStyle='#04191a';ox.lineWidth=4;ox.beginPath();ox.arc(x,y,z,0,7);ox.stroke();ox.fill()};od(LOOP?0:LEN,'#f2b632',8);foes.forEach((o,i)=>od(LOOP?wr(o.s):clamp(o.s,0,LEN),FC[i],9));od(LOOP?wr(me.s):clamp(me.s,0,LEN),'#e8402a',13)}
 /* 轉速錶刻度，以及輪胎、天氣小牌 */
 {let q='';for(let i=0;i<=8;i++){const a=(135+i*33.75)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);q+='<line x1="'+(100+c*82)+'" y1="'+(100+s*82)+'" x2="'+(100+c*74)+'" y2="'+(100+s*74)+'"/>';if(i%2===0)q+='<text x="'+(100+c*62)+'" y="'+(100+s*62)+'">'+i+'</text>'}$('gTick').innerHTML=q}
-function envHud(){const t=$('chT'),w=$('chW');t.hidden=!ENV.tyres;if(ENV.tyres){const p=Math.round(100-(me.tw||0)*100);t.lastChild.textContent='輪胎 '+p+'%';t.firstChild.style.setProperty('--p',p+'%');t.firstChild.style.setProperty('--c',p>55?'#7ee0a8':p>30?'#f2b632':'#ff5a3c')}
-  const x=(ENV.wx?ENV.rain>.35?'下雨':ENV.wet>.15?'路面濕':'乾地':'')+(ENV.dn&&ENV.night>.5?(ENV.wx?'・':'')+'夜間':'')+(me.pg<1?'　打滑':'');w.hidden=!x;if(w.textContent!==x)w.textContent=x}
+function envHud(){const t=$('chT'),w=$('chW');HD(t,!ENV.tyres);if(ENV.tyres){const p=Math.round(100-(me.tw||0)*100);TX(t.lastChild,'輪胎 '+p+'%');t.firstChild.style.setProperty('--p',p+'%');t.firstChild.style.setProperty('--c',p>55?'#7ee0a8':p>30?'#f2b632':'#ff5a3c')}
+  const x=(ENV.wx?ENV.rain>.35?'下雨':ENV.wet>.15?'路面濕':'乾地':'')+(ENV.dn&&ENV.night>.5?(ENV.wx?'・':'')+'夜間':'')+(me.pg<1?'　打滑':'');HD(w,!x);if(w.textContent!==x)w.textContent=x}
 /* 速度壓迫感：高速與噴氮氣時，畫面四周壓暗並拉出光紋 */
 /* 速度感：從身邊掠過的氣流線，固定在世界裡，車越快線越長、越明顯 */
 const STR=(()=>{const n=64,G=new T.BufferGeometry(),A=new Float32Array(n*6),C=new Float32Array(n*6),O=[];for(let i=0;i<n;i++)O.push({d:Math.random()*70-6,w:0,y:0,k:0});G.setAttribute('position',new T.BufferAttribute(A,3));G.setAttribute('color',new T.BufferAttribute(C,3));const m=new T.LineSegments(G,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));m.frustumCulled=false;m.visible=false;scene.add(m);
@@ -42,7 +43,7 @@ let ruV=-1;function rush(){const v=still||state!=='race'?0:Math.min(1,clamp((me.
 const mRT=new T.WebGLRenderTarget(640,178,{type:T.HalfFloatType}),mCam=new T.PerspectiveCamera(18,3.6,.4,1200),mS=new T.Scene(),mO=new T.OrthographicCamera(-1,1,1,-1,0,1),mG=new T.PlaneGeometry(2,2);
 mG.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mS.add(new T.Mesh(mG,new T.MeshBasicMaterial({map:mRT.texture,fog:false,depthTest:false})));let mN=0;
 function mirror(g){if(!mirR||state==='end'||state==='menu'||state==='watch')return;const r=at(me.s),P=g.position,A=me.sim?r.a+me.h-me.slip*.5:r.a+me.d*.5+me.slip*.3;
-  if(mN++%([6,4,2,fxs().mir][qual()]+eco()*2)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);gl.setRenderTarget(mRT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;sL.visible=s}
+  if(mN++%([6,4,2,fxs().mir][qual()]+eco()*2)===0){const v=g.visible,s=sL.visible;g.visible=sL.visible=false;mCam.position.set(P.x,P.y+1.5,P.z);mCam.lookAt(P.x+Math.sin(A)*20,P.y+1.1+r.g*20,P.z-Math.cos(A)*20);sky.position.copy(mCam.position);/* 後照鏡只畫車尾後面 260 公尺內、看得出來的東西；草和觀眾在小鏡子裡看不到 */const H=[];if(world&&qual()<3)for(const[m,q]of world.userData.chunks)if(m.visible){const d=dS(q-me.s);if(d>45||d<-260||m.userData.grass||m.userData.people||m.userData.near){m.visible=false;H.push(m)}}gl.setRenderTarget(mRT);gl.render(scene,mCam);gl.setRenderTarget(null);g.visible=v;for(const m of H)m.visible=true;sL.visible=s}
   if(CBN.on&&CBN.mir)return;/* 立體駕駛艙直接照在車內後視鏡 */
   gl.autoClear=false;gl.setViewport(mirR.x,mirR.y,mirR.w,mirR.h);gl.render(mS,mO);gl.setViewport(0,0,szW,szH);gl.autoClear=true}
 /* 高大的車：鏡頭拉遠、抬高 */const CAMK={truck:[1.7,1.95],pickup:[1.14,1.3]};
@@ -68,7 +69,7 @@ const FM=[],HID=[];let ckL=null,ckW=0;function cockpit(){const on=opt.view===2&&
   $('ckWheel').setAttribute('transform','translate(800 820) scale(.72) rotate('+((me.d||0)*135).toFixed(1)+')');const n=Math.round((me.rpm||0)*12)-2;
   ckL.forEach((c,i)=>c.setAttribute('fill',i<n?(i<5?'#3ddc84':i<8?'#ffd23f':'#ff3b30'):'#26282c'));$('ckGear').textContent=gearTx(me);$('ckSpd').textContent=Math.round(me.v*3.6)}
 /* 實際畫質：設定為上限，跑不動時自動往下降一級；調整畫質設定會重新開始判斷 */
-let slow=0,fA=0,fN=0,fW=0;
+let slow=0,fA=0,fN=0,fW=0;var actT=0,lowBat=false;
 function qual(){return Math.max(0,opt.gfx-slow)}
 /* 瀏覽器實際使用的顯示卡：用內顯或軟體模擬時給提示 */
 const GPU=(()=>{let n='';try{const x=gl.getContext(),e=x.getExtension('WEBGL_debug_renderer_info');n=String(x.getParameter(e?e.UNMASKED_RENDERER_WEBGL:x.RENDERER)||'')}catch{}const soft=/swiftshader|basic render|llvmpipe|software/i.test(n),igpu=/intel|radeon\(?(tm|™)?\)? (graphics|vega)|uhd|iris/i.test(n)&&!/arc|\brx ?\d/i.test(n);const m=n.match(/(NVIDIA|AMD|Intel|Apple|Adreno|Mali|Radeon)[^,()]*(\([RTM™]+\)[^,(]*)*/i);return{n:soft?'軟體模擬（沒有用到顯示卡）':(m?m[0]:n||'無法辨識').replace(/ANGLE \(|Direct3D.*|\((R|TM)\)| vs_.*/gi,'').trim(),soft,igpu}})();
@@ -76,14 +77,17 @@ const GPU=(()=>{let n='';try{const x=gl.getContext(),e=x.getExtension('WEBGL_deb
 const FXS=[{px:3.4e6,aa:4,ao:1,mb:1,st:30,sh:2048,mir:2},{px:2.1e6,aa:4,ao:1,mb:1,st:24,sh:2048,mir:2},{px:1.35e6,aa:2,ao:1,mb:0,st:18,sh:1280,mir:4},{px:.85e6,aa:2,ao:0,mb:0,st:14,sh:1024,mir:6}];
 let fxi=0,fL=[],fBad=0,fKey='',fpsNow=0,fA0=0,fLock=false;const fxs=()=>FXS[fxi];
 /* 看中位數、連續兩段都慢才調整，載入或切場景的短暫停頓不算 */
-function watchFps(dt,t){if(document.hidden||state==='pause'||dt<=0||capFps()===30)return;const k=state+scn;if(k!==fKey){fKey=k;fW=0;fL.length=0;fBad=0}if(fW<90){fW++;return}fL.push(dt);if(fL.length<90)return;const a=fL.sort((x,y)=>x-y)[45];fL=[];fpsNow=Math.round(1/a);
+function watchFps(dt,t){if(document.hidden||state==='pause'||dt<=0||capFps()&&capFps()<60)return;const k=state+scn;if(k!==fKey){fKey=k;fW=0;fL.length=0;fBad=0}if(fW<90){fW++;return}fL.push(dt);if(fL.length<90)return;const a=fL.sort((x,y)=>x-y)[45];fL=[];fpsNow=Math.round(1/a);
   if(a<=.0245){fBad=0;return}if(++fBad<2||window.noAuto)return;fBad=0;if(opt.gfx===3){if(fLock)return;if(!fxi)fA0=a;if(fxi<FXS.length-1){fxi+=a>.045&&fxi<2?2:1;size()}else{fLock=true;/* 降了解析度也沒變快，代表不是顯示卡的問題（例如省電模式鎖 30 格），還原畫質 */if(a>fA0*.9){fxi=0;size()}}}else if(qual()>0){slow++;size()}fW=0}
 let szW=0,szH=0;
 /* 0 極速：解析度降到 6 成、沒有影子和後照鏡；1 省電：原解析度、沒有影子 */
-function size(){const Q=qual(),sh=Q>1&&eco()<2;if(sun.castShadow!==sh)sun.castShadow=sh;{const n=eco()?1024:Q>2?fxs().sh:1280;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}if(Q<3&&typeof POST!=='undefined')POST.free()}gl.setPixelRatio(Q>2?Math.min(devicePixelRatio,2,Math.sqrt(fxs().px/(innerWidth*innerHeight))):Q?Math.min(devicePixelRatio,[1,1,[1.5,1.25,1][eco()]][Q]):.6);szW=innerWidth;szH=innerHeight;gl.setSize(szW,szH,false);cam.aspect=innerWidth/innerHeight;if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
+function size(){const Q=qual(),sh=Q>1&&eco()<2;if(sun.castShadow!==sh)sun.castShadow=sh;{const n=eco()?1024:Q>2?fxs().sh:1280;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}if(Q<3&&typeof POST!=='undefined')POST.free()}gl.setPixelRatio(Q>2?Math.min(devicePixelRatio,2,Math.sqrt(fxs().px/(innerWidth*innerHeight))):Q?Math.min(devicePixelRatio,[1,1,[1.5,1.25,1][eco()]][Q]):.6);szW=innerWidth;szH=innerHeight;gl.setSize(szW,szH,false);cam.aspect=innerWidth/innerHeight;omOn=getComputedStyle($('omap')).display!=='none';if(state!=='menu'&&state!=='watch')layout()}size();addEventListener('resize',size);
 let last=performance.now(),acc=0;const H=1/120;
 /* 省電：手機最高每秒 60 格（120Hz 螢幕不多畫），選單和暫停時 30 格；「最省」全程 30 格 */
-function eco(){return touchOn?opt.eco:0}function capFps(){return !touchOn?0:state==='menu'||state==='pause'||eco()>1?30:60}
+function eco(){return touchOn?Math.max(opt.eco,lowBat?2:0):0}for(const n of['pointerdown','pointermove','keydown','touchstart','wheel'])addEventListener(n,()=>actT=performance.now(),{passive:true});/* 選單放著 20 秒沒碰，背景車展降到每秒 15 格 */const lazy=()=>state==='menu'&&performance.now()-actT>20000;
+function capFps(){return lazy()?15:!touchOn?0:state==='menu'||state==='pause'||eco()>1?30:60}
+/* 手機電量 20% 以下又沒在充電：自動用「最省」，充電後恢復（iPhone 不提供電量，維持使用者的設定） */
+navigator.getBattery?.().then(b=>{const f=()=>{const v=b.level<=.2&&!b.charging;if(v!==lowBat){lowBat=v;fW=0;size()}};f();b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f)}).catch(()=>{});
 /* 賽後與暫停的省電：完賽後約 4.6 秒畫面慢慢停住，之後不再運算、不再繪圖，聲音引擎也休息；暫停時每秒只補畫兩張 */
 let endT=0,idleT=0,acNap=false;
 function resting(dt){if(state==='end'){endT+=dt;idleT=9}else{endT=0;idleT=state==='pause'?idleT+dt:0}
