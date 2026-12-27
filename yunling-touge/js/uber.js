@@ -22,7 +22,13 @@ const UB=(()=>{
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uPal:{value:pal},uEm:EM,uEi:Ei});more?.(sh);/* 彩繪要在底色之後，所以先放 */
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC,aM,aE;uniform vec3 uPal[8];uniform vec3 uEm;uniform float uEi;varying vec3 vCo,vEm;varying vec4 vMt;varying float vPn;').replace('#include <begin_vertex>','#include <begin_vertex>\n{int id=int(aM.w*255.+.5);vPn=id==1?1.:0.;vCo=id>0?uPal[id-1]:aC.rgb*aC.rgb;vEm=aE.w>.5?vCo*aE.r*aE.r*4.:float(id)==uEi?uEm:aE.rgb*aE.rgb*4.;vMt=vec4(aC.w,aM.y,aM.x,aM.z);}');
       let f=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCo,vEm;varying vec4 vMt;varying float vPn;').replace('#include <envmap_physical_pars_fragment>',IBL).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vCo;')
-        .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vMt.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=vMt.z;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vEm;').replace('#include <lights_physical_fragment>',T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat = clearcoat*vMt.w;'));
+        .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vMt.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=vMt.z;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vEm;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+/* 低角度陽光打在平直的側裙上會亮成一整條白線：限制太陽反光的上限，車漆留得多、其他零件留得少 */
+{vec3 mx=vec3(mix(.14,.85,max(vPn,vMt.z*.6)));reflectedLight.directSpecular=min(reflectedLight.directSpecular,mx);
+#ifdef USE_CLEARCOAT
+clearcoatSpecularDirect=min(clearcoatSpecularDirect,mx);clearcoatSpecularIndirect=min(clearcoatSpecularIndirect,vec3(mix(.1,1.2,vPn)));
+#endif
+reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(mix(.2,1.6,max(vPn,vMt.z))));}`).replace('#include <lights_physical_fragment>',T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat = clearcoat*vMt.w;'));
       sh.fragmentShader=f};
     m.customProgramCacheKey=()=>'uber'+k;/* 尾燈：煞車時變亮，每次畫之前更新 */m.userData.tick=em?()=>EM.value.copy(em.c).multiplyScalar(em.v()):null;return m}
   const plain=(pal,o={},k='')=>wire(new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,...o}),pal,null,'P'+k);

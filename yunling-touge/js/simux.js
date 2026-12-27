@@ -12,6 +12,7 @@ function simSoft(i,dt){const S=SOFT,k=opt.ssoft||0,sp=me.v,mv=(a,b,u,d)=>a+clamp
   /* 車尾已經滑出去時，方向要跟得上，直接放行 */if(Math.abs(me.beta||0)>.25){x=i.x;S.x=x}}
  else{S.x=x;S.g=g;S.b=b}
  /* 入彎輔助：照目前車速一定過不去時，先收油再輕煞 */if(opt.sbrk&&state==='race'&&!i.hb&&Math.abs(me.beta||0)<.2&&sp>9){let ov=0;for(const d of[4,8+sp*.35,sp*.7])ov=Math.max(ov,sp/simPace(me.s+d));if(ov>1.1){g=0;b=Math.max(b,clamp((ov-1.1)*4,.15,.85));S.cut=1}else if(ov>1.02)g=Math.min(g,.35)}
+ /* 入門的車身穩定輔助：車尾開始滑就收油、把旋轉和側滑壓下來；拉手煞車想甩尾時不介入 */if(k===2&&!i.hb&&me.sim){const Q=me.sim,be=Math.abs(me.beta||0);if(be>.07&&sp>4){const e=clamp((be-.07)*7,0,1);g*=1-e*.9;const d=1-Math.min(.5,e*7*dt);Q.vy*=d;if(Math.sign(Q.yr)===-Math.sign(Q.vy))Q.yr*=1-Math.min(.5,e*6*dt)}}
  return{...i,x,gas:g,brk:b}}
 /* 建議路線：路面上的箭頭，綠＝可以給油、黃＝該收油、紅＝要煞車 */
 const RLINE=(()=>{const n=22,s=new T.Shape();s.moveTo(0,1.7);s.lineTo(.85,-.4);s.lineTo(.85,-1.5);s.lineTo(0,.6);s.lineTo(-.85,-1.5);s.lineTo(-.85,-.4);const g=new T.ShapeGeometry(s).rotateX(Math.PI/2),m=new T.InstancedMesh(g,new T.MeshBasicMaterial({transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40}),n),M=new T.Matrix4(),Q=new T.Quaternion(),U=new T.Vector3(0,1,0),C=new T.Color(),z=new T.Vector3(),P=new T.Vector3();m.frustumCulled=false;m.visible=false;for(let i=0;i<n;i++)m.setColorAt(i,C.set(0xffffff));scene.add(m);

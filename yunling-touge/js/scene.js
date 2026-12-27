@@ -177,7 +177,8 @@ function spark(side){if(typeof FX!=='undefined')FX.spark(side);const r=at(me.s);
 const SN=70,sP=new Float32Array(SN*6),sD=Array.from({length:SN},()=>[Math.random()*6.3,3.2+Math.random()*7,-Math.random()*70]),sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sP,3));
 const sL=new T.LineSegments(sG,new T.LineBasicMaterial({color:0xfff6ea,transparent:true,opacity:0,fog:false,depthWrite:false}));sL.frustumCulled=false;cam.add(sL);scene.add(cam);
 function streaks(dt){const k=clamp((me.v-38)/34,0,1)+(me.on?.5:0);sL.material.opacity=still||state!=='race'?0:Math.min(.75,k*.6);if(!k)return;sD.forEach((d,i)=>{d[2]+=me.v*1.5*dt;if(d[2]>-2){d[2]=-70;d[0]=Math.random()*6.3}const x=Math.cos(d[0])*d[1],y=Math.sin(d[0])*d[1]*.7+1,l=2+me.v*.07;sP.set([x,y,d[2],x,y,d[2]-l],i*6)});sG.attributes.position.needsUpdate=true}
-const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.set(COURSES[CK]?.gravel?(COURSES[CK].road||0xb08a5c):0xffffff);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
+/* 煙的顏色跟著環境光：白天灰白、黃昏帶天色、夜間變暗，不會自己發亮 */const smC=new T.Color(),smF=new T.Color();function smokeC(){const g=COURSES[CK]?.gravel;smC.set(g?(COURSES[CK].road||0xb08a5c):0xffffff);if(!g)smC.lerp(smF.copy(scene.fog.color),.45);return smC.multiplyScalar(mix(.62,.13,typeof NLIT==='number'?clamp(NLIT,0,1):0))}
+const puffAt=(g,z=-1.5)=>{for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=1;p.v=[0,.7,0];p.g=3.4;p.m.material.map=puffT;p.m.material.rotation=Math.random()*6;p.m.material.color.copy(smokeC());p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.25,z)))}};
 /* 對手的胎痕 */
 function markFoe(o,g){if(Math.abs(o.slip||0)<.17||o.v<9){o._mk=null;return}const now=[];for(const m of[-1,1])for(const q of[.64,.84])now.push(g.localToWorld(new T.Vector3(m*q,.044,-1.2)));if(o._mk&&o._mk[0].distanceToSquared(now[0])<30){for(const j of[0,2]){[o._mk[j],o._mk[j+1],now[j],o._mk[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}mkG.attributes.position.needsUpdate=true}o._mk=now}
 let wsT=0;function spray(g,v){if(ENV.wet<.35||v<16)return;for(const m of[-1,1]){const p=puffs[pi++%PN];p.t=.42;p.v=[0,1.5,0];p.g=2.6;p.m.material.map=puffT;p.m.material.color.set(0xc8d2da);p.m.position.copy(g.localToWorld(new T.Vector3(m*.74,.55,-2.3)))}}
@@ -186,7 +187,7 @@ let gdT=0;function effects(g,dt){if((wsT+=dt)>.055){wsT=0;spray(g,me.v)} const o
     if(prev)for(const j of[0,2]){[prev[j],prev[j+1],now[j],prev[j+1],now[j+1],now[j]].forEach((v,i)=>v.toArray(mkP,mi*18+i*3));mi=(mi+1)%(MK*2)}
     if(prev)mkG.attributes.position.needsUpdate=true;prev=now;
     if((pt+=dt)>.03){pt=0;puffAt(g)}}else prev=null;
-  for(const p of puffs){p.t-=dt*1.2;p.m.matrixWorldAutoUpdate=p.m.visible=p.t>0;if(p.t>0){p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.g?.6+(1-p.t)*p.g:.16);p.m.material.opacity=p.t*.6}} }
+  for(const p of puffs){p.t-=dt*1.2;p.m.matrixWorldAutoUpdate=p.m.visible=p.t>0;if(p.t>0){p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.g?1.05+(1-p.t)*p.g*1.15:.16);p.m.material.opacity=p.t*(p.g?.38:.6)}} }
 /* 影子：每台車用一個簡化模型投影子就好；後照鏡沿用主畫面剛算好的影子，不必重算 */
 {const S=gl.shadowMap,R0=S.render;S.render=function(L,s,c){if(!L.length)return;if(typeof mCam!=='undefined'&&c===mCam&&sun.shadow.map)return;const on=[];for(const q of CARS)if(q.shp&&!q.ghost&&q.g.visible){q.shp.geometry=q===CARS[0]&&typeof CBN!=='undefined'&&CBN.on?q.shC:q.shF;q.shp.visible=true;on.push(q.shp)}
   try{R0.call(this,L,s,c)}finally{for(const o of on)o.visible=false}}}

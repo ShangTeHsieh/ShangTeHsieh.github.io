@@ -157,3 +157,6 @@
 #hud.cabin #tr,#hud.cabin #gauge{display:none}
 /* 手機橫式：小地圖移到右上的天空區，不擋車門後照鏡 */
 @media (pointer:coarse) and (min-aspect-ratio:1/1){#hud.cabin #map{left:auto;right:16px;top:74px;bottom:auto;width:84px;height:84px}#hud.cabin #turn{left:16px;top:122px}}
+/* 觸控按鈕大小與左右對調：整組縮放或鏡像，按鈕上的字再翻回來 */
+#touch.bs #pads{transform:scale(.84);transform-origin:100% 100%}#touch.bl #pads{transform:scale(1.13);transform-origin:100% 100%}
+#touch.lefty #pads{right:auto;left:0;transform:scaleX(-1);transform-origin:50% 100%}#touch.lefty.bs #pads{transform:scale(-.84,.84);transform-origin:42% 100%}#touch.lefty.bl #pads{transform:scale(-1.13,1.13);transform-origin:56% 100%}#touch.lefty #pads button{transform:scaleX(-1)}#touch.lefty #wheel{left:auto;right:0}
