@@ -90,20 +90,20 @@ const BAL={d:(()=>{try{const d=JSON.parse(localStorage.getItem('yl-bal')||'{}');
   hi(){return[1.02,1.08,1.2,1.32][opt.level]},
   f(){const k=this.k();return state==='watch'||opt.mode==='net'||!k?1:clamp(this.d[k]??this.d['all'+opt.level]??1,.9,this.hi())},
   /* 依「差多少」調整：甩開第二名 8%，下一場就補回大約那麼多；落後太多就退回來。m＝領先（正）或落後（負）佔總時間的比例 */
-  up(rank,m=0){const k=this.k();if(!k)return 0;const G='all'+opt.level,o=clamp(this.d[k]??this.d[G]??1,.9,this.hi()),g=[.35,.7,1.1,1.4][opt.level],n=clamp(rank===1?o+.004+clamp((m-.006)*g,0,.12):rank<=3?mix(o,Math.min(o,1),.08):o-clamp(.012-m*.9,.012,.07),.9,this.hi());this.d[k]=+n.toFixed(3);/* 換一條路時，從整體手感的平均開始 */this.d[G]=+mix(this.d[G]??1,n,.5).toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
+  up(rank,m=0){const k=this.k();if(!k)return 0;const G='all'+opt.level,o=clamp(this.d[k]??this.d[G]??1,.9,this.hi()),g=[.35,.7,1.1,1.4][opt.level],n=clamp(rank===1?o+.004+clamp((m-.006)*g,0,.12):rank<=3?(m<-.025?o-clamp(-m*.5,.01,.035):mix(o,Math.min(o,1),.08)):/* 名次在前三但差很多，也要放慢 */o-clamp(.012-m*.9,.012,.07),.9,this.hi());this.d[k]=+n.toFixed(3);/* 換一條路時，從整體手感的平均開始 */this.d[G]=+mix(this.d[G]??1,n,.5).toFixed(3);try{localStorage.setItem('yl-bal',JSON.stringify(this.d))}catch{}return n-o},
   clear(){this.d={};try{localStorage.removeItem('yl-bal')}catch{}}};
 /* 車輛數值：玩家和對手共用同一條算式。底子是車庫的調校，再乘上車種特性 */
 function carTune(kind,base){const t=(base||[1,1,1,1]).map((v,i)=>v*(CARTYPES[kind]||CARTYPES.fr).t[i]);if((kind==='rally'||kind==='pickup')&&SURF<1)t[1]*=Math.pow(1/SURF,.65);/* 拉力車在碎石路少掉一大半的打滑 */return t}
 /* 寫實模式：對手用同一套遊玩物理，但馬力與抓地降到寫實車的水準 */
 const foeTune=o=>SIM.on?carTune(o.kind,opt.tune).map((v,i)=>v*[[.4,.43,.46,.5][opt.level],[.42,.47,.51,.57][opt.level],1,1][i]):opt.mode==='net'?[1,1,1,1]:state==='watch'?[1.05,1.1,1,1.25]:carTune(o.kind,opt.mode==='ghost'?null:opt.tune);
 /* 難度只改「駕駛技術」，不改車：名稱、敢用幾成的彎道極限、反應間隔（秒）、會不會用氮氣、落後時多拚一點 */
-const LEVELS=[['新手',.79,.13,0,.02],['職業',.86,.1,1,.025],['狂熱',.91,.08,1,.03],['傳奇',.96,.06,1,.03]];
+const LEVELS=[['新手',.79,.13,0,.02],['職業',.83,.115,1,.025],['狂熱',.885,.08,1,.03],['傳奇',.96,.06,1,.03]];
 /* 對手的「手腳」：看路況決定方向、油門、煞車、甩尾鍵、氮氣，和玩家能按的東西完全一樣，不直接改速度或位置 */
 function rivalInput(o,cars,lv){const gap=(o.ref??me.s)-o.s,W=state==='watch',[,fc,,nz2,push]=LEVELS[lv],r=at(o.s),T=o.tune,v=o.v,cn=o.s/90|0,top=o.skill>.008;
   o.ds??=.5;const K=STY.cls(at(o.s+10+v*.5).k),tq=o.tech,near=me.s-o.s;
   /* 每個彎的發揮略有起伏；偶爾煞車太晚，會照物理衝大彎 */
   const mood=(hsh(cn,o.skill*1000|0,o.form|0)-.5)*(o.mz??.05)*(W?.6:1)*(o.tmp==='crack'?1+.35*(o.prs||0):1)+(o.tmp==='fight'?.004*(o.prs||0):0),lt=o.late&&o.s>LEN*.62?o.late:1,wr0=opt.w?.play==='race';
-  const f=(W?.88+o.skill*1.2+mood+clamp(gap/(wr0?320:150),wr0?-.05:-.1,wr0?.05:.08):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0))*lt*Math.min(BAL.f(),1.14);/* 技術等級 0～1：您贏得越多，他們就把煞車點延後、氮氣用得更勤、失誤更少；全是玩家也做得到的操作 */const ace=W?.3:clamp([0,.12,.3,.5][lv]+(BAL.f()-1)*2.6+(lv>1?clamp((gap-10)/250,0,.25):0),0,1);
+  const f=(W?.88+o.skill*1.2+mood+clamp(gap/(wr0?320:150),wr0?-.05:-.1,wr0?.05:.08):fc+o.skill+mood+(top&&gap>12?push*clamp((gap-12)/70,0,1):0))*lt*Math.min(BAL.f(),1.14);/* 技術等級 0～1：您贏得越多，他們就把煞車點延後、氮氣用得更勤、失誤更少；全是玩家也做得到的操作 */const ace=W?.3:clamp([0,.04,.2,.5][lv]+(BAL.f()-1)*2.6+(lv>1?clamp((gap-10)/250,0,.25):0),0,1);
   const oops=!W&&hsh(cn,o.form|0,7)<(.02+.03*(o.agg??1))*(1-.85*ace)*(o.op??1)*(o.tmp==='crack'&&o.prs>2?1.6:1)*(tq==='dive'?1.3:1)&&Math.abs(at(o.s+20).k)>.006,cg=Math.sqrt(clamp(T[1],.6,1.6)),L=W?null:LRN.get();
   let lim=f*(o.cr??1);if(lim>.94)lim=.94+(lim-.94)*(.4+.5*ace);/* 超過極限只會推頭變慢，高手也得留一點 *//* 沒跑過的路：觀察力好的對手把您擅長的彎型用上 */if(!L&&!W&&opt.learn&&opt.mode!=='net'&&STY.d.n>8)lim*=1+clamp(STY.d[K]-.9,-.03,.05)*(o.lrn??0)*.8;if(Math.abs(at(o.s+v*.5).k)>.028)lim=Math.min(lim,.99);let goal=mix(paceAt(o.s+3-(o.bl||0)*v),paceLate(o.s+4),ace)*lim*(1+(cg-1)*.8)*(oops?1.13:1),line=clamp(at(o.s+16+v*.4).k*70,-3.2,3.2)+(o.off||0)*.8;
   /* 參考玩家最快一趟的速度與走線，但仍要靠自己開出來 */
